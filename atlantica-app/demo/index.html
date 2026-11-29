@@ -1101,9 +1101,9 @@ function viewVenda(){
     <div class="tot"><span>Total</span><span class="mono">${brl(v.total)}</span></div>
     ${v.obs?`<p class="small muted">${esc(v.obs)}</p>`:''}
   </div>
-  <div class="card"><h3>Parcelas<span class="sp"></span>${st!=='paga'?`<button class="link" data-a="baixaTudo" data-id="${v.id}">Baixar todas</button>`:''}</h3>
+  <div class="card"><h3>Parcelas<span class="sp"></span>${st!=='paga'?`<button class="link" data-a="baixaTudo" data-id="${v.id}">Marcar todas como pagas</button>`:''}</h3>
    ${(v.parcelas||[]).map((p,i)=>`<div class="notif"><div class="ico ${p.pagoEm?'ok':p.venc<t?'warn':'gold'}">${ic(p.pagoEm?'check':'clock',18)}</div><div class="tx"><b class="mono">${i+1}/${v.parcelas.length} · ${brl(p.valor)}</b><span>${p.pagoEm?`Recebida em ${fmtDate(p.pagoEm)}`:`Vence ${fmtDate(p.venc)}${p.venc<t?` · ${diffDays(p.venc,t)} dia(s) de atraso`:''}`}</span></div>
-     ${p.pagoEm?`<button class="btn sm ghost" data-a="estornar" data-id="${v.id}" data-i="${i}">Estornar</button>`:`<button class="btn sm sea" data-a="baixa" data-id="${v.id}" data-i="${i}">Dar baixa</button>`}</div>`).join('')}
+     ${p.pagoEm?`<button class="btn sm ghost" data-a="estornar" data-id="${v.id}" data-i="${i}">Estornar</button>`:`<button class="btn sm sea" data-a="baixa" data-id="${v.id}" data-i="${i}">${ic('check',15)} Marcar como pago</button>`}</div>`).join('')}
   </div>
   <div class="card"><h3>${ic('receipt',18)} Comprovante</h3><div class="preview" style="background:var(--sand);color:var(--ink)">${esc(comprovante(v))}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-a="copyComp" data-id="${v.id}">${ic('copy',16)} Copiar</button><a class="btn wa" href="${esc(waLink(cl?cl.telefone:'',comprovante(v)))}" target="_blank" rel="noopener">${ic('wa',16)} Enviar no WhatsApp</a></div></div>
@@ -1195,7 +1195,7 @@ function viewCliente(){
   <div class="card mt0" style="margin-top:4px"><div class="row nowrap"><div class="av" style="width:52px;height:52px;font-size:18px">${esc(initials(c.nome))}</div><div style="flex:1;min-width:0"><h2 style="font-size:22px">${esc(c.nome)}</h2><div class="row" style="margin-top:4px">${c.categoria?`<span class="pill sea">${esc(c.categoria)}</span>`:''}${emp?`<span class="pill">via prospecção</span>`:''}</div></div></div>
    <div class="row" style="margin-top:12px">${c.telefone?`<a class="btn wa" href="${esc(waLink(c.telefone,''))}" target="_blank" rel="noopener">${ic('wa',16)} WhatsApp</a><a class="btn" href="tel:+55${normPhone(c.telefone)}" data-a="noop">${ic('phone',16)} ${esc(fmtPhone(c.telefone))}</a>`:''}<button class="btn pri" data-a="novaVenda" data-cliente="${c.id}">${ic('plus',16)} Nova venda</button></div></div>
   <div class="grid4"><div class="stat"><div class="l">Total comprado</div><div class="v">${brl0(total)}</div></div><div class="stat"><div class="l">Compras</div><div class="v">${vs.length}</div></div><div class="stat"><div class="l">Ticket médio</div><div class="v">${brl0(vs.length?total/vs.length:0)}</div></div><div class="stat ${aberto>0?'warn':''}"><div class="l">${vencido>0?'Vencido':'Em aberto'}</div><div class="v">${brl0(vencido>0?vencido:aberto)}</div>${vencido>0&&aberto-vencido>0.004?`<div class="tiny muted">+ ${brl0(aberto-vencido)} a vencer</div>`:''}</div></div>
-  ${parcAb.length?`<div class="card"><h3>Parcelas em aberto</h3>${parcAb.map(x=>`<div class="notif"><div class="ico ${x.p.venc<t?'warn':'gold'}">${ic('clock',18)}</div><div class="tx"><b>${brl(x.p.valor)} · venda #${x.v.numero}</b><span>Vence ${fmtDate(x.p.venc)}${x.p.venc<t?' · atrasada':''}</span></div><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">Baixa</button></div>`).join('')}
+  ${parcAb.length?`<div class="card"><h3>Parcelas em aberto</h3>${parcAb.map(x=>`<div class="notif"><div class="ico ${x.p.venc<t?'warn':'gold'}">${ic('clock',18)}</div><div class="tx"><b>${brl(x.p.valor)} · venda #${x.v.numero}</b><span>Vence ${fmtDate(x.p.venc)}${x.p.venc<t?' · atrasada':''}</span></div><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar pago</button></div>`).join('')}
    ${c.telefone?`<a class="btn wa sm" style="margin-top:8px" href="${esc(waLink(c.telefone,msgCob(c,parcAb[0].p)))}" target="_blank" rel="noopener">${ic('wa',15)} Lembrar pagamento</a>`:''}</div>`:''}
   ${(()=>{const rc=recompras().filter(x=>x.c.id===c.id);return rc.length?`<div class="card"><h3>${ic('clock',18)} Recompra prevista</h3>${rc.map(x=>`<div class="notif"><div class="ico ok">${ic('box',18)}</div><div class="tx"><b>${esc(x.p.nome)}</b><span>Comprou em ${fmtDate(x.data)} · deve acabar por volta de ${fmtShort(x.due)}</span></div>${c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgRecompra(c,x.p,x.dias)))}" target="_blank" rel="noopener">${ic('wa',15)}</a>`:''}</div>`).join('')}</div>`:''})()}
   <div class="card"><h3>Histórico de compras</h3>${vs.length?vs.map(v=>`<div class="notif" data-a="go" data-r="venda" data-id="${v.id}" style="cursor:pointer"><div class="ico">${ic('bag',18)}</div><div class="tx"><b>${brl(v.total)} · #${v.numero}</b><span>${fmtDate(v.data)} · ${esc((v.itens||[]).map(i=>i.nome).join(', ').slice(0,70))}</span></div><span class="pill ${ST_V[vendaStatus(v)][1]}">${ST_V[vendaStatus(v)][0]}</span></div>`).join(''):'<p class="small muted">Sem compras registradas.</p>'}
@@ -1260,7 +1260,7 @@ function viewCobranca(){
   <div class="small muted" style="margin:6px 2px">Total: <b>${brl(sum(l,x=>x.p.valor))}</b></div>
   ${l.length?`<div class="list">${l.map(x=>{const c=get('clientes',x.v.clienteId);const atraso=!x.p.pagoEm&&x.p.venc<t?diffDays(x.p.venc,t):0;
     return`<div class="item"><div class="hd" data-a="go" data-r="venda" data-id="${x.v.id}"><div class="grow"><div class="t">${esc(x.v.clienteNome||'Venda avulsa')}</div><div class="s">Venda #${x.v.numero} · parcela ${x.i+1}/${x.v.parcelas.length}</div><div class="s" style="${atraso?'color:var(--coral);font-weight:700':''}">${x.p.pagoEm?'Recebida em '+fmtDate(x.p.pagoEm):'Vence '+fmtDate(x.p.venc)+(atraso?` · ${atraso} dia(s) de atraso`:'')}</div></div><div class="amt">${brl(x.p.valor)}</div></div>
-    ${x.p.pagoEm?'':`<div class="acts"><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Dar baixa</button>${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgCob(c,x.p)))}" target="_blank" rel="noopener">${ic('wa',15)} Cobrar</a>`:''}</div>`}</div>`}).join('')}</div>`
+    ${x.p.pagoEm?'':`<div class="acts"><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar como pago</button>${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgCob(c,x.p)))}" target="_blank" rel="noopener">${ic('wa',15)} Cobrar</a>`:''}</div>`}</div>`}).join('')}</div>`
    :`<div class="empty">Nada por aqui. ${tab==='vencidas'?'Sua cobrança está em dia 👏':''}</div>`}`;
 }
 /* Sacola: produtos separados para comprar no site oficial. Fica salva na conta (config.sacola). */
@@ -1722,7 +1722,7 @@ function openSheet(title,body,{submit='Salvar',onSubmit=null,extra='',noFooter=f
   sheetSubmit=onSubmit;
   $('#sheet').innerHTML=`<div class="sheet-bg" data-a="closeSheet"></div><form class="sheet" id="sheetForm" novalidate><div class="sheet-h"><h3>${esc(title)}</h3><button type="button" class="icon-btn" data-a="closeSheet" aria-label="Fechar">${ic('x',20)}</button></div><div class="sheet-b">${body}</div>${noFooter?'':`<div class="sheet-f">${extra}${onSubmit?`<button class="btn pri" type="submit">${esc(submit)}</button>`:''}</div>`}</form>`;
   document.body.style.overflow='hidden';
-  const f=$('#sheetForm input:not([type=hidden]):not([type=file]):not([type=checkbox]),#sheetForm textarea');if(f&&!f.readOnly&&window.innerWidth>700)f.focus();
+  const f=$('#sheetForm input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=date]),#sheetForm textarea');if(f&&!f.readOnly&&window.innerWidth>700)f.focus();
 }
 /* conferir a mensagem antes de abrir o WhatsApp: todo link wa.me com texto passa por aqui */
 function previewWa(link){
@@ -1852,8 +1852,8 @@ function salvarVenda(){
 }
 function baixa(vid,i){
   const v=get('vendas',vid);if(!v)return;const p=v.parcelas[i];
-  openSheet('Dar baixa na parcela',`<p class="mt0"><b>${brl(p.valor)}</b> · parcela ${i+1}/${v.parcelas.length} de ${esc(v.clienteNome||'venda avulsa')}</p>${F('data','Data do recebimento',today(),{type:'date'})}<p class="small muted">Pode usar uma data anterior para baixa retroativa.</p>`,
-   {submit:'Confirmar baixa',onSubmit:x=>{const ps=v.parcelas.map((q,j)=>j===i?{...q,pagoEm:x.data||today()}:{...q});Store.put('vendas',{...v,parcelas:ps});closeSheet();toast('Parcela recebida ✓');render()}});
+  openSheet('Marcar como pago',`<p class="mt0"><b>${brl(p.valor)}</b> · parcela ${i+1}/${v.parcelas.length} de ${esc(v.clienteNome||'venda avulsa')}</p>${F('data','Data em que recebeu',today(),{type:'date'})}<p class="small muted">Já vem com a data de hoje. Se recebeu em outro dia, é só trocar.</p>`,
+   {submit:'Confirmar pagamento',onSubmit:x=>{const ps=v.parcelas.map((q,j)=>j===i?{...q,pagoEm:x.data||today()}:{...q});Store.put('vendas',{...v,parcelas:ps});closeSheet();toast('Pagamento registrado ✓');render()}});
 }
 function delVenda(id){const v=get('vendas',id);confirmSheet(`Excluir a venda #${v.numero} (${brl(v.total)})? O estoque dos produtos será devolvido.`,()=>{(v.itens||[]).forEach(i=>{const p=get('produtos',i.produtoId);if(p&&p.controlaEstoque)Store.put('produtos',{...p,estoque:round2(num(p.estoque)+num(i.qtd))})});Store.del('vendas',id);toast('Venda excluída');back()})}
 
@@ -2049,8 +2049,8 @@ const A={
   itemAvulso:()=>openSheet('Item avulso',`${F('nome','Descrição','',{req:1})}<div class="grid2">${F('qtd','Quantidade','1',{im:'decimal'})}${F('preco','Preço unitário (R$)','',{im:'decimal'})}</div>`,{submit:'Adicionar',onSubmit:v=>{if(!v.nome.trim())return toast('Descreva o item.');S.draft.itens.push({produtoId:'',nome:v.nome.trim(),qtd:v.qtd||'1',preco:v.preco||'0'});closeSheet();render()}}),
   salvarVenda:()=>salvarVenda(),
   baixa:el=>baixa(el.dataset.id,+el.dataset.i),
-  baixaTudo:el=>{const v=get('vendas',el.dataset.id);openSheet('Baixar todas as parcelas',`${F('data','Data do recebimento',today(),{type:'date'})}`,{submit:'Confirmar',onSubmit:x=>{Store.put('vendas',{...v,parcelas:v.parcelas.map(p=>p.pagoEm?{...p}:{...p,pagoEm:x.data||today()})});closeSheet();toast('Venda quitada ✓');render()}})},
-  estornar:el=>{const v=get('vendas',el.dataset.id),i=+el.dataset.i;confirmSheet('Desfazer a baixa desta parcela?',()=>{Store.put('vendas',{...v,parcelas:v.parcelas.map((p,j)=>j===i?{...p,pagoEm:null}:{...p})});render()},'Estornar')},
+  baixaTudo:el=>{const v=get('vendas',el.dataset.id);openSheet('Marcar todas como pagas',`${F('data','Data em que recebeu',today(),{type:'date'})}`,{submit:'Confirmar pagamento',onSubmit:x=>{Store.put('vendas',{...v,parcelas:v.parcelas.map(p=>p.pagoEm?{...p}:{...p,pagoEm:x.data||today()})});closeSheet();toast('Venda quitada ✓');render()}})},
+  estornar:el=>{const v=get('vendas',el.dataset.id),i=+el.dataset.i;confirmSheet('Desfazer o pagamento desta parcela? Ela volta a ficar em aberto.',()=>{Store.put('vendas',{...v,parcelas:v.parcelas.map((p,j)=>j===i?{...p,pagoEm:null}:{...p})});render()},'Estornar')},
   copyComp:el=>copy(comprovante(get('vendas',el.dataset.id)),'Comprovante copiado ✓'),
   delVenda:el=>delVenda(el.dataset.id),
   notifGo:el=>{const n=notificacoes().find(x=>x.key===el.dataset.key);if(n)go(n.go[0],n.go[1])},
