@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261204191926';
+const APP_VER='20261204192355';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -360,6 +360,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const brl0=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const nf=n=>(Number(n)||0).toLocaleString('pt-BR');
+/* número dentro de um campo: sempre com vírgula (179,98), nunca com ponto */
+const vIn=v=>typeof v==='number'?String(Math.round(v*1e6)/1e6).replace('.',','):(v??'');
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -1166,14 +1168,14 @@ function viewNovaVenda(){
     ${tops.length?`<div class="lbl tiny muted" style="margin-bottom:6px">Atalho · mais vendidos</div><div class="scrollx">${tops.map(x=>`<button class="chip" data-a="addItem" data-id="${x.p.id}">+ ${esc(x.p.nome)}</button>`).join('')}</div>`:''}
     ${d.itens.map((it,i)=>{const p=get('produtos',it.produtoId);const div=p&&p.precoSugerido>0&&Math.abs(num(it.preco)-p.precoSugerido)>=0.01;const semEst=p&&p.controlaEstoque&&num(it.qtd)>num(p.estoque);
       return`<div class="line-item"><div class="top-l"><span>${esc(it.nome)}</span><button class="icon-btn" style="width:28px;height:28px" data-a="rmItem" data-i="${i}" aria-label="Remover">${ic('x',16)}</button></div>
-      <div class="ctl"><div class="stepper"><button type="button" data-a="qty" data-i="${i}" data-v="-1">−</button><input id="q${i}" inputmode="decimal" data-d="itens.${i}.qtd" value="${esc(it.qtd)}"><button type="button" data-a="qty" data-i="${i}" data-v="1">+</button></div>
-      <input class="inp" id="p${i}" inputmode="decimal" data-d="itens.${i}.preco" value="${esc(it.preco)}" aria-label="Preço unitário"><span class="sp"></span><b class="mono">${brl(num(it.qtd)*num(it.preco))}</b></div>
+      <div class="ctl"><div class="stepper"><button type="button" data-a="qty" data-i="${i}" data-v="-1">−</button><input id="q${i}" inputmode="decimal" data-d="itens.${i}.qtd" value="${esc(vIn(it.qtd))}"><button type="button" data-a="qty" data-i="${i}" data-v="1">+</button></div>
+      <input class="inp" id="p${i}" inputmode="decimal" data-d="itens.${i}.preco" value="${esc(vIn(it.preco))}" aria-label="Preço unitário"><span class="sp"></span><b class="mono">${brl(num(it.qtd)*num(it.preco))}</b></div>
       ${div?`<div class="tiny" style="color:var(--gold);font-weight:700;margin-top:6px">⚠ Preço de catálogo: ${brl(p.precoSugerido)} — pelo contrato a venda é pelo preço de catálogo</div>`:''}
       ${semEst?`<div class="tiny" style="color:var(--coral);font-weight:700;margin-top:4px">Estoque disponível: ${nf(num(p.estoque))}</div>`:''}</div>`}).join('')||'<p class="small muted">Adicione produtos do seu catálogo ou um item avulso.</p>'}
     <button class="btn sm ghost" data-a="itemAvulso">${ic('plus',15)} Item avulso</button>
   </div>
   <div class="card"><h3>Pagamento</h3>
-    <div class="grid2"><div class="field"><label for="dDesc">Desconto (R$)</label><input class="inp" id="dDesc" inputmode="decimal" data-d="desconto" value="${esc(d.desconto)}" placeholder="0,00"></div>
+    <div class="grid2"><div class="field"><label for="dDesc">Desconto (R$)</label><input class="inp" id="dDesc" inputmode="decimal" data-d="desconto" value="${esc(vIn(d.desconto))}" placeholder="0,00"></div>
     ${num(d.desconto)>0?`<div class="tiny" style="grid-column:1/-1;color:var(--gold);font-weight:700;margin:-6px 0 10px">⚠ Desconto deixa a venda abaixo do catálogo (cláusula 26 do contrato).</div>`:''}
     <div class="field"><label for="dPag">Forma</label><select class="inp" id="dPag" data-d="pagamento">${PAGTOS.map(x=>`<option ${d.pagamento===x?'selected':''}>${x}</option>`).join('')}</select></div>
     <div class="field"><label for="dN">Parcelas</label><select class="inp" id="dN" data-d="nParcelas">${Array.from({length:24},(_,i)=>`<option value="${i+1}" ${String(i+1)===String(d.nParcelas)?'selected':''}>${i+1}x${total>0?' de '+brl(total/(i+1)):''}</option>`).join('')}</select></div>
@@ -1673,8 +1675,8 @@ function viewCarreira(){
    <div class="grid3">${F('d_total','Total',k&&k.diretos?k.diretos.total:'',{im:'numeric',ph:'0'})}${F('d_ativos','Ativos',k&&k.diretos?k.diretos.ativos:'',{im:'numeric',ph:'0'})}${F('d_novos','Novos',k&&k.diretos?k.diretos.novos:'',{im:'numeric',ph:'0'})}</div>
    <div class="field"><label for="f_grad">Graduação (a que aparece embaixo do seu nome)</label><select class="inp" id="f_grad" name="grad"><option value="">Calcular pelos pontos do ciclo</option><option value="-1" ${k&&String(k.grad)==='-1'?'selected':''}>Consultor(a), sem graduação</option>${NIVEIS.map((n,i)=>`<option value="${i}" ${k&&k.grad!==undefined&&k.grad!==''&&+k.grad===i?'selected':''}>${esc(n.n)}</option>`).join('')}</select></div>
    <details style="margin:4px 0 10px"><summary class="small" style="cursor:pointer;font-weight:700">Linhas e viagem (opcional)</summary>
-    <div class="grid2" style="margin-top:8px">${F('linhas','Linhas qualificadas',k?k.linhas:'',{im:'numeric',ph:'0'})}${F('maior','Pontos da maior linha',k?k.maior:'',{im:'numeric',ph:'0'})}</div>
-    ${F('viagem','Pontos de viagem acumulados',k?k.viagem:'',{im:'numeric',ph:'0'})}</details>
+    <div class="grid2" style="margin-top:8px">${F('linhas','Linhas qualificadas',k?k.linhas:'',{im:'numeric',ph:'0'})}${F('maior','Pontos da maior linha',k?k.maior:'',{im:'decimal',ph:'0'})}</div>
+    ${F('viagem','Pontos de viagem acumulados',k?k.viagem:'',{im:'decimal',ph:'0'})}</details>
    <button class="btn pri block" type="submit">Atualizar</button>
    <p class="tiny muted mb0" style="margin-top:8px">A qualificação oficial é sempre a do Escritório Virtual. Aqui o app usa o VQ para mostrar quanto falta para a próxima graduação e o VP para a ativação.</p></form>
   ${r.preenchido?`<div class="card"><h3>${prox?`Próxima: ${esc(prox.n)}`:'Graduação máxima do plano'}</h3>
@@ -1774,7 +1776,7 @@ const F=(name,label,val='',o={})=>{const id='f_'+name;
   if(o.type==='select')return`<div class="field"><label for="${id}">${label}</label><select class="inp" id="${id}" name="${name}">${o.options.map(x=>{const[v,l]=Array.isArray(x)?x:[x,x];return`<option value="${esc(v)}" ${String(v)===String(val??'')?'selected':''}>${esc(l)}</option>`}).join('')}</select></div>`;
   if(o.type==='textarea')return`<div class="field"><label for="${id}">${label}</label><textarea class="inp" id="${id}" name="${name}" placeholder="${esc(o.ph||'')}">${esc(val)}</textarea></div>`;
   if(o.type==='check')return`<label class="check"><input type="checkbox" name="${name}" ${val?'checked':''}> ${label}</label>`;
-  return`<div class="field"><label for="${id}">${label}${o.req?' *':''}</label><input class="inp" id="${id}" name="${name}" type="${o.type||'text'}" value="${esc(val)}" ${o.im?`inputmode="${o.im}"`:''} ${o.list?`list="${o.list}"`:''} placeholder="${esc(o.ph||'')}"></div>`};
+  return`<div class="field"><label for="${id}">${label}${o.req?' *':''}</label><input class="inp" id="${id}" name="${name}" type="${o.type||'text'}" value="${esc(vIn(val))}" ${o.im?`inputmode="${o.im}"`:''} ${o.list?`list="${o.list}"`:''} placeholder="${esc(o.ph||'')}"></div>`};
 function confirmSheet(msg,onYes,label='Excluir'){openSheet('Tem certeza?',`<p style="margin:0">${msg}</p>`,{submit:label,onSubmit:()=>{onYes();closeSheet()}})}
 
 function formEmpresa(id,pre={}){
