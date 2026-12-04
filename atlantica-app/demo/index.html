@@ -62,6 +62,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
 .muted{color:var(--muted)}.small{font-size:12.5px}.tiny{font-size:11.5px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 @media(min-width:560px){.grid4{grid-template-columns:repeat(4,1fr)}}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
@@ -526,8 +527,24 @@ function scriptFill(t,v={}){const c=S.config;
    .replace(/\[LINK\]/g,c.lojaUrl||'[LINK]').replace(/Rondonópolis/g,c.cidade||'Rondonópolis')}
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70);
 function carreiraCalc(){const k=S.config.carreira||{};const vp=num(k.vp),vq=num(k.vq),linhas=num(k.linhas),maior=num(k.maior),viagem=num(k.viagem);
-  const ef=n=>Math.max(0,vq-(n.vme?Math.max(0,maior-n.vme):0));let idx=-1;NIVEIS.forEach((n,i)=>{if(linhas>=n.l&&ef(n)>=n.vq)idx=i});
-  return{k,vp,vq,linhas,maior,viagem,ativo:vp>=50,idx,prox:NIVEIS[idx+1],ef,preenchido:!!S.config.carreira}}
+  const ef=n=>Math.max(0,vq-(n.vme?Math.max(0,maior-n.vme):0));let idxCiclo=-1;NIVEIS.forEach((n,i)=>{if(linhas>=n.l&&ef(n)>=n.vq)idxCiclo=i});
+  /* graduação = título do Escritório Virtual quando informado; senão, a calculada pelo volume do ciclo */
+  const temGrad=k.grad!==undefined&&k.grad!==null&&k.grad!==''&&!isNaN(+k.grad),idx=temGrad?Math.max(-1,Math.min(NIVEIS.length-1,+k.grad)):idxCiclo;
+  const prox=NIVEIS[Math.max(idx,idxCiclo)+1];
+  return{k,vp,vq,vpq:num(k.vpq),vtr:num(k.vtr),linhas,maior,viagem,ativo:vp>=50,idx,idxCiclo,temGrad,prox,ef,preenchido:!!S.config.carreira}}
+/* os 4 números do Escritório Virtual, com a comparação com o ciclo anterior */
+const EV_MET=[['vp','VP (volume pessoal)'],['vpq','VPQ (v. pessoal qualificável)'],['vtr','VTR (volume total da rede)'],['vq','VQ (volume qualificável)']];
+function evPainel(r){const k=r.k||{},a=k.ant||{};
+  const tile=([id,nome])=>{const v=num(k[id]),ant=a[id];const tem=ant!==undefined&&ant!==null&&ant!=='';const d=tem&&num(ant)>0?(v-num(ant))/num(ant)*100:null;
+    const cor=d==null?'var(--muted)':d<0?'var(--coral)':'var(--ok)';
+    return`<div class="stat" style="padding:12px"><div class="l" style="text-transform:uppercase;letter-spacing:.02em;font-size:11px">${esc(nome)}</div>
+     <div class="v mono" style="display:flex;align-items:center;gap:6px">${nf(v)}${d!=null?`<span style="color:${cor};font-size:20px;line-height:1">${d<0?'↓':'↑'}</span>`:''}</div>
+     ${tem?`<div class="tiny muted">Ciclo anterior: ${nf(num(ant))}</div>`:''}${d!=null?`<div class="tiny" style="color:${cor};font-weight:700">${d>0?'+':''}${String(Math.round(d*100)/100).replace('.',',')}%</div>`:''}</div>`};
+  const trio=(t,o)=>o&&(o.total!==undefined)?`<div class="stat" style="padding:12px"><div class="l">${t}</div><div class="row nowrap" style="justify-content:space-between;margin-top:4px">${[['Total',o.total,'var(--ink)'],['Ativos',o.ativos,'var(--ok)'],['Novos',o.novos,'var(--ink)']].map(([l,v,c])=>`<div style="text-align:center;flex:1"><b class="mono" style="font-size:20px;color:${c}">${nf(num(v))}</b><div class="tiny muted">${l}</div></div>`).join('')}</div></div>`:'';
+  return`<div class="card"><h3>${ic('star',18)} Escritório Virtual${k.mes?`<span class="sp"></span><span class="tiny muted" style="font-weight:600">${MESES_L[+k.mes.slice(5)-1]}</span>`:''}</h3>
+   <div class="grid2" style="gap:10px">${EV_MET.map(tile).join('')}</div>
+   ${trio('Minha rede',k.rede)||trio('Indicados diretos',k.diretos)?`<div class="grid2" style="gap:10px;margin-top:10px">${trio('Minha rede',k.rede)}${trio('Meus indicados diretos',k.diretos)}</div>`:''}
+   <div class="tiny muted" style="margin-top:8px">${r.ativo?`✓ Ativação do ciclo garantida (${nf(r.vp)} VP de 50)`:`Faltam ${nf(Math.max(0,50-r.vp))} VP para a ativação do ciclo (50 VP)`}</div></div>`}
 function recompras(){
   const t=today(),out=[];
   arr('clientes').forEach(c=>{const last={};
@@ -1372,7 +1389,7 @@ function textoCatalogo(){const c=S.config,l=catalogoFiltrado().slice().sort(ordC
   l.forEach(p=>{if((p.categoria||'')!==cat){cat=p.categoria||'';t+=`\n*${cat||'Produtos'}*\n`}t+=`• ${p.nome} — ${brl(p.preco)}\n`});
   return t+`\nPara pedir, é só responder esta mensagem${c.vendedor?` (${c.vendedor}, consultora independente)`:''}.${c.lojaUrl?`\nOu compre direto na minha loja: ${c.lojaUrl}`:''}`}
 /* ---- metas editáveis ---- */
-const TIPOS_META=[['vendido','Faturamento (vendas do mês)','R$'],['lucro','Lucro estimado','R$'],['recebido','Valor recebido no mês','R$'],['qtdVendas','Número de vendas','un'],['clientesAtendidos','Clientes atendidas','un'],['novosClientes','Novos clientes cadastrados','un'],['contatos','Novos contatos de prospecção','un'],['vp','Volume pessoal (VP)','pts'],['manual','Outra meta (eu preencho o valor)','']];
+const TIPOS_META=[['vendido','Faturamento (vendas do mês)','R$'],['lucro','Lucro estimado','R$'],['recebido','Valor recebido no mês','R$'],['qtdVendas','Número de vendas','un'],['clientesAtendidos','Clientes atendidas','un'],['novosClientes','Novos clientes cadastrados','un'],['contatos','Novos contatos de prospecção','un'],['vp','VP (volume pessoal)','pts'],['vpq','VPQ (volume pessoal qualificável)','pts'],['vtr','VTR (volume total da rede)','pts'],['vq','VQ (volume qualificável)','pts'],['manual','Outra meta (eu preencho o valor)','']];
 function metasPadrao(c=S.config){return[{id:'m_fat',nome:'Faturamento',tipo:'vendido',alvo:num(c.metaMensal)||3000},{id:'m_cli',nome:'Clientes atendidas',tipo:'clientesAtendidos',alvo:num(c.metaClientes)||25},{id:'m_cont',nome:'Novos contatos',tipo:'contatos',alvo:num(c.metaContatos)||40}]}
 const getMetas=()=>Array.isArray(S.config.metas)?S.config.metas:metasPadrao();
 const unidadeMeta=m=>m.tipo==='manual'?(m.unidade||'un'):(TIPOS_META.find(t=>t[0]===m.tipo)||['','','un'])[2];
@@ -1387,7 +1404,7 @@ function metaBase(tipo,mk){
     case'clientesAtendidos':return new Set(vm.map(v=>v.clienteId||v.id)).size;
     case'novosClientes':return arr('clientes').filter(c=>monthKey(iso(new Date(c.criadoEm||0)))===mk).length;
     case'contatos':return arr('empresas').filter(e=>monthKey(e.contatadoEm)===mk).length;
-    case'vp':{const k=S.config.carreira;return k&&k.mes===mk?num(k.vp):0}
+    case'vp':case'vpq':case'vtr':case'vq':{const k=S.config.carreira;return k&&k.mes===mk?num(k[tipo]):0}
     default:return 0;
   }
 }
@@ -1642,12 +1659,20 @@ function viewCarreira(){
    <div class="small" style="color:#cfe7df">${r.preenchido?(r.ativo?`Ativa no ciclo: ${nf(r.vp)} VP`:`Ativação pendente: faltam ${nf(50-r.vp)} VP`):'Preencha com os números do Escritório Virtual'}${k&&k.mes?` · dados de ${MESES_L[+k.mes.slice(5)-1]}`:''}</div>
   </div>
   ${qualifCard(false)}
-  <form class="card" id="carForm"><h3>Números do ciclo</h3>
-   <div class="grid2">${F('vp','Volume pessoal (VP)',k?k.vp:'',{im:'numeric',ph:'0'})}${F('vq','VQ da rede',k?k.vq:'',{im:'numeric',ph:'0'})}
-   ${F('linhas','Linhas qualificadas',k?k.linhas:'',{im:'numeric',ph:'0'})}${F('maior','Pontos da maior linha',k?k.maior:'',{im:'numeric',ph:'0'})}</div>
-   ${F('viagem','Pontos de viagem acumulados',k?k.viagem:'',{im:'numeric',ph:'0'})}
+  ${r.preenchido?evPainel(r):''}
+  <form class="card" id="carForm"><h3>Números do Escritório Virtual</h3>
+   <p class="small muted mt0">Copie os números da tela inicial do Escritório Virtual (ev.atlanticanatural.com.br). O "ciclo anterior" é o número pequeno embaixo de cada um.</p>
+   ${EV_MET.map(([id,nome])=>`<div class="grid2">${F(id,nome,k?k[id]:'',{im:'decimal',ph:'0'})}${F('a_'+id,'Ciclo anterior',k&&k.ant?k.ant[id]:'',{im:'decimal',ph:'0'})}</div>`).join('')}
+   <div class="small" style="font-weight:700;margin:6px 0 4px">Minha rede</div>
+   <div class="grid3">${F('r_total','Total',k&&k.rede?k.rede.total:'',{im:'numeric',ph:'0'})}${F('r_ativos','Ativos',k&&k.rede?k.rede.ativos:'',{im:'numeric',ph:'0'})}${F('r_novos','Novos',k&&k.rede?k.rede.novos:'',{im:'numeric',ph:'0'})}</div>
+   <div class="small" style="font-weight:700;margin:6px 0 4px">Meus indicados diretos</div>
+   <div class="grid3">${F('d_total','Total',k&&k.diretos?k.diretos.total:'',{im:'numeric',ph:'0'})}${F('d_ativos','Ativos',k&&k.diretos?k.diretos.ativos:'',{im:'numeric',ph:'0'})}${F('d_novos','Novos',k&&k.diretos?k.diretos.novos:'',{im:'numeric',ph:'0'})}</div>
+   <div class="field"><label for="f_grad">Graduação (a que aparece embaixo do seu nome)</label><select class="inp" id="f_grad" name="grad"><option value="">Calcular pelos pontos do ciclo</option><option value="-1" ${k&&String(k.grad)==='-1'?'selected':''}>Consultor(a), sem graduação</option>${NIVEIS.map((n,i)=>`<option value="${i}" ${k&&k.grad!==undefined&&k.grad!==''&&+k.grad===i?'selected':''}>${esc(n.n)}</option>`).join('')}</select></div>
+   <details style="margin:4px 0 10px"><summary class="small" style="cursor:pointer;font-weight:700">Linhas e viagem (opcional)</summary>
+    <div class="grid2" style="margin-top:8px">${F('linhas','Linhas qualificadas',k?k.linhas:'',{im:'numeric',ph:'0'})}${F('maior','Pontos da maior linha',k?k.maior:'',{im:'numeric',ph:'0'})}</div>
+    ${F('viagem','Pontos de viagem acumulados',k?k.viagem:'',{im:'numeric',ph:'0'})}</details>
    <button class="btn pri block" type="submit">Atualizar</button>
-   <p class="tiny muted mb0" style="margin-top:8px">Copie do Escritório Virtual ou do app oficial. É uma simulação: a qualificação oficial é a do Escritório Virtual.</p></form>
+   <p class="tiny muted mb0" style="margin-top:8px">A qualificação oficial é sempre a do Escritório Virtual. Aqui o app usa o VQ para mostrar quanto falta para a próxima graduação e o VP para a ativação.</p></form>
   ${r.preenchido?`<div class="card"><h3>${prox?`Próxima: ${esc(prox.n)}`:'Graduação máxima do plano'}</h3>
    ${prox?`<div class="bar" style="height:10px"><i style="width:${pct}%;background:${prox.c}"></i></div><div class="small muted" style="margin:4px 0 10px">${pct}% do volume qualificado</div>
    ${[[efp>=prox.vq,efp>=prox.vq?`Volume qualificado atingido (${nf(efp)} de ${nf(prox.vq)})`:`Faltam ${nf(prox.vq-efp)} pontos qualificados (${nf(efp)} de ${nf(prox.vq)})`],
@@ -2120,7 +2145,13 @@ document.addEventListener('submit',async ev=>{
   if(f.id==='cnpjForm'){const d=digits(S.ui.cnpjQ);if(d.length!==14){S.cnpj={erro:'Digite os 14 números do CNPJ.'};return render()}const e=arr('empresas').find(x=>digits(x.cnpj)===d);const c=arr('clientes').find(x=>digits(x.cpfCnpj)===d);S.cnpj={cnpj:d,emp:e&&e.id,cli:!e&&c?c.id:null};render();return}
   if(f.id==='empNotas'){const e=get('empresas',f.dataset.id);const fd=new FormData(f);Store.put('empresas',{...e,retorno:fd.get('retorno')||'',notas:fd.get('notas')||''});toast('Acompanhamento salvo');render();return}
   if(f.id==='buscaForm'){lerBuscaForm();if(S.busca.tab==='receita'&&!S.busca.seg.length&&!S.busca.texto&&!S.busca.cidade){toast('Escolha um segmento, uma cidade ou um nome.');return}executarBusca(false);return}
-  if(f.id==='carForm'){const fd=Object.fromEntries(new FormData(f));const k={};['vp','vq','linhas','maior','viagem'].forEach(x=>k[x]=num(fd[x]));k.mes=curMonth();Store.setConfig({carreira:k});toast('Painel de carreira atualizado');render();return}
+  if(f.id==='carForm'){const fd=Object.fromEntries(new FormData(f));const pts=v=>{const t=String(v??'').trim();return/^\d{1,3}(\.\d{3})+$/.test(t)?num(t.replace(/\./g,'')):num(t)};
+    const k={};['vp','vpq','vtr','vq','linhas','maior','viagem'].forEach(x=>k[x]=pts(fd[x]));
+    const opt=v=>v===undefined||String(v).trim()===''?null:pts(v);
+    k.ant={};EV_MET.forEach(([id])=>{const v=opt(fd['a_'+id]);if(v!==null)k.ant[id]=v});
+    if(['r_total','r_ativos','r_novos'].some(x=>opt(fd[x])!==null))k.rede={total:pts(fd.r_total),ativos:pts(fd.r_ativos),novos:pts(fd.r_novos)};
+    if(['d_total','d_ativos','d_novos'].some(x=>opt(fd[x])!==null))k.diretos={total:pts(fd.d_total),ativos:pts(fd.d_ativos),novos:pts(fd.d_novos)};
+    if(fd.grad!==undefined&&fd.grad!=='')k.grad=+fd.grad;k.mes=curMonth();Store.setConfig({carreira:k});toast('Painel de carreira atualizado');render();return}
   if(f.id==='cfgForm'){const fd=Object.fromEntries(new FormData(f));Store.setConfig({...fd,whatsapp:normPhone(fd.whatsapp),categorias:String(fd.categorias||'').split(',').map(s=>s.trim()).filter(Boolean),atlanticaUrl:(fd.atlanticaUrl||DEF_CONFIG.atlanticaUrl).trim(),lojaAtlantica:(u=>/^https?:\/\//.test(u)?u:'https://'+u)(String(fd.lojaAtlantica||DEF_CONFIG.lojaAtlantica).trim()),evUrl:(u=>/^https?:\/\//.test(u)?u:'https://'+u)(String(fd.evUrl||DEF_CONFIG.evUrl).trim())});toast('Ajustes salvos');render();return}
 });
 
@@ -2135,7 +2166,7 @@ function seedDemo(){
   S.data=Object.fromEntries(KINDS.map(k=>[k,{}]));
   S.config={...DEF_CONFIG,vendedor:'Maria',whatsapp:'',cidade:'Rondonópolis',lojaUrl:'loja.atlanticanatural.com.br/demonstracao',
     metas:[{id:'m_fat',nome:'Faturamento',tipo:'vendido',alvo:3000},{id:'m_cli',nome:'Clientes atendidas',tipo:'clientesAtendidos',alvo:15},{id:'m_cont',nome:'Novos contatos',tipo:'contatos',alvo:40},{id:'m_eq',nome:'Novas consultoras na equipe',tipo:'manual',unidade:'un',alvo:3,ajustes:{[mk]:2}}],
-    metaMensal:3000,metaClientes:15,metaContatos:40,carreira:{vp:85,vq:6800,linhas:2,maior:3900,viagem:28000,mes:mk}};
+    metaMensal:3000,metaClientes:15,metaContatos:40,carreira:{vp:85,vpq:420,vtr:7400,vq:6800,ant:{vp:610,vpq:3900,vtr:15800,vq:15100},rede:{total:9,ativos:4,novos:1},diretos:{total:5,ativos:2,novos:0},grad:1,linhas:2,maior:3900,viagem:28000,mes:mk}};
   const prods=montarCatalogo();const P=k=>prods.find(p=>p.nome.includes(k))||prods[0];
   const top=['Natuoz, óleo de girassol','Vitamina D3 gotas','Natuoz Shampoo','Sérum facial','Creatina','Night Chá','5 Magnésios','Bortoletto 521','Hidratante'].map(P);
   // clientes
