@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261204191313';
+const APP_VER='20261204191926';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -529,7 +529,7 @@ function scriptFill(t,v={}){const c=S.config;
    .replace(/\[SEU NOME\]/g,c.vendedor||'[SEU NOME]').replace(/\[PRODUTO\]/g,v.produto||'[PRODUTO]').replace(/\[30\]/g,v.dias||'30')
    .replace(/\[LINK\]/g,c.lojaUrl||'[LINK]').replace(/Rondonópolis/g,c.cidade||'Rondonópolis')}
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,70);
-function carreiraCalc(){const k=S.config.carreira||{};const vp=num(k.vp),vq=num(k.vq),linhas=num(k.linhas),maior=num(k.maior),viagem=num(k.viagem);
+function carreiraCalc(){const k=S.config.carreira||{};const vp=num(k.vp),vq=num(k.vq),linhas=num(k.linhas)>50?0:num(k.linhas),maior=num(k.maior),viagem=num(k.viagem);
   const ef=n=>Math.max(0,vq-(n.vme?Math.max(0,maior-n.vme):0));let idxCiclo=-1;NIVEIS.forEach((n,i)=>{if(linhas>=n.l&&ef(n)>=n.vq)idxCiclo=i});
   /* graduação = título do Escritório Virtual quando informado; senão, a calculada pelo volume do ciclo */
   const temGrad=k.grad!==undefined&&k.grad!==null&&k.grad!==''&&!isNaN(+k.grad),idx=temGrad?Math.max(-1,Math.min(NIVEIS.length-1,+k.grad)):idxCiclo;
@@ -2158,11 +2158,12 @@ document.addEventListener('submit',async ev=>{
   if(f.id==='buscaForm'){lerBuscaForm();if(S.busca.tab==='receita'&&!S.busca.seg.length&&!S.busca.texto&&!S.busca.cidade){toast('Escolha um segmento, uma cidade ou um nome.');return}executarBusca(false);return}
   if(f.id==='carForm'){const fd=Object.fromEntries(new FormData(f));const pts=v=>{const t=String(v??'').trim();return/^\d{1,3}(\.\d{3})+$/.test(t)?num(t.replace(/\./g,'')):num(t)};
     const k={};['vp','vpq','vtr','vq','linhas','maior','viagem'].forEach(x=>k[x]=pts(fd[x]));
+    let avisoLin=false;if(k.linhas>50){k.linhas=0;avisoLin=true}
     const opt=v=>v===undefined||String(v).trim()===''?null:pts(v);
     k.ant={};EV_MET.forEach(([id])=>{const v=opt(fd['a_'+id]);if(v!==null)k.ant[id]=v});
     if(['r_total','r_ativos','r_novos'].some(x=>opt(fd[x])!==null))k.rede={total:pts(fd.r_total),ativos:pts(fd.r_ativos),novos:pts(fd.r_novos)};
     if(['d_total','d_ativos','d_novos'].some(x=>opt(fd[x])!==null))k.diretos={total:pts(fd.d_total),ativos:pts(fd.d_ativos),novos:pts(fd.d_novos)};
-    if(fd.grad!==undefined&&fd.grad!=='')k.grad=+fd.grad;k.mes=curMonth();Store.setConfig({carreira:k});toast('Painel de carreira atualizado');render();return}
+    if(fd.grad!==undefined&&fd.grad!=='')k.grad=+fd.grad;k.mes=curMonth();Store.setConfig({carreira:k});toast(avisoLin?'Atualizado. Linhas qualificadas é a quantidade de linhas (ex.: 2 ou 3), não pontos: deixei em 0.':'Painel de carreira atualizado');render();return}
   if(f.id==='cfgForm'){const fd=Object.fromEntries(new FormData(f));Store.setConfig({...fd,whatsapp:normPhone(fd.whatsapp),categorias:String(fd.categorias||'').split(',').map(s=>s.trim()).filter(Boolean),atlanticaUrl:(fd.atlanticaUrl||DEF_CONFIG.atlanticaUrl).trim(),lojaAtlantica:(u=>/^https?:\/\//.test(u)?u:'https://'+u)(String(fd.lojaAtlantica||DEF_CONFIG.lojaAtlantica).trim()),evUrl:(u=>/^https?:\/\//.test(u)?u:'https://'+u)(String(fd.evUrl||DEF_CONFIG.evUrl).trim())});toast('Ajustes salvos');render();return}
 });
 
