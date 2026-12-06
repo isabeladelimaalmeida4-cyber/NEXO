@@ -124,6 +124,7 @@ legend{font-weight:600;font-size:15px;padding:0 6px}
 @media(max-width:600px){.arqs li{grid-template-columns:auto minmax(0,1fr)}.arqs .ops{grid-column:1/-1}}
 .pagina{padding:clamp(20px,4vw,44px) max(3vw,14px);max-width:820px;display:grid;gap:20px}
 .pagina h2{font-size:32px}
+.url{display:flex;gap:8px}.url input{font-size:14px;font-family:ui-monospace,monospace}
 .ok{color:var(--ok);font-weight:600}.falta{color:var(--bad);font-weight:600}
 </style>
 <main id="v-numeros" class="app">
@@ -140,14 +141,17 @@ legend{font-weight:600;font-size:15px;padding:0 6px}
     <div><h2 id="fTitulo">Cadastrar número</h2><div class="meta" id="fMeta">Preencha e salve. Depois é só conectar o WhatsApp.</div></div>
 
     <div class="box hide" id="conBox">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3>WhatsApp</h3><span class="pill c-x" id="conSt">verificando…</span></div>
-      <div id="conAcoes" class="actions">
-        <button class="btn pri" id="conQr">Conectar com QR Code</button>
-        <button class="btn" id="conCod">Conectar com código</button>
-        <button class="btn del hide" id="conSair">Desconectar</button>
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3>WhatsApp oficial</h3><span class="pill c-x" id="conSt">verificando…</span></div>
+      <div id="conLigar" style="display:grid;gap:10px">
+        <label>Número na sua conta do WhatsApp Business<select id="conSel"><option value="">Carregando os números da Meta…</option></select></label>
+        <div class="actions"><button class="btn pri" id="conBtn" type="button">Ligar este número</button><button class="btn" id="conRec" type="button" aria-label="Buscar os números de novo">↻</button></div>
       </div>
-      <div class="qr hide" id="conQrBox"><img id="conImg" alt="QR Code para conectar o WhatsApp"><ol class="passos"><li>No celular deste número, abra o WhatsApp.</li><li>Toque em <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b>.</li><li>Aponte a câmera para este código.</li><li>Pronto: a etiqueta acima muda para <b>conectado</b>.</li></ol></div>
-      <div class="hide" id="conCodBox" style="display:grid;gap:10px"><div class="codigo" id="conCodigo"></div><ol class="passos"><li>No celular deste número, abra o WhatsApp.</li><li>Toque em <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b> → <b>Conectar com número de telefone</b>.</li><li>Digite o código acima.</li></ol></div>
+      <dl class="dl hide" id="conInfo"></dl>
+      <div class="hide" id="conReg" style="display:grid;gap:10px">
+        <p class="msg" style="margin:0">Este número ainda não está registrado na API. Crie um PIN de 6 dígitos (é a confirmação em duas etapas do número) e registre.</p>
+        <div class="actions"><input id="conPin" inputmode="numeric" maxlength="6" placeholder="PIN de 6 dígitos" style="max-width:220px"><button class="btn pri" id="conRegBtn" type="button">Registrar</button></div>
+      </div>
+      <div class="actions"><button class="btn del hide" id="conSair" type="button">Desligar deste painel</button></div>
       <span class="msg" id="conMsg" aria-live="polite"></span>
     </div>
 
@@ -215,11 +219,17 @@ legend{font-weight:600;font-size:15px;padding:0 6px}
     <label>Mensagens de histórico <small>quantas o atendente relembra em cada conversa</small><input id="cHist" type="number" min="1" max="40"></label>
   </div>
   <div class="box">
-    <h3>Evolution API (conexão com o WhatsApp)</h3>
-    <label>URL do servidor<input id="cEvoUrl" placeholder="https://evolution.seudominio.com"></label>
-    <label>Chave global <span id="stEvo" class="msg"></span><input id="cEvoKey" type="password" placeholder="(vazio = manter)"></label>
-    <div class="actions"><button class="btn" id="cTestar" type="button">Testar conexão</button><span class="msg" id="cTestarMsg"></span></div>
-    <p class="msg" style="margin:0">O webhook do atendente é ligado sozinho em cada número quando você conecta o WhatsApp.</p>
+    <h3>WhatsApp oficial (Meta)</h3>
+    <label>Token de acesso <small>do usuário do sistema, permanente</small> <span id="stTok" class="msg"></span><input id="cTok" type="password" placeholder="EAA…  (vazio = manter)"></label>
+    <label>ID da conta do WhatsApp Business <small>WABA ID</small><input id="cWaba" inputmode="numeric" placeholder="ex.: 102938475610293"></label>
+    <label>Chave secreta do app <small>App Secret · recomendado</small> <span id="stSec" class="msg"></span><input id="cSec" type="password" placeholder="(vazio = manter)"></label>
+    <div class="actions"><button class="btn" id="cTestar" type="button">Testar e buscar números</button></div>
+    <span class="msg" id="cTestarMsg" aria-live="polite"></span>
+    <fieldset><legend>Cole isto no app da Meta (WhatsApp → Configuração → Webhook)</legend>
+      <label>URL de retorno<div class="url"><input id="cHook" readonly><button class="btn" type="button" data-copiar="cHook">Copiar</button></div></label>
+      <label>Token de verificação<div class="url"><input id="cVer" readonly><button class="btn" type="button" data-copiar="cVer">Copiar</button></div></label>
+      <p class="msg" style="margin:0">Depois de verificar, assine o campo <b>messages</b>.</p>
+    </fieldset>
   </div>
   <div class="actions"><button class="btn pri" id="cSalvar">Salvar configuração</button><span class="msg" id="cMsg"></span></div>
   <div class="box">
@@ -278,14 +288,13 @@ function irPara(v){document.querySelectorAll('.tabs button').forEach(x=>x.setAtt
 $('noteBtn').onclick=()=>irPara('config');
 
 /* ===== lista ===== */
-const CON={open:['conectado','c-open'],connecting:['conectando','c-connecting'],close:['desconectado','c-close']};
-const conTxt=s=>CON[s]||['não conectado','c-x'];
+const conTxt=n=>n.meta_phone_id?['ligado','c-open']:['não ligado','c-x'];
 function renderLista(){
   const q=$('busca').value.toLowerCase().trim(),f=$('filtro').value,qd=dig(q);
   const vis=numeros.filter(n=>(!f||n.status===f)&&(!q||(qd&&n.telefone.includes(qd))||(n.nome||'').toLowerCase().includes(q)||(n.tags||[]).some(t=>t.toLowerCase().includes(q))));
-  $('lista').innerHTML=vis.length?vis.map(n=>{const[c,cl]=conTxt(n.conexao);return`<li data-id="${esc(n.id)}" class="${n.id===sel?'on':''}"><span class="ph">${esc(fmt(n.telefone))}</span><span class="pill s-${esc(n.status)}">${esc(n.status)}</span><span class="nm">${esc(n.nome||'Sem nome')} · <span class="${cl}">${esc(c)}</span> · ${nInt(n.respostas_mes)}${n.limite?'/'+nInt(n.limite):''} resp.</span></li>`}).join(''):`<li class="empty">${numeros.length?'Nada encontrado.':'Nenhum número ainda. Toque em “Cadastrar número”.'}</li>`;
-  const a=numeros.filter(n=>n.status==='ativo').length,c=numeros.filter(n=>n.conexao==='open').length;
-  $('contagem').textContent=numeros.length?`${numeros.length} números · ${a} ativos · ${c} conectados`:'';
+  $('lista').innerHTML=vis.length?vis.map(n=>{const[c,cl]=conTxt(n);return`<li data-id="${esc(n.id)}" class="${n.id===sel?'on':''}"><span class="ph">${esc(fmt(n.telefone))}</span><span class="pill s-${esc(n.status)}">${esc(n.status)}</span><span class="nm">${esc(n.nome||'Sem nome')} · <span class="${cl}">${esc(c)}</span> · ${nInt(n.respostas_mes)}${n.limite?'/'+nInt(n.limite):''} resp.</span></li>`}).join(''):`<li class="empty">${numeros.length?'Nada encontrado.':'Nenhum número ainda. Toque em “Cadastrar número”.'}</li>`;
+  const a=numeros.filter(n=>n.status==='ativo').length,c=numeros.filter(n=>n.meta_phone_id).length;
+  $('contagem').textContent=numeros.length?`${numeros.length} números · ${a} ativos · ${c} ligados`:'';
 }
 $('busca').oninput=renderLista;$('filtro').onchange=renderLista;
 $('lista').onclick=e=>{const li=e.target.closest('li[data-id]');if(li)abrir(li.dataset.id)};
@@ -306,16 +315,16 @@ function abrir(id,manter){
     $('fStatus').value=n?.status||'ativo';$('fPin').value='';$('fTags').value=(n?.tags||[]).join(', ');$('fInstr').value=n?.instrucoes||'';$('fNotas').value=n?.notas||'';
     $('pinDica').textContent=n?.tem_pin?'vazio = manter o atual':'opcional · 4 a 8 dígitos';
     $('kvs').innerHTML='';(n?.campos||[]).forEach(x=>addKv(x.k,x.v));if(!n){addKv('horario','');addKv('endereco','')}
-    $('testeChat').innerHTML='';pararPoll();$('conQrBox').classList.add('hide');$('conCodBox').classList.add('hide');$('conMsg').textContent='';
+    $('testeChat').innerHTML='';$('conMsg').textContent='';
     if(n){carregarConversas();carregarArquivos();verEstado()}
   }
   $('fTitulo').textContent=n?fmt(n.telefone):'Cadastrar número';
-  $('fMeta').textContent=n?`${n.nome||'Sem nome'} · atualizado ${quando(n.atualizado_em)}`:'Preencha e salve. Depois é só conectar o WhatsApp.';
+  $('fMeta').textContent=n?`${n.nome||'Sem nome'} · atualizado ${quando(n.atualizado_em)}`:'Preencha e salve. Depois é só ligar o WhatsApp.';
   $('excluir').classList.toggle('hide',!n);['conBox','usoBox','arqBox','testeBox','convBox'].forEach(b=>$(b).classList.toggle('hide',!n));
   if(n){const lim=n.limite,u=Number(n.respostas_mes||0);$('usoTxt').textContent=lim?`${nInt(u)} de ${nInt(lim)}`:`${nInt(u)} · sem limite`;
     $('usoBar').style.width=lim?Math.min(100,u/lim*100)+'%':'0%';$('usoMed').classList.toggle('cheio',!!lim&&u>=lim);$('usoMais').classList.toggle('hide',!lim);
     $('usoMsg').textContent=lim&&u>=lim?'Limite atingido: o atendente parou de responder neste mês.':'';
-    $('conBox').classList.toggle('dest',n.conexao!=='open')}
+    $('conBox').classList.toggle('dest',!n.meta_phone_id)}
   renderLista();
 }
 $('novo').onclick=()=>{abrir(null);irPara('numeros');$('fTel').focus()};
@@ -327,7 +336,7 @@ $('form').onsubmit=async e=>{e.preventDefault();if(salvando)return;
   const p={id:sel||'',telefone:tel,pin,nome:$('fNome').value.trim(),status:$('fStatus').value,plano:$('fPlano').value,modelo:$('fModelo').value,
     tags:$('fTags').value.split(',').map(t=>t.trim()).filter(Boolean),campos:lerKv(),instrucoes:$('fInstr').value.trim(),notas:$('fNotas').value.trim()};
   salvando=true;$('salvar').disabled=true;m.textContent='Salvando…';const novo=!sel;
-  try{const r=await rpc('wa_salvar',{p});sel=r.id;await carregar();abrir(sel);$('msg').textContent=novo?'Salvo. Agora conecte o WhatsApp no quadro acima.':'Salvo.';
+  try{const r=await rpc('wa_salvar',{p});sel=r.id;await carregar();abrir(sel);$('msg').textContent=novo?'Salvo. Agora ligue o WhatsApp no quadro acima.':'Salvo.';
     if(novo)$('conBox').scrollIntoView({behavior:'smooth',block:'center'})}
   catch(err){m.textContent=explicar(err)}finally{salvando=false;$('salvar').disabled=false}};
 $('excluir').onclick=()=>$('confirm').classList.remove('hide');
@@ -337,27 +346,43 @@ $('simExcluir').onclick=async()=>{if(!sel)return;$('simExcluir').disabled=true;
   $('simExcluir').disabled=false;sel=null;await carregar();abrir(null)};
 $('usoMais').onclick=async()=>{if(!sel)return;try{await rpc('wa_extras',{nid:sel,qtd:300});await carregar();$('usoMsg').textContent='300 respostas a mais neste mês.'}catch(e){$('usoMsg').textContent=explicar(e)}};
 
-/* ===== conexão com o WhatsApp ===== */
-let poll=null;function pararPoll(){if(poll){clearInterval(poll);poll=null}}
-function mostrarEstado(s){const[t,c]=conTxt(s);$('conSt').className='pill '+c;$('conSt').textContent=t;const on=s==='open';
-  $('conQr').classList.toggle('hide',on);$('conCod').classList.toggle('hide',on);$('conSair').classList.toggle('hide',!on);$('conBox').classList.toggle('dest',!on);
-  if(on){$('conQrBox').classList.add('hide');$('conCodBox').classList.add('hide');pararPoll()}
-  const n=numeros.find(x=>x.id===sel);if(n&&n.conexao!==s){n.conexao=s;renderLista()}}
-async function verEstado(){const id=sel;
-  if(!cfg?.tem_evolution_key||!cfg?.evolution_url){mostrarEstado('');$('conMsg').textContent='Para conectar, preencha a Evolution API na aba Configuração.';return}
-  try{const r=await admin({acao:'estado',numero_id:id});if(id===sel)mostrarEstado(r.estado)}catch(e){if(id===sel)$('conMsg').textContent=explicar(e)}}
-async function conectar(modo){const id=sel;$('conMsg').textContent=modo==='codigo'?'Gerando o código…':'Gerando o QR Code…';$('conQr').disabled=$('conCod').disabled=true;
-  try{const r=await admin({acao:'conectar',numero_id:id,modo});if(id!==sel)return;
-    if(r.estado==='open'){mostrarEstado('open');$('conMsg').textContent='Este número já está conectado.';await carregar();return}
-    if(modo==='codigo'&&r.codigo){$('conCodigo').textContent=r.codigo;$('conCodBox').classList.remove('hide');$('conQrBox').classList.add('hide')}
-    else if(r.qr){$('conImg').src=r.qr;$('conQrBox').classList.remove('hide');$('conCodBox').classList.add('hide')}
-    else{$('conMsg').textContent='A Evolution não devolveu o código. Tente de novo.';return}
-    $('conMsg').textContent='Aguardando a leitura… o código vale por cerca de 40 segundos.';mostrarEstado('connecting');
-    pararPoll();let n=0;poll=setInterval(async()=>{n++;if(n>40||id!==sel){pararPoll();if(id===sel)$('conMsg').textContent='O código expirou. Gere outro.';return}
-      try{const s=(await admin({acao:'estado',numero_id:id})).estado;if(s==='open'){mostrarEstado('open');$('conMsg').textContent='WhatsApp conectado. O atendente já está respondendo.';carregar()}}catch{}},3000);
-  }catch(e){$('conMsg').textContent=explicar(e)}finally{$('conQr').disabled=$('conCod').disabled=false}}
-$('conQr').onclick=()=>conectar('qr');$('conCod').onclick=()=>conectar('codigo');
-$('conSair').onclick=async()=>{if(!sel)return;$('conMsg').textContent='Desconectando…';try{const r=await admin({acao:'desconectar',numero_id:sel});mostrarEstado(r.estado);$('conMsg').textContent='Desconectado.';carregar()}catch(e){$('conMsg').textContent=explicar(e)}};
+/* ===== WhatsApp oficial (Meta) ===== */
+let metaNums=null,metaErro='';
+const QUAL={GREEN:'boa',YELLOW:'média',RED:'baixa'};
+const PLAT={CLOUD_API:'API oficial (nuvem)',ON_PREMISE:'API local',NOT_APPLICABLE:'ainda não registrado'};
+const VERIF={VERIFIED:'verificado',NOT_VERIFIED:'não verificado',EXPIRED:'verificação expirada'};
+const exibe=x=>`${x.display_phone_number}${x.verified_name?' · '+x.verified_name:''}`;
+async function buscarMeta(forcar){
+  if(metaNums&&!forcar)return metaNums;
+  if(!cfg?.tem_meta_token||!cfg?.meta_waba_id){metaErro='Preencha o WhatsApp oficial na aba Configuração.';metaNums=[];return metaNums}
+  try{const r=await admin({acao:'meta_testar'});metaNums=r.numeros||[];metaErro=r.ok?'':(r.erro||'')}catch(e){metaNums=[];metaErro=explicar(e)}
+  return metaNums}
+function mostrarEstado(n,info){
+  const ligado=!!n?.meta_phone_id;$('conSt').className='pill '+(ligado?'c-open':'c-x');$('conSt').textContent=ligado?'ligado':'não ligado';
+  $('conLigar').classList.toggle('hide',ligado);$('conSair').classList.toggle('hide',!ligado);$('conBox').classList.toggle('dest',!ligado);
+  $('conInfo').classList.toggle('hide',!info);$('conReg').classList.add('hide');
+  if(info){const d=info;$('conInfo').innerHTML=[['Número',d.display_phone_number],['Nome no WhatsApp',d.verified_name||'—'],['Qualidade',QUAL[d.quality_rating]||d.quality_rating||'—'],['Conexão',PLAT[d.platform_type]||d.platform_type||'—'],['Verificação',VERIF[d.code_verification_status]||d.code_verification_status||'—']]
+      .map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    $('conReg').classList.toggle('hide',d.platform_type==='CLOUD_API')}}
+async function verEstado(){const id=sel,n=numeros.find(x=>x.id===id);if(!n)return;$('conMsg').textContent='';
+  if(n.meta_phone_id){mostrarEstado(n,null);try{const r=await admin({acao:'meta_estado',numero_id:id});if(id===sel){mostrarEstado(n,r.numero);$('conMsg').textContent=r.numero?.platform_type==='CLOUD_API'?'Tudo certo: o atendente responde as mensagens deste número.':''}}catch(e){if(id===sel)$('conMsg').textContent=explicar(e)}return}
+  mostrarEstado(n,null);$('conSel').innerHTML='<option value="">Carregando os números da Meta…</option>';
+  const lista=await buscarMeta();if(id!==sel)return;
+  if(!lista.length){$('conSel').innerHTML='<option value="">Nenhum número encontrado</option>';$('conMsg').textContent=metaErro||'Nenhum número na sua conta do WhatsApp Business. Adicione o número no app da Meta e toque em ↻.';return}
+  const usados=new Set(numeros.filter(x=>x.meta_phone_id&&x.id!==id).map(x=>x.meta_phone_id));
+  const meu=dig(n.telefone),igual=x=>{const d=dig(x.display_phone_number).replace(/^55/,'');return d===meu||d===meu.slice(0,2)+meu.slice(3)||d.slice(0,2)+'9'+d.slice(2)===meu};
+  $('conSel').innerHTML=lista.map(x=>`<option value="${esc(x.id)}" ${usados.has(x.id)?'disabled':''} ${igual(x)?'selected':''}>${esc(exibe(x))}${usados.has(x.id)?' (já em outra ficha)':''}</option>`).join('');
+  if(!lista.some(igual))$('conMsg').textContent='Escolha qual número da Meta corresponde a esta ficha.'}
+async function ligar(phoneId){const n=numeros.find(x=>x.id===sel);if(!n)return;const x=(metaNums||[]).find(y=>y.id===phoneId);
+  const p={id:n.id,nome:n.nome,status:n.status,plano:n.plano,modelo:n.modelo,tags:n.tags,campos:n.campos,instrucoes:n.instrucoes,notas:n.notas,meta_phone_id:phoneId||'',meta_nome:x?.verified_name||''};
+  await rpc('wa_salvar',{p});await carregar();verEstado()}
+$('conBtn').onclick=async()=>{const v=$('conSel').value;if(!v){$('conMsg').textContent='Escolha um número.';return}$('conBtn').disabled=true;$('conMsg').textContent='Ligando…';
+  try{await ligar(v)}catch(e){$('conMsg').textContent=explicar(e)}finally{$('conBtn').disabled=false}};
+$('conRec').onclick=async()=>{metaNums=null;await carregarConfig(true);verEstado()};
+$('conSair').onclick=async()=>{$('conMsg').textContent='Desligando…';try{await ligar('');$('conMsg').textContent='Desligado deste painel. O número continua na sua conta da Meta.'}catch(e){$('conMsg').textContent=explicar(e)}};
+$('conRegBtn').onclick=async()=>{const pin=$('conPin').value.trim();if(!/^\d{6}$/.test(pin)){$('conMsg').textContent='O PIN precisa ter 6 dígitos.';return}
+  $('conRegBtn').disabled=true;$('conMsg').textContent='Registrando…';
+  try{await admin({acao:'meta_registrar',numero_id:sel,pin});$('conPin').value='';$('conMsg').textContent='Registrado.';verEstado()}catch(e){$('conMsg').textContent=explicar(e)}finally{$('conRegBtn').disabled=false}};
 
 /* ===== arquivos ===== */
 const LIM_ARQ=300000,LIM_TOTAL=200000;
@@ -420,20 +445,23 @@ async function carregarConversas(){const id=sel;$('convLista').textContent='Carr
 $('convAtualizar').onclick=carregarConversas;
 
 /* ===== configuração ===== */
+const marca=b=>b?'<span class="ok">✓ configurada</span>':'<span class="falta">falta configurar</span>';
 async function carregarConfig(silencioso){
-  try{cfg=await rpc('wa_config_ver');$('cEvoUrl').value=cfg.evolution_url||'';$('cModelo').value=cfg.modelo||'claude-haiku-5-5';$('cHist').value=cfg.historico||12;
-    $('stAnth').innerHTML=cfg.tem_anthropic?'<span class="ok">✓ configurada</span>':'<span class="falta">falta configurar</span>';
-    $('stEvo').innerHTML=cfg.tem_evolution_key?'<span class="ok">✓ configurada</span>':'<span class="falta">falta configurar</span>';
-    const falta=[!cfg.tem_anthropic&&'a chave da IA',!(cfg.tem_evolution_key&&cfg.evolution_url)&&'a Evolution API'].filter(Boolean);
+  try{cfg=await rpc('wa_config_ver');$('cModelo').value=cfg.modelo||'claude-haiku-5-5';$('cHist').value=cfg.historico||12;
+    $('cWaba').value=cfg.meta_waba_id||'';$('cHook').value=cfg.meta_webhook_url||'';$('cVer').value=cfg.meta_verify_token||'';
+    $('stAnth').innerHTML=marca(cfg.tem_anthropic);$('stTok').innerHTML=marca(cfg.tem_meta_token);$('stSec').innerHTML=cfg.tem_app_secret?'<span class="ok">✓ configurada</span>':'<span class="msg">opcional</span>';
+    const falta=[!cfg.tem_anthropic&&'a chave da IA',!(cfg.tem_meta_token&&cfg.meta_waba_id)&&'o WhatsApp oficial (Meta)'].filter(Boolean);
     $('noteTxt').textContent=falta.length?`Falta configurar ${falta.join(' e ')} para o atendente funcionar.`:'';$('note').classList.toggle('hide',!falta.length);$('noteBtn').classList.toggle('hide',!falta.length);
     if(sel&&!silencioso)verEstado();
   }catch(e){if(!silencioso)$('cMsg').textContent=explicar(e)}}
-$('cSalvar').onclick=async()=>{const p={anthropic_key:$('cAnth').value.trim(),evolution_url:$('cEvoUrl').value.trim(),evolution_key:$('cEvoKey').value.trim(),modelo:$('cModelo').value,historico:String(Math.min(40,Math.max(1,parseInt($('cHist').value)||12)))};
-  if(p.evolution_url&&!/^https?:\/\//.test(p.evolution_url)){$('cMsg').textContent='A URL precisa começar com https://';return}
+$('cSalvar').onclick=async()=>{const p={anthropic_key:$('cAnth').value.trim(),meta_token:$('cTok').value.trim(),meta_waba_id:dig($('cWaba').value),meta_app_secret:$('cSec').value.trim(),modelo:$('cModelo').value,historico:String(Math.min(40,Math.max(1,parseInt($('cHist').value)||12)))};
   $('cSalvar').disabled=true;$('cMsg').textContent='Salvando…';
-  try{await rpc('wa_config_salvar',{p});$('cAnth').value='';$('cEvoKey').value='';await carregarConfig(true);$('cMsg').textContent='Configuração salva.'}catch(e){$('cMsg').textContent=explicar(e)}finally{$('cSalvar').disabled=false}};
+  try{await rpc('wa_config_salvar',{p});$('cAnth').value='';$('cTok').value='';$('cSec').value='';metaNums=null;await carregarConfig(true);$('cMsg').textContent='Configuração salva.'}catch(e){$('cMsg').textContent=explicar(e)}finally{$('cSalvar').disabled=false}};
 $('cTestar').onclick=async()=>{$('cTestarMsg').textContent='Testando… (salve antes, se mudou algo)';
-  try{const r=await admin({acao:'testar_evolution'});$('cTestarMsg').textContent=r.ok?`Conectado à Evolution${r.instancias!=null?` · ${r.instancias} instâncias`:''}.`:r.erro}catch(e){$('cTestarMsg').textContent=explicar(e)}};
+  try{const r=await admin({acao:'meta_testar'});if(!r.ok){$('cTestarMsg').textContent=r.erro;return}metaNums=r.numeros||[];
+    $('cTestarMsg').textContent=`Conectado à Meta. ${metaNums.length?metaNums.length+' número(s): '+metaNums.map(exibe).join('; '):'Nenhum número nesta conta ainda.'}${r.assinado?' · Webhook ativado nesta conta.':' · Não consegui ativar o webhook nesta conta: confira as permissões do token.'}`}
+  catch(e){$('cTestarMsg').textContent=explicar(e)}};
+document.querySelectorAll('[data-copiar]').forEach(b=>b.onclick=async()=>{const i=$(b.dataset.copiar);try{await navigator.clipboard.writeText(i.value);b.textContent='Copiado'}catch{i.select()}setTimeout(()=>b.textContent='Copiar',2000)});
 $('cSenhaBtn').onclick=async()=>{const s=$('cSenha').value;if(s.length<8){$('cSenhaMsg').textContent='Use pelo menos 8 caracteres.';return}
   const{error}=await sb.auth.updateUser({password:s});$('cSenhaMsg').textContent=error?explicar(error):'Senha trocada. Use a nova no próximo acesso.';if(!error)$('cSenha').value=''};
 

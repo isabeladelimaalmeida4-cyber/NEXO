@@ -72,6 +72,30 @@ async function garantirInstancia(c: Record<string, string>, n: any) {
   return nome;
 }
 
+async function meta(c: Record<string, string>, metodo: string, caminho: string, corpo?: unknown) {
+  if (!c.meta_token) throw new Error("Cole o token de acesso da Meta na aba Configuração.");
+  let r: Response;
+  try {
+    r = await fetch(`https://graph.facebook.com/${c.meta_versao || "v27.0"}/${caminho}`, {
+      method: metodo,
+      headers: { Authorization: `Bearer ${c.meta_token}`, "Content-Type": "application/json" },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch (_e) {
+    throw new Error("Não consegui falar com a Meta agora. Tente de novo.");
+  }
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = j?.error ?? {};
+    if (e.code === 190) throw new Error("O token da Meta é inválido ou expirou. Gere outro e cole na Configuração.");
+    if (e.code === 100 && /nonexist|does not exist|Unsupported get/i.test(e.message ?? "")) throw new Error("A Meta não encontrou esse ID. Confira o ID da conta do WhatsApp Business.");
+    throw new Error("A Meta respondeu: " + (e.error_user_msg || e.message || r.status));
+  }
+  return j;
+}
+const CAMPOS_NUM = "id,display_phone_number,verified_name,quality_rating,code_verification_status,platform_type";
+
 async function estado(c: Record<string, string>, nome: string, id: string) {
   const r = await evo(c, "GET", `/instance/connectionState/${encodeURIComponent(nome)}`);
   const s = r.ok ? String(r.j?.instance?.state ?? r.j?.state ?? "desconhecido") : "sem_instancia";
@@ -101,6 +125,15 @@ Deno.serve(async (req) => {
       return json({ ok: true, instancias: Array.isArray(r.j) ? r.j.length : null });
     }
 
+    if (b.acao === "meta_testar") {
+      if (!c.meta_waba_id) return json({ ok: false, erro: "Cole o ID da conta do WhatsApp Business na Configuração." });
+      const lista = await meta(c, "GET", `${encodeURIComponent(c.meta_waba_id)}/phone_numbers?fields=${CAMPOS_NUM}`);
+      // assina o app nesta conta para a Meta mandar as mensagens para o webhook
+      let assinado = true;
+      try { await meta(c, "POST", `${encodeURIComponent(c.meta_waba_id)}/subscribed_apps`); } catch (_e) { assinado = false; }
+      return json({ ok: true, assinado, numeros: lista?.data ?? [] });
+    }
+
     const { data: n } = await sb.from("wa_numeros").select("*").eq("id", b.numero_id).maybeSingle();
     if (!n) return json({ erro: "Número não encontrado." }, 404);
 
@@ -114,6 +147,19 @@ Deno.serve(async (req) => {
       let qr = r.j?.base64 ?? r.j?.qrcode?.base64 ?? null;
       if (qr && !String(qr).startsWith("data:")) qr = "data:image/png;base64," + qr;
       return json({ estado: s, instancia: nome, qr, codigo: r.j?.pairingCode ?? r.j?.qrcode?.pairingCode ?? null });
+    }
+
+    if (b.acao === "meta_estado") {
+      if (!n.meta_phone_id) return json({ ligado: false });
+      const d = await meta(c, "GET", `${encodeURIComponent(n.meta_phone_id)}?fields=${CAMPOS_NUM}`);
+      return json({ ligado: true, numero: d });
+    }
+
+    if (b.acao === "meta_registrar") {
+      if (!n.meta_phone_id) return json({ erro: "Escolha primeiro o número da Meta nesta ficha." });
+      if (!/^\d{6}$/.test(String(b.pin ?? ""))) return json({ erro: "O PIN de registro precisa ter 6 dígitos." });
+      await meta(c, "POST", `${encodeURIComponent(n.meta_phone_id)}/register`, { messaging_product: "whatsapp", pin: String(b.pin) });
+      return json({ ok: true });
     }
 
     if (b.acao === "estado") {
