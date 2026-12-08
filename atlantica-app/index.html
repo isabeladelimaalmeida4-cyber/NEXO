@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261204192355';
+const APP_VER='20261208172456';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -605,6 +605,7 @@ const Store={mode:'sb',uid:null,perfil:null,q:{},pend:{},downloads:null,lastLoad
     sbc.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'&&!S.needLogin){this.limpar();S.needLogin=true;render()}});
     window.addEventListener('online',()=>this.flush());
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checarVersao()});setInterval(checarVersao,5*60*1000);
+    if(pushOk()){swPronto().catch(()=>{});navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.tipo==='abrir'){location.hash='cobranca';abrirPorAviso()}})}
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&this.uid){this.flush();if(Date.now()-this.lastLoad>60000&&!Object.keys(this.pend).length)this.load(true)}});
   },
   async login(usuario,senha,lembrar){
@@ -629,7 +630,7 @@ const Store={mode:'sb',uid:null,perfil:null,q:{},pend:{},downloads:null,lastLoad
     if(error&&/fetch|network/i.test(error.message||'')){S.ready=true;S.offline=true;S.needLogin=false;this.perfil={usuario:'',nome:''};render();return}
     if(!perfil||!perfil.ativo){await this.bloqueado(perfil);return}
     this.perfil=perfil;S.needLogin=false;S.loginErro='';S.loginAviso='';
-    await this.load();
+    await this.load();avisosReassociar();abrirPorAviso();
   },
   async bloqueado(perfil){
     try{await Promise.race([sbc.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,1500))])}catch(e){}
@@ -652,7 +653,7 @@ const Store={mode:'sb',uid:null,perfil:null,q:{},pend:{},downloads:null,lastLoad
     S.ready=true;render();
   },
   limpar(){S.sacolaAberta=false;if(typeof renderSacola==='function')renderSacola();document.body.style.overflow='';this.uid=null;this.perfil=null;this.q={};this.pend={};S.data=Object.fromEntries(KINDS.map(k=>[k,{}]));S.config={...DEF_CONFIG};S.draft=null;S.cart={};S.route='inicio';S.stack=[]},
-  async sair(){try{await Promise.race([sbc.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,1500))])}catch(e){}authStorage.removeItem('atl-auth');try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}ls.set('atl-ultimo-usuario','');this.limpar();S.needLogin=true;S.loginErro='';render()},
+  async sair(){await avisosAoSair();S.avisosSt=undefined;try{await Promise.race([sbc.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,1500))])}catch(e){}authStorage.removeItem('atl-auth');try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}ls.set('atl-ultimo-usuario','');this.limpar();S.needLogin=true;S.loginErro='';render()},
   enqueue(key,fn){const prev=this.q[key]||Promise.resolve();const p=prev.then(async()=>{try{await fn();delete this.pend[key];if(S.offline&&!Object.keys(this.pend).length){S.offline=false;schedule()}}catch(e){this.pend[key]=fn;this.err(e)}});this.q[key]=p;return p},
   flush(){const ks=Object.keys(this.pend);if(!ks.length)return;ks.forEach(k=>{const fn=this.pend[k];this.enqueue(k,fn)})},
   async run(q){const{error}=await q;if(error)throw error},
@@ -1701,7 +1702,7 @@ function viewScripts(){
 }
 function viewNotificacoes(){
   const l=notificacoes();
-  return`<div class="card mt0" style="margin-top:4px">${l.length?l.map(notifRow).join(''):'<div class="empty" style="border:0;margin:0">Tudo em dia por aqui ✨</div>'}</div>
+  return`${cardAvisos()}<div class="card mt0" style="margin-top:4px">${l.length?l.map(notifRow).join(''):'<div class="empty" style="border:0;margin:0">Tudo em dia por aqui ✨</div>'}</div>
   <p class="small muted">Avisos de parcelas vencendo, retornos de prospecção, aniversários, estoque baixo, preços fora do sugerido e clientes sumidos.</p>
   <button class="btn sm ghost" data-a="undismiss">Mostrar avisos dispensados</button>`;
 }
@@ -1709,7 +1710,7 @@ function viewAjustes(){
   const c=S.config;
   const vars=a=>`<div class="vars">${a.map(v=>`<code data-a="insVar" data-t="${v[0]}" data-v="{${v[1]}}">{${v[1]}}</code>`).join('')}</div>`;
   const ex={empresa:'Padaria Sol',cidade:'Campo Grande',uf:'MS',atividade:'padaria e confeitaria',seunome:c.vendedor||'Você',negocio:c.negocio,cliente:'Ana',valor:brl(120),vencimento:fmtDate(today())};
-  return`
+  return`${cardAvisos()}
   <div class="card mt0" style="margin-top:4px"><h3>${ic('users',18)} Seu nome completo</h3>
    <p class="small muted mt0">É por ele que sua líder te encontra para conectar você à rede dela.</p>
    <div class="row nowrap"><input class="inp" id="cNomeComp" value="${esc(Store.perfil&&!PLACEHOLDER_NOME.test(Store.perfil.nome||'')?Store.perfil.nome:'')}" placeholder="Ex.: Maria Aparecida da Silva"><button class="btn pri" data-a="salvarNomeCompleto">Salvar</button></div></div>
@@ -1755,6 +1756,41 @@ function openSheet(title,body,{submit='Salvar',onSubmit=null,extra='',noFooter=f
   document.body.style.overflow='hidden';
   const f=$('#sheetForm input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=date]),#sheetForm textarea');if(f&&!f.readOnly&&window.innerWidth>700)f.focus();
 }
+/* ---- avisos no celular (Web Push): a função app-avisos manda todo dia às 8h os pagamentos que vencem ---- */
+const VAPID_PUB='BB-hfBlmsetI0RI_kTJNw_PM9nss9tX8zHpqM1gCOcQT5nUUQschWtHp06NDEbO7jW_nF6I0TNipCYcebMcci0k';
+const pushOk=()=>!DEMO&&(location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.MSStream;
+const b64uBytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+let _swReg=null;
+async function swPronto(){if(!pushOk())return null;if(!_swReg)_swReg=await navigator.serviceWorker.register('sw.js');return navigator.serviceWorker.ready}
+async function avisosEstado(){
+  if(!pushOk())return'naosuporta';if(Notification.permission==='denied')return'bloqueado';
+  try{const r=await swPronto();const sub=r&&await r.pushManager.getSubscription();return sub&&Notification.permission==='granted'?'ligado':'desligado'}catch(e){return'desligado'}}
+async function avisosSalvar(sub){const j=sub.toJSON();const ap=(navigator.userAgentData&&navigator.userAgentData.platform)||(/Android/.test(navigator.userAgent)?'Android':ehIOS()?'iPhone':/Windows/.test(navigator.userAgent)?'Windows':'Navegador');
+  const{error}=await sbc.rpc('app_push_salvar',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_aparelho:ap});if(error)throw error}
+async function avisosLigar(){
+  if(!pushOk())throw new Error(ehIOS()?'No iPhone, primeiro adicione o app à Tela de Início (Compartilhar › Adicionar à Tela de Início) e abra por lá.':'Este navegador não recebe avisos. Use o Chrome.');
+  const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error(perm==='denied'?'Os avisos foram bloqueados. Libere nas configurações do navegador (cadeado ao lado do endereço › Notificações › Permitir).':'Para ligar, toque em Permitir quando o navegador perguntar.');
+  const r=await swPronto();let sub=await r.pushManager.getSubscription();
+  if(!sub)sub=await Promise.race([r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(VAPID_PUB)}),new Promise((_,no)=>setTimeout(()=>no(new Error('O celular demorou para responder. Confira a internet e tente de novo.')),25000))]);
+  await avisosSalvar(sub);
+  try{await sbc.functions.invoke('app-avisos',{body:{acao:'teste'}})}catch(e){}
+}
+async function avisosDesligar(){try{const r=await swPronto();const sub=r&&await r.pushManager.getSubscription();if(sub){try{await sbc.rpc('app_push_remover',{p_endpoint:sub.endpoint})}catch(e){}await sub.unsubscribe()}}catch(e){}}
+/* ao entrar: se o aparelho já recebe avisos, eles passam a ser desta consultora */
+async function avisosReassociar(){try{if(!pushOk()||Notification.permission!=='granted')return;const r=await swPronto();const sub=await r.pushManager.getSubscription();if(sub)await avisosSalvar(sub)}catch(e){}}
+/* ao sair: este aparelho para de receber os avisos desta conta */
+async function avisosAoSair(){try{if(!pushOk())return;const r=await navigator.serviceWorker.getRegistration();const sub=r&&await r.pushManager.getSubscription();if(sub)await Promise.race([sbc.rpc('app_push_remover',{p_endpoint:sub.endpoint}),new Promise(x=>setTimeout(x,1500))])}catch(e){}}
+function cardAvisos(){
+  const st=S.avisosSt;
+  if(st===undefined){avisosEstado().then(v=>{S.avisosSt=v;if(['notificacoes','ajustes'].includes(S.route))render()});return''}
+  const box=(cor,html)=>`<div class="card" id="cardAvisos" style="border-left:5px solid ${cor}">${html}</div>`;
+  if(st==='ligado')return box('var(--ok)',`<h3 style="margin-bottom:6px">${ic('bell',18)} Avisos no celular: ligados ✓</h3><p class="small muted mt0">Todo dia às 8h chega um aviso na tela com os pagamentos que vencem (hoje, atrasados e dos próximos 3 dias), mesmo com o app fechado.</p><div class="row"><button class="btn sm" data-a="avisosTeste">Mandar um aviso de teste</button><button class="btn sm ghost" data-a="avisosDesligar">Desligar neste aparelho</button></div>`);
+  if(st==='bloqueado')return box('var(--coral)',`<h3 style="margin-bottom:6px">${ic('bell',18)} Avisos bloqueados neste aparelho</h3><p class="small muted mt0 mb0">O navegador está bloqueando as notificações do app. Para liberar: toque no cadeado ao lado do endereço › Notificações › Permitir. Depois volte aqui e toque em Ligar.</p><button class="btn sm" style="margin-top:8px" data-a="avisosLigar">Tentar ligar de novo</button>`);
+  if(st==='naosuporta')return ehIOS()?box('var(--gold,#b8860b)',`<h3 style="margin-bottom:6px">${ic('bell',18)} Avisos no iPhone</h3><p class="small muted mt0 mb0">No iPhone os avisos só funcionam com o app na Tela de Início: no Safari, toque em Compartilhar › Adicionar à Tela de Início, abra o app por lá e volte aqui.</p>`):'';
+  return box('var(--deep,#0b4f54)',`<h3 style="margin-bottom:6px">${ic('bell',18)} Receber avisos no celular</h3><p class="small muted mt0">Todo dia às 8h aparece um aviso na tela do celular com os pagamentos que vencem, como as notificações do WhatsApp, mesmo com o app fechado.</p><button class="btn pri" data-a="avisosLigar">${ic('bell',17)} Ligar avisos no celular</button>`);
+}
+function abrirPorAviso(){if((location.hash||'').startsWith('#cobranca')&&!S.needLogin&&S.ready){history.replaceState(null,'',location.pathname+location.search);go('cobranca')}}
 /* atualização automática quando sai versão nova */
 let _verAviso=false;
 async function checarVersao(){if(window.ATL_DEMO||location.protocol==='file:'||_verAviso)return;
@@ -2062,6 +2098,9 @@ const A={
   metaReset:()=>formMetas(metasPadrao({})),
   formSenha:()=>DEMO?toast('Na demonstração não há senha para trocar.'):formSenha(),
   sair:()=>confirmSheet('Sair desta conta neste aparelho?',()=>{closeSheet();Store.sair()},'Sair'),
+  avisosLigar:async el=>{el.disabled=true;try{await avisosLigar();S.avisosSt='ligado';toast('Avisos ligados ✓ Chegou um aviso de teste na tela?')}catch(e){S.avisosSt=await avisosEstado();toast(e.message||'Não deu para ligar os avisos.')}render()},
+  avisosDesligar:async()=>{await avisosDesligar();S.avisosSt='desligado';toast('Avisos desligados neste aparelho');render()},
+  avisosTeste:async el=>{el.disabled=true;try{const r=await avisosReassociar().then(()=>sbc.functions.invoke('app-avisos',{body:{acao:'teste'}}));const d=r&&r.data||{};toast(d.entregues?'Aviso enviado ✓ Deve aparecer na tela em alguns segundos.':'Não consegui entregar o aviso. Desligue e ligue de novo.')}catch(e){toast('Sem conexão. Tente de novo.')}el.disabled=false},
   atualizarApp:()=>{Store.flush&&Store.flush();setTimeout(()=>location.reload(),300)},
   waPrevEnviar:()=>{const p=S._waPrev;S._waPrev=null;if(p&&p.act&&A[p.act]&&p.act!=='waPrevEnviar'){try{A[p.act]({dataset:{a:p.act,id:p.id}})}catch(e){}}setTimeout(closeSheet,50);return'link'},
   waPrevCopiar:()=>{const t=$('#f_waMsg');if(t)copy(t.value,'Mensagem copiada ✓')},
