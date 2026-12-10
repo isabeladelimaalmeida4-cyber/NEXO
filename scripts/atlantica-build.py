@@ -11,6 +11,6 @@ p.write_text(s, encoding='utf-8')
 d = s.replace('<script src="vendor/supabase.js"></script>', '<script>window.ATL_DEMO=true;</script>', 1)
 for a, b in [('href="manifest', 'href="../manifest'), ('href="icon', 'href="../icon'), ('src="icon', 'src="../icon'), ('href="apple', 'href="../apple')]:
     d = d.replace(a, b)
-d = re.sub(r'<title>.*?</title>', '<title>Vendalia · Demonstração</title>', d, count=1)
+d = re.sub(r'<title>.*?</title>', '<title>Lucra · Demonstração</title>', d, count=1)
 (base / 'demo' / 'index.html').write_text(d, encoding='utf-8')
 print('versão', ver)
