@@ -9,9 +9,9 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Atlântica">
+<meta name="apple-mobile-web-app-title" content="Vendalia">
 <meta name="robots" content="noindex, nofollow">
-<title>Atlântica Natural · Demonstração</title>
+<title>Vendalia · Demonstração</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261208172456';
+const APP_VER='20261210022923';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -825,8 +825,8 @@ function render(){
   const active=isTab?r:(PARENT[r]||'inicio');
   let body='';try{body=(views[r]||viewInicio)()}catch(e){console.error(e);body=`<div class="empty"><h3>Algo deu errado nesta tela</h3><p>${esc(e.message)}</p><button class="btn" data-a="tab" data-r="inicio">Voltar ao início</button></div>`}
   const head=r==='inicio'
-    ?`<div class="brand"><b>Atlântica Natural</b><small>VENDAS & PROSPECÇÃO</small></div><div class="sp"></div>`
-    :(isTab?`<h2>${esc(TITLES[r])}</h2>`:`<button class="icon-btn" data-a="back" aria-label="Voltar">${ic('back',22)}</button><h2>${esc(TITLES[r]||'')}</h2>`);
+    ?`<div class="brand"><b>Vendalia</b><small>VENDAS · CLIENTES · EQUIPE</small></div><div class="sp"></div>`
+    :(isTab?`<h2>${esc(TITLES[r])}</h2>`:`<button class="icon-btn" data-a="back" aria-label="Voltar">${ic('back',22)}</button><h2>${esc(r==='novaVenda'&&S.draft&&S.draft.editId?'Editar venda':(TITLES[r]||''))}</h2>`);
   app.innerHTML=`<header class="top">${DEMO?'<div class="demo-strip">Demonstração · dados fictícios · nada é salvo</div>':''}<div class="top-in">${head}
     <span class="sync ${S.offline?'local':''}" title="${S.offline?'Sem conexão — salvando quando a internet voltar':'Salvo na nuvem'}"><i></i><span class="synct">${S.offline?'sem conexão':esc((Store.perfil&&((Store.perfil.nome||'').split(' ')[0]||Store.perfil.usuario))||'')}</span></span>
     <button class="icon-btn" data-a="go" data-r="notificacoes" aria-label="Notificações">${ic('bell',22)}${nN?`<span class="badge">${nN>9?'9+':nN}</span>`:''}</button></div></header>
@@ -841,7 +841,7 @@ function render(){
 function viewLock(){
   return`<div class="lock"><form class="box" id="lockForm" autocomplete="on">
   <span class="pill sea">${ic('lock',14)} Acesso das consultoras</span>
-  <h1>Entrar</h1><p class="muted mt0">Atlântica Natural · Vendas & Prospecção</p>
+  <h1>Entrar</h1><p class="muted mt0">Vendalia · vendas, clientes e equipe</p>
   ${S.loginAviso?`<div class="note warn" id="lockAviso" style="text-align:left">${ic('alert',18)}<div><b>Acesso temporariamente suspenso</b><br>${esc(S.loginAviso).replace(/\n/g,'<br>')}</div></div>`:''}
   <div class="field"><label for="lockUser">Usuário (seu nome completo)</label><input class="inp" id="lockUser" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Ex.: Maria da Silva" value="${esc(ls.get('atl-ultimo-usuario')||'')}"></div>
   ${S.semSenha?'':`<div class="field"><label for="lockPin">Senha</label><input class="inp" type="password" id="lockPin" autocomplete="current-password" placeholder="Sua senha"></div>`}
@@ -1131,6 +1131,7 @@ function viewVenda(){
   </div>
   <div class="card"><h3>${ic('receipt',18)} Comprovante</h3><div class="preview" style="background:var(--sand);color:var(--ink)">${esc(comprovante(v))}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-a="copyComp" data-id="${v.id}">${ic('copy',16)} Copiar</button><a class="btn wa" href="${esc(waLink(cl?cl.telefone:'',comprovante(v)))}" target="_blank" rel="noopener">${ic('wa',16)} Enviar no WhatsApp</a></div></div>
+  <button class="btn block" style="margin-bottom:10px" data-a="editVenda" data-id="${v.id}">${ic('edit',16)} Editar venda</button>
   <button class="btn danger block" data-a="delVenda" data-id="${v.id}">${ic('trash',16)} Excluir venda</button>`;
 }
 function comprovante(v){
@@ -1159,8 +1160,9 @@ function viewNovaVenda(){
   const cl=get('clientes',d.clienteId);
   const tops=maisVendidos(90,8);
   const parc=total>0?geraParcelas(d,total):[];
-  return`
-  <div class="card mt0" style="margin-top:4px"><div class="lbl" style="margin-bottom:8px">Cliente</div>
+  const ed=d.editId?get('vendas',d.editId):null;
+  return`${ed?`<div class="note warn" style="margin-top:4px">${ic('edit',18)}<div><b>Editando a venda #${ed.numero}</b> de ${fmtDate(ed.data)}. Nada muda até você tocar em <b>Salvar alterações</b>.<br><button class="link" data-a="cancelarEdicao">Cancelar edição</button></div></div>`:''}
+  <div class="card ${ed?'':'mt0'}" style="margin-top:4px"><div class="lbl" style="margin-bottom:8px">Cliente</div>
     ${cl?`<div class="row nowrap"><div class="av">${esc(initials(cl.nome))}</div><div style="flex:1;min-width:0"><b>${esc(cl.nome)}</b><div class="small muted">${esc(cl.categoria||'')}</div></div><button class="btn sm" data-a="pickCliente">Trocar</button></div>`
       :`<div class="row"><button class="btn sea" data-a="pickCliente">${ic('users',16)} Escolher cliente</button><span class="small muted">ou deixe em branco para venda avulsa</span></div>`}
     <div class="field" style="margin:14px 0 0"><label for="dData">Data da venda</label><input class="inp" type="date" id="dData" data-d="data" value="${esc(d.data)}"><span class="tiny muted">Pode lançar vendas de dias anteriores.</span></div>
@@ -1186,7 +1188,7 @@ function viewNovaVenda(){
     ${parc.length>1?`<div class="small muted" style="margin-top:6px">${parc.map((p,i)=>`${i+1}ª ${fmtShort(p.venc)} · ${brl(p.valor)}`).join(' &nbsp;|&nbsp; ')}</div>`:''}
     <div class="field" style="margin-top:12px"><label for="dObs">Observações</label><textarea class="inp" id="dObs" data-d="obs" placeholder="Opcional">${esc(d.obs)}</textarea></div>
   </div>
-  <div class="stickybar"><div style="flex:1"><div class="small muted">${d.itens.length} ite${d.itens.length===1?'m':'ns'} · lucro est. ${brl(sum(d.itens,i=>num(i.qtd)*(num(i.preco)-custoItem(i)))-num(d.desconto))}</div><div class="big">${brl(total)}</div></div><button class="btn pri" data-a="salvarVenda" ${!d.itens.length||total<=0?'disabled':''}>${ic('check',17)} Salvar venda</button></div>`;
+  <div class="stickybar"><div style="flex:1"><div class="small muted">${d.itens.length} ite${d.itens.length===1?'m':'ns'} · lucro est. ${brl(sum(d.itens,i=>num(i.qtd)*(num(i.preco)-custoItem(i)))-num(d.desconto))}</div><div class="big">${brl(total)}</div></div><button class="btn pri" data-a="salvarVenda" ${!d.itens.length||total<=0?'disabled':''}>${ic('check',17)} ${d.editId?'Salvar alterações':'Salvar venda'}</button></div>`;
 }
 
 /* ---- Clientes ---- */
@@ -1488,7 +1490,7 @@ const foraAbaixo=id=>foraDoApp().filter(r=>r.abaixo===(id||'')).sort((a,b)=>a.no
 const orgFora=r=>`<li><div class="onode off" data-a="redeFora" data-id="${r.id}" role="button" tabindex="0"><span class="oav">${esc(initials(r.nome))}</span><span class="onome">${esc(nomeCurto(r.nome))}</span><span class="otag">fora do app</span></div></li>`;
 const redeForaCard=r=>`<div class="rnode"><div class="item rcard off" data-a="redeFora" data-id="${r.id}"><div class="hd"><div class="av" style="background:#efeae0;color:var(--muted)">${esc(initials(r.nome))}</div><div class="grow"><div class="t" style="color:var(--muted)">${esc(r.nome)}</div><div class="row" style="gap:5px;margin-top:4px"><span class="pill">Fora do app</span></div></div></div><div class="s" style="margin-top:6px">Não está conectada pelo aplicativo</div></div></div>`;
 function redeFora(id){const r=get('rede',id);if(!r)return;const nome=(r.nome||'').split(' ')[0];
-  const convite=`Oi, ${nome}! Estou usando o app da nossa equipe Atlântica Natural para acompanhar vendas, clientes e a rede. Quer entrar também? Te passo o acesso.`;
+  const convite=`Oi, ${nome}! Estou usando o Vendalia, o app que a nossa equipe usa para acompanhar vendas, clientes e a rede. Quer entrar também? Te passo o acesso.`;
   openSheet(r.nome,`<div class="note" style="margin-top:0">${ic('alert',18)}<div><b>Essa pessoa não está conectada pelo aplicativo.</b><br>Faz parte da sua rede, mas não usa o app. Por isso não há evolução, meta ou vendas para mostrar.</div></div>
    <dl class="kv">${r.nivel?`<dt>Nível / cargo</dt><dd>${esc(r.nivel)}</dd>`:''}${r.desde?`<dt>Na rede desde</dt><dd>${fmtDate(r.desde)}</dd>`:''}${r.cidade?`<dt>Cidade</dt><dd>${esc(r.cidade)}</dd>`:''}${r.notas?`<dt>Observações</dt><dd>${esc(r.notas)}</dd>`:''}</dl>
    <p class="small muted">Quando essa pessoa tiver login, use <b>Adicionar pessoa à rede</b> para conectar. A partir daí a evolução aparece aqui.</p>
@@ -1915,6 +1917,7 @@ function addItem(pid){const p=get('produtos',pid);if(!p)return;const d=S.draft;c
 function salvarVenda(){
   const d=S.draft,{total}=draftTotals(d);
   if(!d.itens.length||total<=0)return toast('Adicione itens à venda.');
+  if(d.editId)return salvarEdicaoVenda(d,total);
   const numero=Math.max(0,...arr('vendas').map(v=>v.numero||0))+1;
   const itens=d.itens.filter(i=>num(i.qtd)>0).map(i=>{const p=get('produtos',i.produtoId);return{produtoId:i.produtoId||'',nome:i.nome,qtd:num(i.qtd),preco:num(i.preco),precoSugerido:p?p.precoSugerido||0:0,custo:p?num(p.custo):num(i.custo)}});
   const cl=get('clientes',d.clienteId);
@@ -1922,6 +1925,40 @@ function salvarVenda(){
   itens.forEach(i=>{const p=get('produtos',i.produtoId);if(p&&p.controlaEstoque)Store.put('produtos',{...p,estoque:round2(num(p.estoque)-i.qtd)})});
   Store.put('vendas',v);S.draft=null;S.stack=[];S.route='vendas';
   toast(`Venda #${numero} registrada — ${brl(total)}`);go('venda',{id:v.id});
+}
+/* ---- editar uma venda já registrada ---- */
+function intervaloDe(ps){
+  if(ps.length<2)return'mensal';
+  const a=ps[0].venc,b=ps[1].venc;if(addMonths(a,1)===b)return'mensal';
+  const d=diffDays(a,b);return['7','15','30'].includes(String(d))?String(d):'mensal';
+}
+function editarVenda(id){
+  const v=get('vendas',id);if(!v)return;
+  const pagas=(v.parcelas||[]).filter(p=>p.pagoEm).length,n=(v.parcelas||[]).length;
+  openSheet('Editar a venda #'+v.numero+'?',`<p class="mt0">Você vai poder mudar o cliente, a data, os produtos, as quantidades, os preços e o pagamento.</p>
+   <div class="note warn">${ic('alert',18)}<div>Ao salvar, os dados atuais desta venda serão <b>substituídos</b> pelos novos e as parcelas serão refeitas.${pagas?` Ela tem <b>${pagas} parcela${pagas>1?'s':''} já paga${pagas>1?'s':''}</b>: se você mantiver ${n} parcela${n>1?'s':''}, os pagamentos continuam marcados; se mudar o número de parcelas, eles se perdem.`:''}${S.draft&&!S.draft.editId&&S.draft.itens&&S.draft.itens.length?' Uma venda nova que você estava preenchendo e não salvou também será descartada.':''}</div></div>
+   <p class="small muted mb0">Se desistir no meio, toque em Cancelar edição: a venda fica como está.</p>`,
+   {submit:'Sim, editar a venda',onSubmit:()=>{
+     const ps=v.parcelas||[];
+     S.draft=newDraft({editId:v.id,clienteId:v.clienteId||'',clienteNome:v.clienteNome||'',data:v.data,
+       itens:(v.itens||[]).map(i=>({produtoId:i.produtoId||'',nome:i.nome,qtd:vIn(num(i.qtd)),preco:vIn(num(i.preco)),custo:i.custo})),
+       desconto:num(v.desconto)?vIn(num(v.desconto)):'',pagamento:v.pagamento||'Pix',nParcelas:String(Math.max(1,ps.length)),
+       primeiroVenc:(ps[0]&&ps[0].venc)||v.data,intervalo:intervaloDe(ps),recebida:!!(ps[0]&&ps[0].pagoEm),obs:v.obs||''});
+     closeSheet();go('novaVenda')}});
+}
+function salvarEdicaoVenda(d,total){
+  const v=get('vendas',d.editId);if(!v){S.draft=null;return toast('Essa venda não existe mais.')}
+  const itens=d.itens.filter(i=>num(i.qtd)>0).map(i=>{const p=get('produtos',i.produtoId);return{produtoId:i.produtoId||'',nome:i.nome,qtd:num(i.qtd),preco:num(i.preco),precoSugerido:p?p.precoSugerido||0:0,custo:p?num(p.custo):num(i.custo)}});
+  // estoque: devolve o que saiu na versão antiga e tira o da nova
+  const mov={};(v.itens||[]).forEach(i=>{if(i.produtoId)mov[i.produtoId]=(mov[i.produtoId]||0)+num(i.qtd)});itens.forEach(i=>{if(i.produtoId)mov[i.produtoId]=(mov[i.produtoId]||0)-i.qtd});
+  Object.entries(mov).forEach(([pid,dq])=>{const p=get('produtos',pid);if(p&&p.controlaEstoque&&dq)Store.put('produtos',{...p,estoque:round2(num(p.estoque)+dq)})});
+  // parcelas: refeitas; com o mesmo número de parcelas, os pagamentos já marcados continuam
+  const novas=geraParcelas(d,total),antigas=v.parcelas||[];
+  const parcelas=novas.map((p,i)=>antigas.length===novas.length&&antigas[i]&&antigas[i].pagoEm?{...p,pagoEm:antigas[i].pagoEm}:p);
+  const cl=get('clientes',d.clienteId);
+  Store.put('vendas',{...v,data:d.data||v.data,clienteId:d.clienteId||'',clienteNome:cl?cl.nome:'',itens,desconto:num(d.desconto),total,pagamento:d.pagamento,parcelas,obs:d.obs,editadoEm:Date.now()});
+  S.draft=null;S.stack=[];S.route='vendas';
+  toast(`Venda #${v.numero} alterada ✓ ${brl(total)}`);go('venda',{id:v.id});
 }
 function baixa(vid,i){
   const v=get('vendas',vid);if(!v)return;const p=v.parcelas[i];
@@ -2130,6 +2167,8 @@ const A={
   estornar:el=>{const v=get('vendas',el.dataset.id),i=+el.dataset.i;confirmSheet('Desfazer o pagamento desta parcela? Ela volta a ficar em aberto.',()=>{Store.put('vendas',{...v,parcelas:v.parcelas.map((p,j)=>j===i?{...p,pagoEm:null}:{...p})});render()},'Estornar')},
   copyComp:el=>copy(comprovante(get('vendas',el.dataset.id)),'Comprovante copiado ✓'),
   delVenda:el=>delVenda(el.dataset.id),
+  editVenda:el=>editarVenda(el.dataset.id),
+  cancelarEdicao:()=>{const id=S.draft&&S.draft.editId;S.draft=null;toast('Edição cancelada: a venda continua como estava');if(id){S.stack=[];S.route='vendas';go('venda',{id})}else go('vendas')},
   notifGo:el=>{const n=notificacoes().find(x=>x.key===el.dataset.key);if(n)go(n.go[0],n.go[1])},
   dismiss:el=>{dismiss(el.dataset.key);render()},
   undismiss:()=>{ls.del('atl-dismiss');render()},
