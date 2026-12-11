@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261210024138';
+const APP_VER='20261211015001';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1117,10 +1117,11 @@ function viewVenda(){
   <div class="card mt0" style="margin-top:4px">
     <div class="row" style="justify-content:space-between"><span class="eyebrow">Venda #${v.numero} · ${fmtDate(v.data)}</span><span class="pill ${ST_V[st][1]}">${ST_V[st][0]}</span></div>
     <h2 style="font-size:28px;margin:6px 0 2px" class="mono">${brl(v.total)}</h2>
-    <div class="small muted">${esc(v.pagamento||'')}${(v.parcelas||[]).length>1?` · ${(v.parcelas||[]).length}x`:''}</div>
+    <div class="small muted">${esc(v.pagamento||'')}${(v.parcelas||[]).length>1?` · ${(v.parcelas||[]).length}x`:''}${v.editadoEm?` · alterada em ${fmtDate(new Date(v.editadoEm).toISOString().slice(0,10))}`:''}</div>
+    <button class="btn pri block" style="margin-top:12px" data-a="editVenda" data-id="${v.id}">${ic('edit',17)} Alterar dados da venda</button>
     ${cl?`<button class="item" style="margin-top:12px;width:100%;text-align:left" data-a="go" data-r="cliente" data-id="${cl.id}"><div class="hd"><div class="av">${esc(initials(cl.nome))}</div><div class="grow"><div class="t">${esc(cl.nome)}</div><div class="s">${esc(cl.categoria||'Cliente')} · ver histórico</div></div></div></button>`:`<p class="small muted">${esc(v.clienteNome||'Venda sem cliente')}</p>`}
   </div>
-  <div class="card"><h3>Itens</h3><table class="tbl">${(v.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b><div class="small muted">${nf(num(i.qtd))} × ${brl(num(i.preco))}</div></td><td class="r">${brl(num(i.qtd)*num(i.preco))}</td></tr>`).join('')}
+  <div class="card"><h3>Itens<span class="sp"></span><button class="link" data-a="editVenda" data-id="${v.id}">Alterar</button></h3><table class="tbl">${(v.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b><div class="small muted">${nf(num(i.qtd))} × ${brl(num(i.preco))}</div></td><td class="r">${brl(num(i.qtd)*num(i.preco))}</td></tr>`).join('')}
     ${v.desconto?`<tr><td class="muted">Subtotal</td><td class="r">${brl(sub)}</td></tr><tr><td class="muted">Desconto</td><td class="r">− ${brl(v.desconto)}</td></tr>`:''}</table>
     <div class="tot"><span>Total</span><span class="mono">${brl(v.total)}</span></div>
     ${v.obs?`<p class="small muted">${esc(v.obs)}</p>`:''}
@@ -1131,7 +1132,7 @@ function viewVenda(){
   </div>
   <div class="card"><h3>${ic('receipt',18)} Comprovante</h3><div class="preview" style="background:var(--sand);color:var(--ink)">${esc(comprovante(v))}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-a="copyComp" data-id="${v.id}">${ic('copy',16)} Copiar</button><a class="btn wa" href="${esc(waLink(cl?cl.telefone:'',comprovante(v)))}" target="_blank" rel="noopener">${ic('wa',16)} Enviar no WhatsApp</a></div></div>
-  <button class="btn block" style="margin-bottom:10px" data-a="editVenda" data-id="${v.id}">${ic('edit',16)} Editar venda</button>
+  <button class="btn block" style="margin-bottom:10px" data-a="editVenda" data-id="${v.id}">${ic('edit',16)} Alterar dados da venda</button>
   <button class="btn danger block" data-a="delVenda" data-id="${v.id}">${ic('trash',16)} Excluir venda</button>`;
 }
 function comprovante(v){
