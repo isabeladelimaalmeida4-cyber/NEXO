@@ -1,0 +1,5 @@
+Bibliotecas usadas só pela página /cadastro/ (leitura do comprovante Pix e QR Code):
+- tesseract.js 5 + tesseract.js-core 5 (variantes lstm) + @tesseract.js-data/por 4.0.0_best_int — lê o texto da foto/print (Apache-2.0)
+- pdfjs-dist 4.10.38 (legacy; .mjs renomeado para .js por causa do tipo servido pelo Render) — lê o texto do PDF e desenha a 1ª página (Apache-2.0)
+- qrcode-generator — QR Code do Pix (MIT)
+Copiadas de node_modules em 15/12/2026.

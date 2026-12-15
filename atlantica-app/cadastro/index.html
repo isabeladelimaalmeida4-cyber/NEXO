@@ -15,6 +15,7 @@
 :root{--ink:#10282b;--ink-2:#34494b;--muted:#6b7774;--deep:#0b4f54;--sea:#11706f;--sea-bg:#e2efec;--card:#fffdf8;--sand:#efe6d4;--line:#e3dac8;--coral:#bf5530;--coral-bg:#fbe8df;--gold-bg:#f6edd2;--ok:#2c7a4b;--ok-bg:#e2f0e6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;color:var(--ink)}
+html{background:#0e5f60}
 body{font:15px/1.45 Manrope,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:grid;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(160deg,var(--deep),#11706f)}
 button,input,select{font:inherit;color:inherit}
 h1{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01em;font-size:28px;margin:14px 0 4px}
@@ -45,6 +46,21 @@ p{margin:0 0 14px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .ver{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin:-2px 0 4px;cursor:pointer}
 .ver input{width:18px;height:18px;accent-color:var(--deep)}
+.pay{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.pay h2{font-family:Fraunces,Georgia,serif;font-size:19px;margin:0 0 4px}
+.pay .valor{font-size:30px;font-weight:800;color:var(--deep);margin:4px 0 2px}
+.pay .lin{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:7px 0;border-top:1px dashed var(--line)}
+.pay .lin b{text-align:right;word-break:break-word}
+.qr{display:flex;justify-content:center;margin:10px 0 4px}.qr img{width:180px;height:180px;image-rendering:pixelated;border-radius:8px;background:#fff;padding:6px}
+.passo{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--deep);color:#fff;font-size:12px;font-weight:800;margin-right:6px}
+.anexo{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--sea);border-radius:14px;padding:12px;cursor:pointer;background:#fff}
+.anexo img,.anexo .clip{width:56px;height:56px;flex:none;object-fit:cover;border-radius:8px;background:var(--sea-bg);display:grid;place-items:center;color:var(--sea)}.anexo img[hidden]{display:none}
+.clip[hidden]{display:none!important}
+.anexo .t{font-weight:700;font-size:14px}.anexo .s{font-size:12px;color:var(--muted)}
+.btn.sm{padding:8px 10px;font-size:13px;width:auto}
+.status{border-radius:14px;padding:14px;margin:0 0 12px;text-align:center}
+.status b{display:block;font-size:18px;margin-bottom:4px}
+.status.ok{background:var(--ok-bg);color:#1f5a37}.status.esp{background:var(--gold-bg);color:#5e4a10}.status.no{background:var(--coral-bg);color:#7a3218}
 </style>
 </head>
 <body>
@@ -85,7 +101,9 @@ async function chamar(body){
 $('#tel').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);
   e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d});
 // cadastros fechados?
-chamar({action:'modo'}).then(j=>{if(!j.aberto){$('#f').innerHTML='<div class="note">Os cadastros estão fechados no momento. Fale com quem te indicou.</div>'}}).catch(()=>{});
+let PIX=null;
+const modoP=chamar({action:'modo'}).then(j=>{PIX=j.pix;return j});
+modoP.then(j=>{if(!j.aberto&&location.hash!=='#comprovante'){$('#f').innerHTML='<div class="note">Os cadastros estão fechados no momento. Fale com quem te indicou.</div>'}}).catch(()=>{});
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();
   const nome=$('#nome').value.replace(/\s+/g,' ').trim(),tel=$('#tel').value;
@@ -107,12 +125,12 @@ function mostrar(j){
   <h1>Pronto!</h1><p class="muted" id="sub">Seu acesso foi criado. Anote ou copie a senha agora: ela só aparece nesta tela.</p>
   <div class="cred"><div class="l">Usuário (seu nome completo)</div><div class="v">${esc(j.usuario)}</div>
   <div class="l">Senha</div><div class="v senha" id="senhaV">${esc(senha)}</div></div>
-  ${j.liberado?'':'<div class="note">Seu cadastro foi recebido. O acesso é liberado assim que o pagamento for confirmado.</div>'}
   <div id="passo"></div>`;
   const pergunta=()=>{$('#passo').innerHTML=`<div class="perg"><b>Manter esta senha?</b>
     <div class="duo"><button class="btn pri" id="sim" type="button">Sim</button><button class="btn" id="nao" type="button">Não, trocar</button></div></div>`;
     $('#sim').onclick=final;$('#nao').onclick=trocar};
-  const final=(msg)=>{$('#passo').innerHTML=`${typeof msg==='string'?`<div class="note ok">${msg}</div>`:''}
+  const final=(msg)=>{if(!j.liberado){pagamento($('#passo'),{usuario:j.usuario,senha,aviso:typeof msg==='string'?msg:''});return}
+    $('#passo').innerHTML=`${typeof msg==='string'?`<div class="note ok">${msg}</div>`:''}
     <div class="gap"><button class="btn" id="copiar" type="button">Copiar usuário e senha</button><a class="btn pri" href="../">Entrar no Lucra</a></div>`;
     $('#copiar').onclick=async()=>{const b=$('#copiar');try{await navigator.clipboard.writeText(txt());b.textContent='Copiado ✓'}catch(e){
       const t=document.createElement('textarea');t.value=txt();document.body.appendChild(t);t.select();try{document.execCommand('copy');b.textContent='Copiado ✓'}catch(_){b.textContent='Não consegui copiar'}t.remove()}}};
@@ -138,6 +156,108 @@ function mostrar(j){
         $('#sub').textContent='Seu acesso foi criado. Guarde a sua nova senha.';final('Senha trocada! Use a nova senha para entrar.')}
       catch(x){falha(/fetch|network|Load failed/i.test(x.message)?'Sem conexão com a internet. Tente de novo.':x.message,x.campo==='nova'?'#n1':null);b.disabled=false;b.textContent='Salvar nova senha'}}};
   pergunta();
+}
+/* ---------- pagamento por Pix e comprovante ---------- */
+const fmtR=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function pixCopiaCola(px){
+  const f=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+  const semAc=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,'');
+  const conta=f('00','br.gov.bcb.pix')+f('01',px.chave);
+  let p=f('00','01')+f('26',conta)+f('52','0000')+f('53','986')+(px.valor?f('54',Number(px.valor).toFixed(2)):'')+f('58','BR')+f('59',semAc(px.nome).slice(0,25))+f('60',semAc(px.cidade||'BRASIL').slice(0,15))+f('62',f('05','***'))+'6304';
+  return p+crc16(p);
+}
+async function copiar(txt,btn,ok){try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
+  const o=btn.textContent;btn.textContent=ok||'Copiado ✓';setTimeout(()=>btn.textContent=o,2200)}
+function carregarScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('falha ao carregar'));document.head.appendChild(e)})}
+const VEND=new URL('../vendor/ocr/',location.href).href;
+function canvasDe(img,max){const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);return c}
+async function ocr(canvas,prog){
+  if(!window.Tesseract)await carregarScript(VEND+'tesseract.min.js');
+  const w=await Tesseract.createWorker('por',1,{workerPath:VEND+'worker.min.js',corePath:VEND,langPath:VEND.replace(/\/$/,''),gzip:true,
+    logger:m=>{if(m.status==='recognizing text'&&prog)prog(Math.round(m.progress*100))}});
+  try{const r=await w.recognize(canvas);return r.data.text||''}finally{w.terminate()}
+}
+async function lerArquivo(file,prog){
+  // devolve { texto, imagem (JPEG base64 reduzido), tipo, previa }
+  if(file.size>15*1024*1024)throw new Error('Arquivo grande demais. Envie um print do comprovante.');
+  let canvas,texto='',tipo='imagem';
+  if(/pdf$/i.test(file.type)||/\.pdf$/i.test(file.name)){
+    tipo='pdf';
+    const pdfjs=await import(VEND+'pdf.min.js');pdfjs.GlobalWorkerOptions.workerSrc=VEND+'pdf.worker.min.js';
+    const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+    const pg=await doc.getPage(1);
+    const tc=await pg.getTextContent();texto=tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('');
+    const vp=pg.getViewport({scale:1});const sc=Math.min(2.2,1600/Math.max(vp.width,vp.height));const v2=pg.getViewport({scale:sc});
+    canvas=document.createElement('canvas');canvas.width=v2.width;canvas.height=v2.height;const g=canvas.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,canvas.width,canvas.height);
+    await pg.render({canvasContext:g,viewport:v2}).promise;
+    if(texto.replace(/\s/g,'').length<30)texto=await ocr(canvas,prog);
+  }else if(/^image\//.test(file.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)){
+    const url=URL.createObjectURL(file);
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Não consegui abrir essa imagem. Envie um print (PNG ou JPG) ou o PDF do comprovante.'));i.src=url});
+    canvas=canvasDe(img,1800);URL.revokeObjectURL(url);
+    texto=await ocr(canvas,prog);
+  }else throw new Error('Envie uma foto, um print ou o PDF do comprovante.');
+  const peq=canvasDe(canvas,1100);
+  let q=.75,imagem=peq.toDataURL('image/jpeg',q);
+  while(imagem.length>900000&&q>.35){q-=.1;imagem=peq.toDataURL('image/jpeg',q)}
+  return{texto,imagem:imagem.split(',')[1],tipo,previa:canvasDe(canvas,160).toDataURL('image/jpeg',.7)};
+}
+async function pagamento(box,o){
+  // o = { usuario, senha, aviso } — sem usuário/senha, a página pede (quem volta pelo link #comprovante)
+  await modoP.catch(()=>{});
+  const px=PIX||{chave:'+5566999735872',chave_txt:'(66) 99973-5872',tipo:'Celular',nome:'Isabela de Lima Almeida',cidade:'RONDONOPOLIS',valor:36.9};
+  const cc=pixCopiaCola(px);
+  box.innerHTML=`${o.aviso?`<div class="note ok">${esc(o.aviso)}</div>`:''}
+  <div class="pay"><h2><span class="passo">1</span>Pague a mensalidade por Pix</h2>
+    <div class="valor">${fmtR(px.valor)}</div>
+    <div class="lin"><span>Para</span><b>${esc(px.nome)}</b></div>
+    <div class="lin"><span>Chave Pix (${esc(px.tipo||'celular').toLowerCase()})</span><b>${esc(px.chave_txt||px.chave)}</b></div>
+    <div class="gap" style="margin-top:10px"><button class="btn pri" type="button" id="ccBtn">Copiar Pix copia e cola</button>
+    <div class="duo"><button class="btn sm" type="button" id="chBtn" style="width:100%">Copiar só a chave</button><button class="btn sm" type="button" id="qrBtn" style="width:100%">Mostrar QR Code</button></div></div>
+    <div class="qr" id="qr" hidden></div>
+    <p class="tiny muted" style="margin:8px 0 0">No app do banco: Pix › Pix copia e cola › cole o código. Confira se aparece ${esc(px.nome)} e ${fmtR(px.valor)}.</p></div>
+  <div class="pay"><h2><span class="passo">2</span>Envie o comprovante</h2>
+    <p class="small muted" style="margin:2px 0 10px">Print, foto ou PDF do comprovante. O acesso é liberado assim que ele for conferido.</p>
+    <form id="fc" novalidate>
+    ${o.usuario?'':`<div class="field"><label for="cu">Nome completo (seu usuário)</label><input class="inp" id="cu" autocomplete="username" autocapitalize="words" placeholder="Ex.: Maria da Silva"></div>
+    <div class="field"><label for="cs">Senha</label><input class="inp" id="cs" type="password" autocomplete="current-password" placeholder="A senha do seu cadastro"></div>`}
+    <label class="anexo" for="arq"><span class="clip" id="clip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></span><img id="prev" alt="" hidden><div><div class="t" id="arqT">Anexar comprovante</div><div class="s" id="arqS">Toque para escolher a foto, o print ou o PDF</div></div></label>
+    <input type="file" id="arq" accept="image/*,application/pdf" hidden>
+    <p class="err" id="errC" role="alert"></p>
+    <button class="btn pri" id="envBtn" type="submit" disabled>Enviar comprovante</button></form></div>`;
+  $('#ccBtn').onclick=e=>copiar(cc,e.target,'Código copiado ✓');
+  $('#chBtn').onclick=e=>copiar(px.chave.replace(/^\+55/,''),e.target,'Chave copiada ✓');
+  $('#qrBtn').onclick=async e=>{const q=$('#qr');if(!q.hidden){q.hidden=true;e.target.textContent='Mostrar QR Code';return}
+    try{if(!window.qrcode)await carregarScript(VEND+'qrcode.js');const g=qrcode(0,'M');g.addData(cc);g.make();q.innerHTML=g.createImgTag(6,8);q.hidden=false;e.target.textContent='Esconder QR Code'}catch(x){e.target.textContent='QR indisponível'}};
+  let lido=null;const env=$('#envBtn');
+  $('#arq').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;lido=null;env.disabled=true;$('#errC').textContent='';
+    $('#arqT').textContent=f.name.length>34?f.name.slice(0,31)+'…':f.name;$('#arqS').textContent='Lendo o comprovante…';
+    try{lido=await lerArquivo(f,pct=>{$('#arqS').textContent=`Lendo o comprovante… ${pct}%`});$('#prev').src=lido.previa;$('#prev').hidden=false;$('#clip').hidden=true;$('#arqS').textContent='Pronto para enviar. Toque para trocar.';env.disabled=false}
+    catch(x){$('#arqS').textContent='Toque para escolher de novo';$('#errC').textContent=x.message&&/Envie|grande|abrir/.test(x.message)?x.message:'Não consegui ler esse arquivo. Tente um print do comprovante.';
+      if(f&&/^image\//.test(f.type)&&f.size<4*1024*1024){ // sem leitura: manda só a imagem para a análise
+        try{const url=URL.createObjectURL(f);const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});const c=canvasDe(img,1100);lido={texto:'',imagem:c.toDataURL('image/jpeg',.7).split(',')[1],tipo:'imagem',previa:canvasDe(img,160).toDataURL('image/jpeg',.7)};$('#prev').src=lido.previa;$('#prev').hidden=false;$('#clip').hidden=true;$('#errC').textContent='Não deu para ler o texto, mas você pode enviar assim mesmo para análise.';env.disabled=false}catch(_){}
+      }}};
+  $('#fc').onsubmit=async ev=>{ev.preventDefault();if(!lido)return;
+    const usuario=o.usuario||$('#cu').value.replace(/\s+/g,' ').trim(),senha=o.senha||$('#cs').value;
+    if(!o.usuario&&(usuario.split(' ').length<2||!senha)){$('#errC').textContent='Digite o seu nome completo e a senha.';return}
+    env.disabled=true;env.textContent='Enviando…';$('#errC').textContent='';
+    try{const r=await chamar({action:'comprovante',usuario,senha,texto:lido.texto,imagem:lido.imagem,tipo:lido.tipo});resultado(box,r,o)}
+    catch(x){$('#errC').textContent=/fetch|network|Load failed/i.test(x.message)?'Sem conexão com a internet. Tente de novo.':x.message;env.disabled=false;env.textContent='Enviar comprovante'}};
+}
+function resultado(box,r,o){
+  const entrar='<a class="btn pri" href="../">Entrar no Lucra</a>';
+  if(r.status==='aprovado'){box.innerHTML=`<div class="status ok"><b>Pagamento confirmado!</b>Seu acesso está liberado.</div><div class="gap">${o.usuario?'<button class="btn" id="copiar2" type="button">Copiar usuário e senha</button>':''}${entrar}</div>`;
+    if(o.usuario)$('#copiar2').onclick=e=>copiar(`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${o.usuario}\nSenha: ${o.senha}`,e.target);return}
+  if(r.status==='pendente'){box.innerHTML=`<div class="status esp"><b>Comprovante recebido!</b>Ele vai ser conferido e o seu acesso é liberado em até 1 hora (das 7h às 23h). Você pode fechar esta página.</div><div class="gap">${o.usuario?'<button class="btn" id="copiar2" type="button">Copiar usuário e senha</button>':''}${entrar}</div>`;
+    if(o.usuario)$('#copiar2').onclick=e=>copiar(`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${o.usuario}\nSenha: ${o.senha}`,e.target);return}
+  box.innerHTML=`<div class="status no"><b>Comprovante não aprovado</b>${esc(r.motivo||'Envie outro comprovante.')}</div><div id="denovo"></div>`;
+  pagamento($('#denovo'),o);
+}
+if(location.hash==='#comprovante'){
+  $('#tela').innerHTML=`<span class="pill">Lucra · vendas, clientes e equipe</span><h1>Liberar meu acesso</h1><p class="muted">Pague a mensalidade e envie o comprovante. É só isso.</p><div id="passo"></div>
+  <p class="tiny muted" style="text-align:center;margin:14px 0 0">Ainda não tem cadastro? <a href="./" onclick="location.hash='';location.reload();return false" style="color:var(--sea);font-weight:700">Criar meu acesso</a></p>`;
+  pagamento($('#passo'),{});
 }
 </script>
 </body>

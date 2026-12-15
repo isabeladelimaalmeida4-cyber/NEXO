@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261215231247';
+const APP_VER='20261215233323';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -842,7 +842,9 @@ function viewLock(){
   return`<div class="lock"><form class="box" id="lockForm" autocomplete="on">
   <span class="pill sea">${ic('lock',14)} Acesso das consultoras</span>
   <h1>Entrar</h1><p class="muted mt0">Lucra · vendas, clientes e equipe</p>
-  ${S.loginAviso?`<div class="note warn" id="lockAviso" style="text-align:left">${ic('alert',18)}<div><b>Acesso temporariamente suspenso</b><br>${esc(S.loginAviso).replace(/\n/g,'<br>')}</div></div>`:''}
+  ${S.loginAviso?(()=>{const pix=/comprovante/i.test(S.loginAviso),anal=/em análise/i.test(S.loginAviso);
+    return`<div class="note ${anal?'':'warn'}" id="lockAviso" style="text-align:left;flex-wrap:wrap">${ic(anal?'clock':'alert',18)}<div style="flex:1;min-width:0"><b>${pix?(anal?'Comprovante em análise':'Falta liberar o seu acesso'):'Acesso temporariamente suspenso'}</b><br>${esc(S.loginAviso).replace(/\n/g,'<br>')}
+    ${pix&&!anal?`<a class="btn pri block" style="margin-top:10px" href="cadastro/#comprovante">Pagar e enviar comprovante</a>`:''}</div></div>`})():''}
   <div class="field"><label for="lockUser">Usuário (seu nome completo)</label><input class="inp" id="lockUser" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Ex.: Maria da Silva" value="${esc(ls.get('atl-ultimo-usuario')||'')}"></div>
   ${S.semSenha?'':`<div class="field"><label for="lockPin">Senha</label><input class="inp" type="password" id="lockPin" autocomplete="current-password" placeholder="Sua senha"></div>`}
   <label class="check"><input type="checkbox" id="lockRemember" ${ls.get('atl-remember')==='0'?'':'checked'}> Lembrar neste aparelho</label>

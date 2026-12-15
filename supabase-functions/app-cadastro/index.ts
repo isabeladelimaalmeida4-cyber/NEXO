@@ -2,6 +2,10 @@
 //   { action: "modo" }                                        → { aberto: boolean }
 //   { action: "criar", nome, telefone, indicou, site }        → { usuario, senha, liberado }
 //   { action: "trocar", usuario, senha, nova }                → { ok } (troca a senha e atualiza a lista)
+//   { action: "comprovante", usuario, senha, texto, imagem }  → { status: aprovado | pendente | recusado }
+//     texto = o que a página leu do comprovante (OCR da foto ou texto do PDF); imagem = JPEG reduzido em base64.
+//     Confere na hora: Pix para Isabela de Lima Almeida, valor da mensalidade e data no mês atual. Tudo certo → registra o
+//     pagamento no painel de mensalidades e libera o acesso. Senão fica pendente para a análise de hora em hora.
 // A senha é gerada aqui (7 letras e números) e mostrada uma vez na tela.
 // Fica guardada em public.app_cadastros (só a chave de serviço lê) para a lista no Drive.
 // Liga/desliga: app_config.cadastro_aberto · acesso na hora ou só depois do pagamento: app_config.cadastro_libera_acesso.
@@ -39,6 +43,34 @@ async function hashIp(ip: string) {
   return [...new Uint8Array(d)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// ---------- conferência automática do comprovante (mês, valor, nome de quem recebe) ----------
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const MESES: Record<string, number> = { jan: 1, fev: 2, mar: 3, abr: 4, mai: 5, jun: 6, jul: 7, ago: 8, set: 9, out: 10, nov: 11, dez: 12 };
+function hojeMT() { const d = new Date(Date.now() - 4 * 3600_000); return { a: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), iso: d.toISOString().slice(0, 10) }; }
+function conferir(texto: string, devido: number, nomePessoa: string) {
+  const t = norm(texto).replace(/[ \t]+/g, " ");
+  const dig = t.replace(/\D/g, "");
+  const destinatario = /isabela\s+de\s+lima\s+almeida/.test(t) || (/isabela/.test(t) && /almeida/.test(t)) || dig.includes("999735872");
+  const valores: number[] = [];
+  for (const m of t.matchAll(/(?:r\s?\$\s*)?(\d{1,3}(?:\.\d{3})*|\d+)\s?[,]\s?(\d{2})(?!\d)/g)) valores.push(Number(m[1].replace(/\./g, "") + "." + m[2]));
+  for (const m of t.matchAll(/r\s?\$\s*(\d+)\.(\d{2})(?!\d)/g)) valores.push(Number(m[1] + "." + m[2]));
+  const valorOk = valores.some((v) => Math.abs(v - devido) < 0.005);
+  const h = hojeMT();
+  const datas: string[] = [];
+  const add = (d: number, m: number, a: number) => { if (a < 100) a += 2000; if (d >= 1 && d <= 31 && m >= 1 && m <= 12 && a >= 2024 && a <= 2100) datas.push(`${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`); };
+  for (const m of t.matchAll(/(\d{1,2})\s?\/\s?(\d{1,2})\s?\/\s?(\d{2,4})/g)) add(+m[1], +m[2], +m[3]);
+  for (const m of t.matchAll(/(\d{4})-(\d{2})-(\d{2})/g)) add(+m[3], +m[2], +m[1]);
+  for (const m of t.matchAll(/(\d{1,2})\s(?:de\s)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\s(?:de\s)?(\d{4})/g)) add(+m[1], MESES[m[2]], +m[3]);
+  const doMes = datas.filter((d) => d.startsWith(`${h.a}-${String(h.m).padStart(2, "0")}`) && d <= h.iso);
+  const partes = norm(nomePessoa).split(" ").filter((p) => p.length > 2);
+  const pagador = partes.length > 0 && partes.every((p) => t.includes(p));
+  const idm = texto.toUpperCase().replace(/\s/g, "").match(/E\d{8}\d{12}[A-Z0-9]{11}/);
+  return { destinatario, valores: [...new Set(valores)].slice(0, 8), valor_ok: valorOk, datas: [...new Set(datas)].slice(0, 6), data: doMes[0] || null, data_ok: doMes.length > 0, pagador_ok: pagador, id_transacao: idm ? idm[0] : null, devido };
+}
+async function sha(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+const b64ToHex = (b64: string) => { const bin = atob(b64); let h = "\\x"; for (let i = 0; i < bin.length; i++) h += bin.charCodeAt(i).toString(16).padStart(2, "0"); return h; };
+const fmtR = (v: number) => "R$ " + v.toFixed(2).replace(".", ",");
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
@@ -61,8 +93,52 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
 
+  if (p.action === "comprovante") {
+    const us = chave(limpaNome(p.usuario));
+    const { data: c } = await sb.from("app_consultoras").select("user_id, nome, ativo").eq("usuario", us).maybeSingle();
+    const { data: ok } = c ? await sb.rpc("app_senha_confere", { p_uid: c.user_id, p_senha: String(p.senha || "") }) : { data: false };
+    if (!c || ok !== true) { await sleep(800); return json({ error: "Nome ou senha não conferem. Use o nome completo e a senha do seu cadastro.", campo: "login" }, 403); }
+    const img = String(p.imagem || "").replace(/^data:image\/\w+;base64,/, "");
+    const texto = String(p.texto || "").slice(0, 8000);
+    if (!img && texto.trim().length < 20) return json({ error: "Anexe o comprovante (foto, print ou PDF).", campo: "arquivo" }, 400);
+    if (img.length > 1_400_000) return json({ error: "Arquivo grande demais. Envie um print do comprovante.", campo: "arquivo" }, 400);
+    const desde = new Date(Date.now() - 24 * 3600_000).toISOString();
+    const { count } = await sb.from("app_comprovantes").select("id", { count: "exact", head: true }).eq("user_id", c.user_id).gte("enviado_em", desde);
+    if ((count || 0) >= 6) return json({ error: "Muitos envios hoje. Aguarde a análise ou fale com quem te indicou." }, 429);
+    const { data: pend } = await sb.from("app_comprovantes").select("id").eq("user_id", c.user_id).eq("status", "pendente").limit(1);
+    const { data: devidoRaw } = await sb.rpc("app_valor_mensal", { p_uid: c.user_id });
+    const devido = Number(devidoRaw) || 36.9;
+    const conf = conferir(texto, devido, c.nome || "");
+    const th = texto.trim() ? await sha(norm(texto).replace(/\s+/g, " ").trim()) : null;
+    // comprovante repetido (mesmo ID de transação ou mesmo texto já aprovado para outra pessoa ou outro mês)
+    let duplicado = false;
+    if (conf.id_transacao) { const { count: n } = await sb.from("app_comprovantes").select("id", { count: "exact", head: true }).eq("id_transacao", conf.id_transacao).eq("status", "aprovado"); duplicado = (n || 0) > 0; }
+    if (!duplicado && th) { const { count: n } = await sb.from("app_comprovantes").select("id", { count: "exact", head: true }).eq("texto_hash", th).eq("status", "aprovado"); duplicado = (n || 0) > 0; }
+    const ins = { user_id: c.user_id, tipo: String(p.tipo || "imagem").slice(0, 20), imagem: img ? b64ToHex(img) : null, texto, texto_hash: th, id_transacao: conf.id_transacao, conferencia: { ...conf, duplicado } };
+    const { data: row, error: ei } = await sb.from("app_comprovantes").insert(ins).select("id").single();
+    if (ei || !row) return json({ error: "Não consegui receber o comprovante agora. Tente de novo." }, 500);
+    if (pend && pend.length) await sb.from("app_comprovantes").update({ status: "recusado", motivo: "Substituído por um envio mais novo.", analisado_em: new Date().toISOString(), analisado_por: "sistema" }).eq("id", pend[0].id).eq("status", "pendente");
+    if (duplicado) {
+      await sb.rpc("app_comprovante_recusar", { p_id: row.id, p_motivo: "este comprovante já foi usado antes.", p_por: "conferência automática" });
+      return json({ status: "recusado", motivo: "Este comprovante já foi usado antes. Envie o comprovante do seu pagamento." });
+    }
+    if (conf.destinatario && conf.valor_ok && conf.data_ok) {
+      await sb.rpc("app_comprovante_aprovar", { p_id: row.id, p_valor: devido, p_pago_em: conf.data, p_por: "conferência automática", p_obs: `Pix para Isabela de Lima Almeida, ${fmtR(devido)}, ${conf.data!.split("-").reverse().join("/")}` + (conf.pagador_ok ? "" : " (pago por outra pessoa ou nome não lido)") });
+      return json({ status: "aprovado" });
+    }
+    if (!c.ativo) {
+      const h = new Date(Date.now() - 4 * 3600_000);
+      await sb.from("app_consultoras").update({ aviso: `Recebemos o seu comprovante em ${h.toISOString().slice(8, 10)}/${h.toISOString().slice(5, 7)} às ${h.toISOString().slice(11, 16)}. Ele está em análise: o acesso é liberado em até 1 hora (das 7h às 23h).` }).eq("user_id", c.user_id);
+    }
+    return json({ status: "pendente" });
+  }
+
   const aberto = (await cfg("cadastro_aberto")) === true;
-  if (p.action === "modo") return json({ aberto });
+  if (p.action === "modo") {
+    const pix = await cfg("pix");
+    const { data: v } = await sb.from("ctrl_ajustes").select("valor").eq("chave", "valor_mensal").maybeSingle();
+    return json({ aberto, pix: pix ? { chave: pix.chave, chave_txt: pix.chave_txt, tipo: pix.tipo, nome: pix.nome, cidade: pix.cidade, valor: Number(v?.valor) || 0 } : null });
+  }
   if (p.action !== "criar") return json({ error: "Ação inválida" }, 400);
   if (!aberto) return json({ error: "Os cadastros estão fechados no momento. Fale com quem te indicou." }, 403);
   if (p.site) { await sleep(800); return json({ error: "Não foi possível concluir." }, 400); } // robô preencheu o campo escondido
