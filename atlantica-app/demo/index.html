@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261215233712';
+const APP_VER='20261215234834';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -820,7 +820,6 @@ function render(){
   if(!S.ready){app.innerHTML=`<div class="splash"><div><div class="spin"></div>Carregando seus dados…</div></div>`;return}
   if(S.needLogin){
     /* quem nunca entrou neste aparelho cai primeiro na tela de cadastro (com Pix); "Já tenho acesso" volta com #entrar */
-    if(!DEMO&&!S.loginAviso&&!ls.get('atl-ja-entrou')&&!/^#entrar/.test(location.hash)){location.replace('cadastro/');return}
     app.innerHTML=viewLock();return}
   const r=S.route,isTab=TABS.some(t=>t[0]===r);
   const views={inicio:viewInicio,base:viewBase,empresa:viewEmpresa,vendas:viewVendas,venda:viewVenda,novaVenda:viewNovaVenda,clientes:viewClientes,cliente:viewCliente,mais:viewMais,produtos:viewProdutos,cobranca:viewCobranca,catalogo:viewCatalogo,metas:viewMetas,fabricas:viewFabricas,rede:viewRede,notificacoes:viewNotificacoes,ajustes:viewAjustes,carreira:viewCarreira,scripts:viewScripts,manual:viewManual,busca:viewBusca};
@@ -841,7 +840,20 @@ function render(){
 }
 
 /* ============ telas ============ */
+function lockModo(){
+  /* um link só: quem nunca entrou neste aparelho vê primeiro a escolha "Criar meu acesso" ou "Já tenho acesso" */
+  if(S.lockModo)return S.lockModo;
+  return(DEMO||S.loginAviso||S.loginErro||ls.get('atl-ja-entrou')||ls.get('atl-ultimo-usuario')||/^#entrar/.test(location.hash))?'entrar':'escolha';
+}
 function viewLock(){
+  if(lockModo()==='escolha')return`<div class="lock"><div class="box">
+  <span class="pill sea">${ic('lock',14)} Lucra · vendas, clientes e equipe</span>
+  <h1>Boas-vindas ao Lucra</h1><p class="muted mt0">Vendas, clientes, cobrança e a sua rede num lugar só.</p>
+  <div style="display:grid;gap:10px;margin-top:18px">
+    <a class="btn pri block" href="cadastro/" style="padding:14px">Criar meu acesso</a>
+    <button class="btn block" type="button" data-a="lockEntrar" style="padding:14px">Já tenho acesso</button>
+  </div>
+  <p class="tiny muted" style="margin:14px 0 0;text-align:center">Novo por aqui? O cadastro leva 1 minuto. O acesso é liberado depois do Pix da mensalidade.</p></div></div>`;
   return`<div class="lock"><form class="box" id="lockForm" autocomplete="on">
   <span class="pill sea">${ic('lock',14)} Acesso das consultoras</span>
   <h1>Entrar</h1><p class="muted mt0">Lucra · vendas, clientes e equipe</p>
@@ -2092,6 +2104,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 /* ============ eventos ============ */
 const A={
+  lockEntrar:()=>{S.lockModo='entrar';render();setTimeout(()=>{const u=$('#lockUser');if(u)u.focus()},50)},
   tab:el=>{S.stack=[];S.route=el.dataset.r;S.params={};render();window.scrollTo(0,0)},
   go:el=>go(el.dataset.r,{id:el.dataset.id}),
   back:()=>back(),
