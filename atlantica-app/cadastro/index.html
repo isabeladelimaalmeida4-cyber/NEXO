@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4f54">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<title>Lucra · Criar meu acesso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10282b;--ink-2:#34494b;--muted:#6b7774;--deep:#0b4f54;--sea:#11706f;--sea-bg:#e2efec;--card:#fffdf8;--sand:#efe6d4;--line:#e3dac8;--coral:#bf5530;--coral-bg:#fbe8df;--gold-bg:#f6edd2;--ok:#2c7a4b;--ok-bg:#e2f0e6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink)}
+body{font:15px/1.45 Manrope,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:grid;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(160deg,var(--deep),#11706f)}
+button,input,select{font:inherit;color:inherit}
+h1{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01em;font-size:28px;margin:14px 0 4px}
+.box{background:var(--card);border-radius:24px;padding:26px 22px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--sea-bg);color:var(--deep)}
+.muted{color:var(--muted)}.small{font-size:13px}.tiny{font-size:11.5px}
+p{margin:0 0 14px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.field label{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.inp{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;font-size:16px;outline:none;min-height:46px}
+.inp:focus{border-color:var(--sea);box-shadow:0 0 0 3px rgba(17,112,111,.14)}
+.inp.erro{border-color:var(--coral);box-shadow:0 0 0 3px rgba(191,85,48,.12)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn[disabled]{opacity:.6}
+.err{color:var(--coral);font-size:13px;min-height:18px;margin:2px 0 10px}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.cred{background:var(--sea-bg);border-radius:16px;padding:14px 16px;margin:14px 0}
+.cred .l{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sea)}
+.cred .v{font-size:20px;font-weight:800;margin:2px 0 10px;word-break:break-word}
+.cred .v.senha{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:26px;letter-spacing:.12em;margin-bottom:0}
+.note{background:var(--gold-bg);color:#5e4a10;border-radius:14px;padding:11px 13px;font-size:13px;margin:0 0 14px}
+.note.ok{background:var(--ok-bg);color:#1f5a37}
+.gap{display:grid;gap:9px}
+</style>
+</head>
+<body>
+<main class="box" id="tela">
+  <span class="pill">Lucra · vendas, clientes e equipe</span>
+  <h1>Criar meu acesso</h1>
+  <p class="muted">Preencha os seus dados. A sua senha aparece na hora, na próxima tela.</p>
+  <form id="f" novalidate autocomplete="on">
+    <div class="field"><label for="nome">Nome completo</label>
+      <input class="inp" id="nome" name="name" autocomplete="name" autocapitalize="words" placeholder="Ex.: Maria da Silva" maxlength="60" required></div>
+    <div class="field"><label for="tel">WhatsApp com DDD</label>
+      <input class="inp" id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(66) 99999-9999" maxlength="20" required></div>
+    <div class="field"><label for="ind">Quem te indicou?</label>
+      <select class="inp" id="ind">
+        <option value="">Ninguém / outra pessoa</option>
+        <option value="isabela">Isabela Lima</option>
+        <option value="joctan">Joctã Emanuel</option>
+        <option value="rafael">Rafael de Brito</option>
+      </select></div>
+    <div class="hp" aria-hidden="true"><label>Site <input id="site" tabindex="-1" autocomplete="off"></label></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn pri" id="go" type="submit">Criar meu acesso</button>
+  </form>
+  <p class="tiny muted" style="text-align:center;margin:14px 0 0">Já tem acesso? <a href="../" style="color:var(--sea);font-weight:700">Entrar no Lucra</a></p>
+</main>
+<script>
+'use strict';
+const FN='https://lgffswhzrvnasvzqkvgt.supabase.co/functions/v1/app-cadastro';
+const KEY='sb_publishable_LGudHVZsK68JzrXp_ITT9w_tFufz18K';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function chamar(body){
+  const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json',apikey:KEY},body:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(j.error||'Não consegui criar o cadastro agora. Tente de novo.'),{campo:j.campo});
+  return j;
+}
+$('#tel').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);
+  e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d});
+// cadastros fechados?
+chamar({action:'modo'}).then(j=>{if(!j.aberto){$('#f').innerHTML='<div class="note">Os cadastros estão fechados no momento. Fale com quem te indicou.</div>'}}).catch(()=>{});
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const nome=$('#nome').value.replace(/\s+/g,' ').trim(),tel=$('#tel').value;
+  ['#nome','#tel'].forEach(s=>$(s).classList.remove('erro'));
+  const erro=(m,c)=>{$('#err').textContent=m;if(c){const el=$(c==='telefone'?'#tel':'#nome');el.classList.add('erro');el.focus()}};
+  if(nome.split(' ').length<2)return erro('Digite o seu nome completo (nome e sobrenome).','nome');
+  if(tel.replace(/\D/g,'').length<10)return erro('Digite o WhatsApp com DDD.','telefone');
+  $('#err').textContent='';const b=$('#go');b.disabled=true;b.textContent='Criando…';
+  try{
+    const j=await chamar({action:'criar',nome,telefone:tel,indicou:$('#ind').value,site:$('#site').value});
+    try{localStorage.setItem('atl-ultimo-usuario',j.usuario)}catch(e){}
+    mostrar(j);
+  }catch(x){erro(/fetch|network|Load failed/i.test(x.message)?'Sem conexão com a internet. Tente de novo.':x.message,x.campo);b.disabled=false;b.textContent='Criar meu acesso'}
+});
+function mostrar(j){
+  const txt=`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${j.usuario}\nSenha: ${j.senha}`;
+  $('#tela').innerHTML=`<span class="pill">Lucra · vendas, clientes e equipe</span>
+  <h1>Pronto!</h1><p class="muted">Seu acesso foi criado. Anote ou copie a senha agora: ela só aparece nesta tela.</p>
+  <div class="cred"><div class="l">Usuário (seu nome completo)</div><div class="v">${esc(j.usuario)}</div>
+  <div class="l">Senha</div><div class="v senha">${esc(j.senha)}</div></div>
+  ${j.liberado?'':'<div class="note">Seu cadastro foi recebido. O acesso é liberado assim que o pagamento for confirmado.</div>'}
+  <div class="gap"><button class="btn" id="copiar" type="button">Copiar usuário e senha</button>
+  <a class="btn pri" href="../">Entrar no Lucra</a></div>
+  `;
+  $('#copiar').onclick=async()=>{const b=$('#copiar');try{await navigator.clipboard.writeText(txt);b.textContent='Copiado ✓'}catch(e){
+    const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');b.textContent='Copiado ✓'}catch(_){b.textContent='Não consegui copiar'}t.remove()}};
+}
+</script>
+</body>
+</html>
