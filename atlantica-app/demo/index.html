@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261211015001';
+const APP_VER='20261215231247';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1893,6 +1893,7 @@ function formSenha(){
   openSheet('Trocar minha senha',`${F('s1','Nova senha','',{type:'password'})}${F('s2','Repita a nova senha','',{type:'password'})}<p class="small muted">Use pelo menos 6 caracteres. Anote em local seguro.</p>`,
    {onSubmit:async v=>{if(String(v.s1).length<6)return toast('Use pelo menos 6 caracteres.');if(v.s1!==v.s2)return toast('As senhas não conferem.');
      const{error}=await sbc.auth.updateUser({password:v.s1});if(error)return toast(/weak|short|length/i.test(error.message)?'Senha fraca demais. Tente outra.':/same/i.test(error.message)?'A nova senha é igual à atual.':'Não consegui trocar a senha agora.');
+     try{if(!DEMO)await sbc.rpc('app_senha_registrar',{p_senha:v.s1})}catch(e){}
      closeSheet();toast('Senha trocada ✓')}});
 }
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('atl:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const ch of 'atl:'+s)h=(h*31+ch.charCodeAt(0))|0;return 'f'+(h>>>0).toString(16)}}

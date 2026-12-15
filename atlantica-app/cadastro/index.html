@@ -40,6 +40,11 @@ p{margin:0 0 14px}
 .note{background:var(--gold-bg);color:#5e4a10;border-radius:14px;padding:11px 13px;font-size:13px;margin:0 0 14px}
 .note.ok{background:var(--ok-bg);color:#1f5a37}
 .gap{display:grid;gap:9px}
+.perg{border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.perg b{display:block;font-size:17px;margin-bottom:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ver{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin:-2px 0 4px;cursor:pointer}
+.ver input{width:18px;height:18px;accent-color:var(--deep)}
 </style>
 </head>
 <body>
@@ -96,17 +101,43 @@ $('#f').addEventListener('submit',async e=>{
   }catch(x){erro(/fetch|network|Load failed/i.test(x.message)?'Sem conexão com a internet. Tente de novo.':x.message,x.campo);b.disabled=false;b.textContent='Criar meu acesso'}
 });
 function mostrar(j){
-  const txt=`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${j.usuario}\nSenha: ${j.senha}`;
+  let senha=j.senha;
+  const txt=()=>`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${j.usuario}\nSenha: ${senha}`;
   $('#tela').innerHTML=`<span class="pill">Lucra · vendas, clientes e equipe</span>
-  <h1>Pronto!</h1><p class="muted">Seu acesso foi criado. Anote ou copie a senha agora: ela só aparece nesta tela.</p>
+  <h1>Pronto!</h1><p class="muted" id="sub">Seu acesso foi criado. Anote ou copie a senha agora: ela só aparece nesta tela.</p>
   <div class="cred"><div class="l">Usuário (seu nome completo)</div><div class="v">${esc(j.usuario)}</div>
-  <div class="l">Senha</div><div class="v senha">${esc(j.senha)}</div></div>
+  <div class="l">Senha</div><div class="v senha" id="senhaV">${esc(senha)}</div></div>
   ${j.liberado?'':'<div class="note">Seu cadastro foi recebido. O acesso é liberado assim que o pagamento for confirmado.</div>'}
-  <div class="gap"><button class="btn" id="copiar" type="button">Copiar usuário e senha</button>
-  <a class="btn pri" href="../">Entrar no Lucra</a></div>
-  `;
-  $('#copiar').onclick=async()=>{const b=$('#copiar');try{await navigator.clipboard.writeText(txt);b.textContent='Copiado ✓'}catch(e){
-    const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');b.textContent='Copiado ✓'}catch(_){b.textContent='Não consegui copiar'}t.remove()}};
+  <div id="passo"></div>`;
+  const pergunta=()=>{$('#passo').innerHTML=`<div class="perg"><b>Manter esta senha?</b>
+    <div class="duo"><button class="btn pri" id="sim" type="button">Sim</button><button class="btn" id="nao" type="button">Não, trocar</button></div></div>`;
+    $('#sim').onclick=final;$('#nao').onclick=trocar};
+  const final=(msg)=>{$('#passo').innerHTML=`${typeof msg==='string'?`<div class="note ok">${msg}</div>`:''}
+    <div class="gap"><button class="btn" id="copiar" type="button">Copiar usuário e senha</button><a class="btn pri" href="../">Entrar no Lucra</a></div>`;
+    $('#copiar').onclick=async()=>{const b=$('#copiar');try{await navigator.clipboard.writeText(txt());b.textContent='Copiado ✓'}catch(e){
+      const t=document.createElement('textarea');t.value=txt();document.body.appendChild(t);t.select();try{document.execCommand('copy');b.textContent='Copiado ✓'}catch(_){b.textContent='Não consegui copiar'}t.remove()}}};
+  const trocar=()=>{$('#passo').innerHTML=`<form id="ft" novalidate>
+    <input type="text" autocomplete="username" value="${esc(j.usuario)}" hidden>
+    <div class="field"><label for="n1">Nova senha</label><input class="inp" id="n1" type="password" autocomplete="new-password" placeholder="Letras e números, mínimo 6" maxlength="40"></div>
+    <div class="field"><label for="n2">Repita a nova senha</label><input class="inp" id="n2" type="password" autocomplete="new-password" maxlength="40"></div>
+    <label class="ver"><input type="checkbox" id="ver"> Mostrar senha</label>
+    <p class="err" id="errT" role="alert"></p>
+    <div class="duo"><button class="btn" id="volta" type="button">Voltar</button><button class="btn pri" id="salva" type="submit">Salvar nova senha</button></div></form>`;
+    $('#n1').focus();
+    $('#ver').onchange=e=>{['#n1','#n2'].forEach(s=>$(s).type=e.target.checked?'text':'password')};
+    $('#volta').onclick=pergunta;
+    $('#ft').onsubmit=async ev=>{ev.preventDefault();const n1=$('#n1').value,n2=$('#n2').value,er=$('#errT');
+      ['#n1','#n2'].forEach(s=>$(s).classList.remove('erro'));
+      const falha=(m,c)=>{er.textContent=m;if(c){$(c).classList.add('erro');$(c).focus()}};
+      if(n1.length<6||/\s/.test(n1))return falha('A senha nova precisa ter pelo menos 6 caracteres, sem espaços.','#n1');
+      if(!/[A-Za-z]/.test(n1)||!/\d/.test(n1))return falha('Use letras e números na senha nova.','#n1');
+      if(n1!==n2)return falha('As duas senhas estão diferentes.','#n2');
+      if(n1===senha)return falha('A senha nova é igual à atual.','#n1');
+      er.textContent='';const b=$('#salva');b.disabled=true;b.textContent='Salvando…';
+      try{await chamar({action:'trocar',usuario:j.usuario,senha,nova:n1});senha=n1;$('#senhaV').textContent=senha;
+        $('#sub').textContent='Seu acesso foi criado. Guarde a sua nova senha.';final('Senha trocada! Use a nova senha para entrar.')}
+      catch(x){falha(/fetch|network|Load failed/i.test(x.message)?'Sem conexão com a internet. Tente de novo.':x.message,x.campo==='nova'?'#n1':null);b.disabled=false;b.textContent='Salvar nova senha'}}};
+  pergunta();
 }
 </script>
 </body>

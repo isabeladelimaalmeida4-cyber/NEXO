@@ -1,6 +1,7 @@
 // Função "app-cadastro" — a própria pessoa cria o login do Lucra pela página /cadastro/.
 //   { action: "modo" }                                        → { aberto: boolean }
 //   { action: "criar", nome, telefone, indicou, site }        → { usuario, senha, liberado }
+//   { action: "trocar", usuario, senha, nova }                → { ok } (troca a senha e atualiza a lista)
 // A senha é gerada aqui (7 letras e números) e mostrada uma vez na tela.
 // Fica guardada em public.app_cadastros (só a chave de serviço lê) para a lista no Drive.
 // Liga/desliga: app_config.cadastro_aberto · acesso na hora ou só depois do pagamento: app_config.cadastro_libera_acesso.
@@ -15,7 +16,7 @@ const CORS = {
 };
 const json = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const chave = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9._-]/g, "");
+const chave = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9._-]/g, "");
 const limpaNome = (s: unknown) => String(s || "").replace(/\s+/g, " ").trim().split(" ").map((p) => {
   const b = p.toLowerCase();
   return ["da", "de", "do", "das", "dos", "e"].includes(b) ? b : b.charAt(0).toUpperCase() + b.slice(1);
@@ -43,6 +44,22 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
   let p: Record<string, unknown>;
   try { p = await req.json(); } catch { return json({ error: "Dados inválidos." }, 400); }
+
+  if (p.action === "trocar") {
+    // troca a senha logo depois do cadastro: precisa do nome e da senha atual
+    const nova = String(p.nova || "");
+    if (nova.length < 6 || nova.length > 40 || /\s/.test(nova)) return json({ error: "A senha nova precisa ter de 6 a 40 caracteres, sem espaços.", campo: "nova" }, 400);
+    if (!/[A-Za-z]/.test(nova) || !/\d/.test(nova)) return json({ error: "Use letras e números na senha nova.", campo: "nova" }, 400);
+    const us = chave(limpaNome(p.usuario));
+    const { data: c } = await sb.from("app_consultoras").select("user_id").eq("usuario", us).maybeSingle();
+    const { data: ok } = c ? await sb.rpc("app_senha_confere", { p_uid: c.user_id, p_senha: String(p.senha || "") }) : { data: false };
+    if (!c || ok !== true) { await sleep(800); return json({ error: "Não consegui confirmar o seu acesso. Recarregue a página e entre no app com a senha mostrada." }, 403); }
+    if (String(p.senha) === nova) return json({ error: "A senha nova é igual à atual.", campo: "nova" }, 400);
+    const { error: eu } = await sb.auth.admin.updateUserById(c.user_id, { password: nova });
+    if (eu) return json({ error: /weak|short|length/i.test(eu.message) ? "Senha fraca demais. Tente outra." : "Não consegui trocar a senha agora. Tente de novo." }, 400);
+    await sb.rpc("app_senha_guardar", { p_uid: c.user_id, p_senha: nova });
+    return json({ ok: true });
+  }
 
   const aberto = (await cfg("cadastro_aberto")) === true;
   if (p.action === "modo") return json({ aberto });
