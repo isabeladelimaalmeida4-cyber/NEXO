@@ -84,7 +84,7 @@ p{margin:0 0 14px}
     <p class="err" id="err" role="alert"></p>
     <button class="btn pri" id="go" type="submit">Criar meu acesso</button>
   </form>
-  <p class="tiny muted" style="text-align:center;margin:14px 0 0">Já tem acesso? <a href="../" style="color:var(--sea);font-weight:700">Entrar no Lucra</a></p>
+  <p class="tiny muted" style="text-align:center;margin:14px 0 0">Já tem acesso? <a href="../#entrar" style="color:var(--sea);font-weight:700">Entrar no Lucra</a></p>
 </main>
 <script>
 'use strict';
@@ -120,7 +120,7 @@ $('#f').addEventListener('submit',async e=>{
 });
 function mostrar(j){
   let senha=j.senha;
-  const txt=()=>`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${j.usuario}\nSenha: ${senha}`;
+  const txt=()=>`Meu acesso ao Lucra\nEndereço: ${new URL('../#entrar',location.href).href}\nUsuário: ${j.usuario}\nSenha: ${senha}`;
   $('#tela').innerHTML=`<span class="pill">Lucra · vendas, clientes e equipe</span>
   <h1>Pronto!</h1><p class="muted" id="sub">Seu acesso foi criado. Anote ou copie a senha agora: ela só aparece nesta tela.</p>
   <div class="cred"><div class="l">Usuário (seu nome completo)</div><div class="v">${esc(j.usuario)}</div>
@@ -131,7 +131,7 @@ function mostrar(j){
     $('#sim').onclick=final;$('#nao').onclick=trocar};
   const final=(msg)=>{if(!j.liberado){pagamento($('#passo'),{usuario:j.usuario,senha,aviso:typeof msg==='string'?msg:''});return}
     $('#passo').innerHTML=`${typeof msg==='string'?`<div class="note ok">${msg}</div>`:''}
-    <div class="gap"><button class="btn" id="copiar" type="button">Copiar usuário e senha</button><a class="btn pri" href="../">Entrar no Lucra</a></div>`;
+    <div class="gap"><button class="btn" id="copiar" type="button">Copiar usuário e senha</button><a class="btn pri" href="../#entrar">Entrar no Lucra</a></div>`;
     $('#copiar').onclick=async()=>{const b=$('#copiar');try{await navigator.clipboard.writeText(txt());b.textContent='Copiado ✓'}catch(e){
       const t=document.createElement('textarea');t.value=txt();document.body.appendChild(t);t.select();try{document.execCommand('copy');b.textContent='Copiado ✓'}catch(_){b.textContent='Não consegui copiar'}t.remove()}}};
   const trocar=()=>{$('#passo').innerHTML=`<form id="ft" novalidate>
@@ -246,11 +246,11 @@ async function pagamento(box,o){
     catch(x){$('#errC').textContent=/fetch|network|Load failed/i.test(x.message)?'Sem conexão com a internet. Tente de novo.':x.message;env.disabled=false;env.textContent='Enviar comprovante'}};
 }
 function resultado(box,r,o){
-  const entrar='<a class="btn pri" href="../">Entrar no Lucra</a>';
+  const entrar='<a class="btn pri" href="../#entrar">Entrar no Lucra</a>';
   if(r.status==='aprovado'){box.innerHTML=`<div class="status ok"><b>Pagamento confirmado!</b>Seu acesso está liberado.</div><div class="gap">${o.usuario?'<button class="btn" id="copiar2" type="button">Copiar usuário e senha</button>':''}${entrar}</div>`;
-    if(o.usuario)$('#copiar2').onclick=e=>copiar(`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${o.usuario}\nSenha: ${o.senha}`,e.target);return}
+    if(o.usuario)$('#copiar2').onclick=e=>copiar(`Meu acesso ao Lucra\nEndereço: ${new URL('../#entrar',location.href).href}\nUsuário: ${o.usuario}\nSenha: ${o.senha}`,e.target);return}
   if(r.status==='pendente'){box.innerHTML=`<div class="status esp"><b>Comprovante recebido!</b>Ele vai ser conferido e o seu acesso é liberado em até 1 hora (das 7h às 23h). Você pode fechar esta página.</div><div class="gap">${o.usuario?'<button class="btn" id="copiar2" type="button">Copiar usuário e senha</button>':''}${entrar}</div>`;
-    if(o.usuario)$('#copiar2').onclick=e=>copiar(`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${o.usuario}\nSenha: ${o.senha}`,e.target);return}
+    if(o.usuario)$('#copiar2').onclick=e=>copiar(`Meu acesso ao Lucra\nEndereço: ${new URL('../#entrar',location.href).href}\nUsuário: ${o.usuario}\nSenha: ${o.senha}`,e.target);return}
   box.innerHTML=`<div class="status no"><b>Comprovante não aprovado</b>${esc(r.motivo||'Envie outro comprovante.')}</div><div id="denovo"></div>`;
   pagamento($('#denovo'),o);
 }

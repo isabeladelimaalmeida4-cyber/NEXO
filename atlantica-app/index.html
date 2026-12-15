@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261215233323';
+const APP_VER='20261215233712';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -625,7 +625,7 @@ const Store={mode:'sb',uid:null,perfil:null,q:{},pend:{},downloads:null,lastLoad
     await this.start(data.session);
   },
   async start(sess){
-    this.uid=sess.user.id;
+    this.uid=sess.user.id;ls.set('atl-ja-entrou','1');
     const{data:perfil,error}=await sbc.from('app_consultoras').select('usuario,nome,ativo,aviso').eq('user_id',this.uid).maybeSingle();
     if(error&&/fetch|network/i.test(error.message||'')){S.ready=true;S.offline=true;S.needLogin=false;this.perfil={usuario:'',nome:''};render();return}
     if(!perfil||!perfil.ativo){await this.bloqueado(perfil);return}
@@ -818,7 +818,10 @@ function render(){
   {const ow=document.getElementById('orgWrap');if(ow)S.orgScroll=ow.scrollLeft}
   if(ae&&ae.id&&app.contains(ae)){fid=ae.id;try{ss=ae.selectionStart;se=ae.selectionEnd}catch(e){}}
   if(!S.ready){app.innerHTML=`<div class="splash"><div><div class="spin"></div>Carregando seus dados…</div></div>`;return}
-  if(S.needLogin){app.innerHTML=viewLock();return}
+  if(S.needLogin){
+    /* quem nunca entrou neste aparelho cai primeiro na tela de cadastro (com Pix); "Já tenho acesso" volta com #entrar */
+    if(!DEMO&&!S.loginAviso&&!ls.get('atl-ja-entrou')&&!/^#entrar/.test(location.hash)){location.replace('cadastro/');return}
+    app.innerHTML=viewLock();return}
   const r=S.route,isTab=TABS.some(t=>t[0]===r);
   const views={inicio:viewInicio,base:viewBase,empresa:viewEmpresa,vendas:viewVendas,venda:viewVenda,novaVenda:viewNovaVenda,clientes:viewClientes,cliente:viewCliente,mais:viewMais,produtos:viewProdutos,cobranca:viewCobranca,catalogo:viewCatalogo,metas:viewMetas,fabricas:viewFabricas,rede:viewRede,notificacoes:viewNotificacoes,ajustes:viewAjustes,carreira:viewCarreira,scripts:viewScripts,manual:viewManual,busca:viewBusca};
   const nN=notificacoes().length;
@@ -850,7 +853,8 @@ function viewLock(){
   <label class="check"><input type="checkbox" id="lockRemember" ${ls.get('atl-remember')==='0'?'':'checked'}> Lembrar neste aparelho</label>
   <p class="small" id="lockErr" style="color:var(--coral);min-height:18px">${esc(S.loginErro||'')}</p>
   <button class="btn pri block" type="submit" id="lockBtn" ${S.modoCarregado?'':'disabled'}>${S.modoCarregado?'Entrar':'Carregando…'}</button>
-  <p class="tiny muted" style="margin:14px 0 0;text-align:center">${S.semSenha?'Por enquanto, o acesso é só com o seu usuário.':'Esqueceu a senha? Fale com a sua líder.'}</p></form></div>`;
+  <p class="tiny muted" style="margin:14px 0 0;text-align:center">${S.semSenha?'Por enquanto, o acesso é só com o seu usuário.':'Esqueceu a senha? Fale com a sua líder.'}</p>
+  ${DEMO?'':`<p class="small" style="margin:10px 0 0;text-align:center">Ainda não tem acesso? <a href="cadastro/" style="font-weight:800">Criar meu acesso</a></p>`}</form></div>`;
 }
 
 function ring(p,size=78){const r=(size-10)/2,c=2*Math.PI*r,v=Math.max(0,Math.min(1,p));
