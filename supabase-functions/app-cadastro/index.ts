@@ -5,7 +5,8 @@
 //   { action: "comprovante", usuario, senha | token, texto, imagem } → { status: aprovado | pendente | recusado }
 //     texto = o que a página leu do comprovante (OCR da foto ou texto do PDF); imagem = JPEG reduzido em base64.
 //     Confere na hora: Pix para Isabela de Lima Almeida, valor da mensalidade e data no mês atual. Tudo certo → registra o
-//     pagamento no painel de mensalidades e libera o acesso. Senão fica pendente para a análise de hora em hora.
+//     pagamento no painel de mensalidades e libera o acesso. Senão o acesso é liberado na hora (provisório) e o comprovante
+//     fica pendente para a análise de hora em hora; se for recusado, a conta é bloqueada de novo com o motivo.
 // A senha é gerada aqui (7 letras e números) e mostrada uma vez na tela.
 // Fica guardada em public.app_cadastros (só a chave de serviço lê) para a lista no Drive.
 // Liga/desliga: app_config.cadastro_aberto · acesso na hora ou só depois do pagamento: app_config.cadastro_libera_acesso.
@@ -133,6 +134,9 @@ Deno.serve(async (req) => {
       await sb.rpc("app_comprovante_aprovar", { p_id: row.id, p_valor: devido, p_pago_em: conf.data, p_por: "conferência automática", p_obs: `Pix para Isabela de Lima Almeida, ${fmtR(devido)}, ${conf.data!.split("-").reverse().join("/")}` + (conf.pagador_ok ? "" : " (pago por outra pessoa ou nome não lido)") });
       return json({ status: "aprovado" });
     }
+    // libera na hora enquanto o comprovante é conferido (se recusado depois, bloqueia de novo)
+    const { data: prov } = await sb.rpc("app_comprovante_provisorio", { p_id: row.id });
+    if (prov === true) return json({ status: "pendente", liberado: true });
     if (!c.ativo) {
       const h = new Date(Date.now() - 4 * 3600_000);
       await sb.from("app_consultoras").update({ aviso: `Recebemos o seu comprovante em ${h.toISOString().slice(8, 10)}/${h.toISOString().slice(5, 7)} às ${h.toISOString().slice(11, 16)}. Ele está em análise: o acesso é liberado em até 1 hora (das 7h às 23h).` }).eq("user_id", c.user_id);

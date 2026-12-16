@@ -251,7 +251,7 @@ async function pagamento(box,o){
 }
 function resultado(box,r,o){
   const entrar='<a class="btn pri" href="../#entrar">Entrar no Lucra</a>';
-  if(r.status==='aprovado'){box.innerHTML=`<div class="status ok"><b>Pagamento confirmado!</b>Seu acesso está liberado.</div><div class="gap">${o.usuario?'<button class="btn" id="copiar2" type="button">Copiar usuário e senha</button>':''}${entrar}</div>`;
+  if(r.status==='aprovado'||(r.status==='pendente'&&r.liberado)){box.innerHTML=`<div class="status ok"><b>${r.status==='aprovado'?'Pagamento confirmado!':'Acesso liberado!'}</b>${r.status==='aprovado'?'Seu acesso está liberado.':'Já pode entrar no app. O comprovante ainda vai ser conferido (até 1 hora); se houver algum problema, você verá o motivo ao entrar.'}</div><div class="gap">${o.usuario?'<button class="btn" id="copiar2" type="button">Copiar usuário e senha</button>':''}${entrar}</div>`;
     if(o.usuario)$('#copiar2').onclick=e=>copiar(`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${o.usuario}\nSenha: ${o.senha}`,e.target);return}
   if(r.status==='pendente'){box.innerHTML=`<div class="status esp"><b>Comprovante recebido!</b>Ele vai ser conferido e o seu acesso é liberado em até 1 hora (das 7h às 23h). Você pode fechar esta página.</div><div class="gap">${o.usuario?'<button class="btn" id="copiar2" type="button">Copiar usuário e senha</button>':''}${entrar}</div>`;
     if(o.usuario)$('#copiar2').onclick=e=>copiar(`Meu acesso ao Lucra\nEndereço: ${new URL('../',location.href).href}\nUsuário: ${o.usuario}\nSenha: ${o.senha}`,e.target);return}
