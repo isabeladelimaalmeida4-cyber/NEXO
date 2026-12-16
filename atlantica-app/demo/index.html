@@ -316,7 +316,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261215234834';
+const APP_VER='20261216000020';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -605,8 +605,8 @@ const Store={mode:'sb',uid:null,perfil:null,q:{},pend:{},downloads:null,lastLoad
     sbc.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'&&!S.needLogin){this.limpar();S.needLogin=true;render()}});
     window.addEventListener('online',()=>this.flush());
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checarVersao()});setInterval(checarVersao,5*60*1000);
-    if(pushOk()){swPronto().catch(()=>{});navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.tipo==='abrir'){location.hash='cobranca';abrirPorAviso()}})}
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&this.uid){this.flush();if(Date.now()-this.lastLoad>60000&&!Object.keys(this.pend).length)this.load(true)}});
+    if(pushOk()){swPronto().catch(()=>{});navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.tipo==='abrir'){if(/cadastro\//.test(ev.data.url||'')){location.href=new URL(ev.data.url,location.href).href;return}location.hash='cobranca';abrirPorAviso()}})}
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&this.uid){this.flush();if(Date.now()-this.lastLoad>60000&&!Object.keys(this.pend).length){this.load(true);carregarMensalidade()}}});
   },
   async login(usuario,senha,lembrar){
     ls.set('atl-remember',lembrar?'1':'0');
@@ -630,7 +630,7 @@ const Store={mode:'sb',uid:null,perfil:null,q:{},pend:{},downloads:null,lastLoad
     if(error&&/fetch|network/i.test(error.message||'')){S.ready=true;S.offline=true;S.needLogin=false;this.perfil={usuario:'',nome:''};render();return}
     if(!perfil||!perfil.ativo){await this.bloqueado(perfil);return}
     this.perfil=perfil;S.needLogin=false;S.loginErro='';S.loginAviso='';
-    await this.load();avisosReassociar();abrirPorAviso();
+    await this.load();avisosReassociar();abrirPorAviso();carregarMensalidade();
   },
   async bloqueado(perfil){
     try{await Promise.race([sbc.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,1500))])}catch(e){}
@@ -878,6 +878,21 @@ function barChart(series){
     return`<rect x="${x}" y="${H-h}" width="${w}" height="${h}" rx="5" fill="${i===series.length-1?'var(--sea)':'#b9d8d1'}"/><text x="${x+w/2}" y="${H+14}" text-anchor="middle">${s.l}</text>${s.v?`<text x="${x+w/2}" y="${H-h-5}" text-anchor="middle" style="fill:var(--ink-2)">${s.v>=1000?(s.v/1000).toFixed(s.v>=10000?0:1).replace('.',',')+'k':Math.round(s.v)}</text>`:''}`}).join('')}</svg>`;
 }
 
+/* mensalidade do próprio login: faixa no Início 3 dias antes, no dia e depois de vencer (o bloqueio é 3 dias depois) */
+async function carregarMensalidade(){
+  if(DEMO||!sbc)return;
+  try{const{data,error}=await sbc.rpc('app_minha_mensalidade');if(error)return;S.mensal=data||null;if(!S.needLogin)render()}catch(e){}
+}
+function faixaMensalidade(){
+  const m=S.mensal;if(!m||!m.cobrada||m.em_dia||m.dias==null||m.dias>3)return'';
+  const v=brl(m.valor),dt=fmtDate(m.vence_em),lim=new Date(m.vence_em+'T12:00:00');lim.setDate(lim.getDate()+3);
+  const limTxt=fmtDate(lim.toISOString().slice(0,10));
+  const tit=m.dias>1?`Sua mensalidade vence em ${m.dias} dias`:m.dias===1?'Sua mensalidade vence amanhã':m.dias===0?'Sua mensalidade vence hoje':'Sua mensalidade está vencida';
+  const txt=m.dias>=0?`${v} de ${esc(m.mes_txt)}, vencimento ${dt}. Pague por Pix e envie o comprovante.`:`${v} de ${esc(m.mes_txt)}, venceu em ${dt}. Pague até ${limTxt} para o acesso não ser bloqueado.`;
+  return`<div class="note ${m.dias<0?'warn':''}" style="align-items:flex-start">${ic(m.dias<0?'alert':'clock',18)}<div style="flex:1;min-width:0"><b>${tit}</b><br>${txt}
+  <a class="btn pri block" style="margin-top:9px" href="cadastro/#comprovante">Pagar por Pix e enviar comprovante</a></div></div>`;
+}
+
 function viewInicio(){
   const st=stats(),c=S.config,d=new Date();
   const fmI=metaFat(),meta=fmI?metaAlvo(fmI):0,vend=fatAtual(),pct=meta?vend/meta:0;
@@ -889,6 +904,7 @@ function viewInicio(){
   const recentes=arr('empresas').sort((a,b)=>(b.criadoEm||0)-(a.criadoEm||0)).slice(0,4);
   const nome=c.vendedor?', '+esc(c.vendedor.split(' ')[0]):'';
   return`
+  ${faixaMensalidade()}
   ${Store.perfil&&PLACEHOLDER_NOME.test(Store.perfil.nome||'')?`<div class="note">${ic('users',18)}<div>Complete seu <b>nome completo</b> para entrar na rede da sua líder. <button class="link" data-a="go" data-r="ajustes">Completar agora</button></div></div>`:''}
   <section class="hero">
     <div class="eyebrow">Olá${nome} · ${MESES_L[d.getMonth()]} ${d.getFullYear()}</div>

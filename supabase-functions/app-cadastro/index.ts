@@ -2,7 +2,7 @@
 //   { action: "modo" }                                        → { aberto: boolean }
 //   { action: "criar", nome, telefone, indicou, site }        → { usuario, senha, liberado }
 //   { action: "trocar", usuario, senha, nova }                → { ok } (troca a senha e atualiza a lista)
-//   { action: "comprovante", usuario, senha, texto, imagem }  → { status: aprovado | pendente | recusado }
+//   { action: "comprovante", usuario, senha | token, texto, imagem } → { status: aprovado | pendente | recusado }
 //     texto = o que a página leu do comprovante (OCR da foto ou texto do PDF); imagem = JPEG reduzido em base64.
 //     Confere na hora: Pix para Isabela de Lima Almeida, valor da mensalidade e data no mês atual. Tudo certo → registra o
 //     pagamento no painel de mensalidades e libera o acesso. Senão fica pendente para a análise de hora em hora.
@@ -94,9 +94,16 @@ Deno.serve(async (req) => {
   }
 
   if (p.action === "comprovante") {
-    const us = chave(limpaNome(p.usuario));
-    const { data: c } = await sb.from("app_consultoras").select("user_id, nome, ativo").eq("usuario", us).maybeSingle();
-    const { data: ok } = c ? await sb.rpc("app_senha_confere", { p_uid: c.user_id, p_senha: String(p.senha || "") }) : { data: false };
+    // quem já está logado no app manda o token da sessão; quem não está, manda nome e senha
+    let c: { user_id: string; nome: string; ativo: boolean } | null = null, ok: unknown = false;
+    if (p.token) {
+      const { data: u } = await sb.auth.getUser(String(p.token));
+      if (u?.user) { const { data } = await sb.from("app_consultoras").select("user_id, nome, ativo").eq("user_id", u.user.id).maybeSingle(); c = data; ok = !!data; }
+    } else {
+      const us = chave(limpaNome(p.usuario));
+      const { data } = await sb.from("app_consultoras").select("user_id, nome, ativo").eq("usuario", us).maybeSingle(); c = data;
+      if (c) ({ data: ok } = await sb.rpc("app_senha_confere", { p_uid: c.user_id, p_senha: String(p.senha || "") }));
+    }
     if (!c || ok !== true) { await sleep(800); return json({ error: "Nome ou senha não conferem. Use o nome completo e a senha do seu cadastro.", campo: "login" }, 403); }
     const img = String(p.imagem || "").replace(/^data:image\/\w+;base64,/, "");
     const texto = String(p.texto || "").slice(0, 8000);
@@ -168,7 +175,7 @@ Deno.serve(async (req) => {
     if (/already|exists|registered/i.test(ec?.message || "")) return json({ error: "Já existe um cadastro com esse nome. Acrescente mais um sobrenome.", campo: "nome" }, 409);
     return json({ error: "Não consegui criar o cadastro agora. Tente de novo." }, 500);
   }
-  const { error: er } = await sb.rpc("app_cadastro_registrar", {
+  const { data: lib, error: er } = await sb.rpc("app_cadastro_registrar", {
     p_uid: cu.user.id, p_usuario: usuario, p_nome: nome, p_tel: tel.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "+55 $1 $2-$3"),
     p_indicou: String(p.indicou || ""), p_senha: senha, p_ip: ipH, p_ativo: liberado,
   });
@@ -176,5 +183,5 @@ Deno.serve(async (req) => {
     await sb.auth.admin.deleteUser(cu.user.id);
     return json({ error: "Não consegui criar o cadastro agora. Tente de novo." }, 500);
   }
-  return json({ usuario: nome, senha, liberado });
+  return json({ usuario: nome, senha, liberado: lib === true || (lib == null && liberado) });
 });

@@ -206,6 +206,10 @@ async function lerArquivo(file,prog){
 async function pagamento(box,o){
   // o = { usuario, senha, aviso } — sem usuário/senha, a página pede (quem volta pelo link #comprovante)
   await modoP.catch(()=>{});
+  if(!o.usuario&&!o.token&&!o.semToken){ // já está logado no app neste aparelho? usa a sessão e não pede nome e senha
+    try{const raw=localStorage.getItem('atl-auth')||sessionStorage.getItem('atl-auth');const ss=raw&&JSON.parse(raw);
+      if(ss&&ss.access_token&&(ss.expires_at||0)*1000>Date.now()+60000)o.token=ss.access_token}catch(e){}
+  }
   const px=PIX||{chave:'+5566999735872',chave_txt:'(66) 99973-5872',tipo:'Celular',nome:'Isabela de Lima Almeida',cidade:'RONDONOPOLIS',valor:36.9};
   const cc=pixCopiaCola(px);
   box.innerHTML=`${o.aviso?`<div class="note ok">${esc(o.aviso)}</div>`:''}
@@ -220,7 +224,7 @@ async function pagamento(box,o){
   <div class="pay"><h2><span class="passo">2</span>Envie o comprovante</h2>
     <p class="small muted" style="margin:2px 0 10px">Print, foto ou PDF do comprovante. O acesso é liberado assim que ele for conferido.</p>
     <form id="fc" novalidate>
-    ${o.usuario?'':`<div class="field"><label for="cu">Nome completo (seu usuário)</label><input class="inp" id="cu" autocomplete="username" autocapitalize="words" placeholder="Ex.: Maria da Silva"></div>
+    ${o.usuario||o.token?(o.token?'<p class="small muted" style="margin:0 0 10px">Você está conectada no app neste aparelho: o comprovante vai direto para a sua conta.</p>':''):`<div class="field"><label for="cu">Nome completo (seu usuário)</label><input class="inp" id="cu" autocomplete="username" autocapitalize="words" placeholder="Ex.: Maria da Silva"></div>
     <div class="field"><label for="cs">Senha</label><input class="inp" id="cs" type="password" autocomplete="current-password" placeholder="A senha do seu cadastro"></div>`}
     <label class="anexo" for="arq"><span class="clip" id="clip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></span><img id="prev" alt="" hidden><div><div class="t" id="arqT">Anexar comprovante</div><div class="s" id="arqS">Toque para escolher a foto, o print ou o PDF</div></div></label>
     <input type="file" id="arq" accept="image/*,application/pdf" hidden>
@@ -239,11 +243,11 @@ async function pagamento(box,o){
         try{const url=URL.createObjectURL(f);const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});const c=canvasDe(img,1100);lido={texto:'',imagem:c.toDataURL('image/jpeg',.7).split(',')[1],tipo:'imagem',previa:canvasDe(img,160).toDataURL('image/jpeg',.7)};$('#prev').src=lido.previa;$('#prev').hidden=false;$('#clip').hidden=true;$('#errC').textContent='Não deu para ler o texto, mas você pode enviar assim mesmo para análise.';env.disabled=false}catch(_){}
       }}};
   $('#fc').onsubmit=async ev=>{ev.preventDefault();if(!lido)return;
-    const usuario=o.usuario||$('#cu').value.replace(/\s+/g,' ').trim(),senha=o.senha||$('#cs').value;
-    if(!o.usuario&&(usuario.split(' ').length<2||!senha)){$('#errC').textContent='Digite o seu nome completo e a senha.';return}
+    const usuario=o.usuario||(o.token?'':$('#cu').value.replace(/\s+/g,' ').trim()),senha=o.senha||(o.token?'':$('#cs').value);
+    if(!o.usuario&&!o.token&&(usuario.split(' ').length<2||!senha)){$('#errC').textContent='Digite o seu nome completo e a senha.';return}
     env.disabled=true;env.textContent='Enviando…';$('#errC').textContent='';
-    try{const r=await chamar({action:'comprovante',usuario,senha,texto:lido.texto,imagem:lido.imagem,tipo:lido.tipo});resultado(box,r,o)}
-    catch(x){$('#errC').textContent=/fetch|network|Load failed/i.test(x.message)?'Sem conexão com a internet. Tente de novo.':x.message;env.disabled=false;env.textContent='Enviar comprovante'}};
+    try{const r=await chamar({action:'comprovante',usuario,senha,token:o.token||undefined,texto:lido.texto,imagem:lido.imagem,tipo:lido.tipo});resultado(box,r,o)}
+    catch(x){if(o.token&&x.campo==='login'){delete o.token;o.semToken=true;pagamento(box,o);return}$('#errC').textContent=/fetch|network|Load failed/i.test(x.message)?'Sem conexão com a internet. Tente de novo.':x.message;env.disabled=false;env.textContent='Enviar comprovante'}};
 }
 function resultado(box,r,o){
   const entrar='<a class="btn pri" href="../#entrar">Entrar no Lucra</a>';
@@ -255,7 +259,7 @@ function resultado(box,r,o){
   pagamento($('#denovo'),o);
 }
 if(location.hash==='#comprovante'){
-  $('#tela').innerHTML=`<span class="pill">Lucra · vendas, clientes e equipe</span><h1>Liberar meu acesso</h1><p class="muted">Pague a mensalidade e envie o comprovante. É só isso.</p><div id="passo"></div>
+  $('#tela').innerHTML=`<span class="pill">Lucra · vendas, clientes e equipe</span><h1>Pagar a mensalidade</h1><p class="muted">Pague por Pix e envie o comprovante. O acesso fica liberado assim que ele é conferido.</p><div id="passo"></div>
   <p class="tiny muted" style="text-align:center;margin:14px 0 0">Ainda não tem cadastro? <a href="./" onclick="location.hash='';location.reload();return false" style="color:var(--sea);font-weight:700">Criar meu acesso</a></p>`;
   pagamento($('#passo'),{});
 }

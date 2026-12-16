@@ -116,6 +116,15 @@ Deno.serve(async (req) => {
       const { data: ativas } = await q;
       const res: any[] = [];
       for (const { user_id } of ativas || []) {
+        // mensalidade do Lucra: 3 dias antes, véspera, no dia e nos 2 dias depois (no 3º a conta é bloqueada)
+        const { data: ms } = await sb.rpc("app_mensalidade", { p_uid: user_id });
+        if (ms?.cobrada && !ms.em_dia && [3, 1, 0, -1, -2].includes(ms.dias)) {
+          const dt = String(ms.vence_em).split("-").reverse().join("/"), v = "R$ " + Number(ms.valor).toFixed(2).replace(".", ",");
+          const mm = { title: ms.dias > 0 ? `Mensalidade do Lucra vence em ${ms.dias === 1 ? "1 dia" : ms.dias + " dias"}` : ms.dias === 0 ? "Mensalidade do Lucra vence hoje" : "Mensalidade do Lucra vencida",
+            body: ms.dias >= 0 ? `${v} (${ms.mes_txt}), vencimento ${dt}. Toque para pagar por Pix e enviar o comprovante.` : `${v} (${ms.mes_txt}) venceu em ${dt}. Pague para o acesso não ser bloqueado.`,
+            url: "./cadastro/#comprovante", tag: "mensalidade" };
+          res.push({ user_id, mensalidade: mm.body, ...(corpo.simular ? {} : await enviar(user_id, mm)) });
+        }
         const m = await resumo(user_id);
         if (!m) { res.push({ user_id, aviso: null }); continue; }
         res.push({ user_id, aviso: m.body, ...(corpo.simular ? {} : await enviar(user_id, m)) });
