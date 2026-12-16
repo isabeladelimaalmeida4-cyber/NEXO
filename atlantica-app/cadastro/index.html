@@ -222,7 +222,7 @@ async function pagamento(box,o){
     <div class="qr" id="qr" hidden></div>
     <p class="tiny muted" style="margin:8px 0 0">No app do banco: Pix › Pix copia e cola › cole o código. Confira se aparece ${esc(px.nome)} e ${fmtR(px.valor)}.</p></div>
   <div class="pay"><h2><span class="passo">2</span>Envie o comprovante</h2>
-    <p class="small muted" style="margin:2px 0 10px">Print, foto ou PDF do comprovante. O acesso é liberado assim que ele for conferido.</p>
+    <p class="small muted" style="margin:2px 0 10px">Print, foto ou PDF do comprovante. O acesso é liberado na hora do envio.</p>
     <form id="fc" novalidate>
     ${o.usuario||o.token?(o.token?'<p class="small muted" style="margin:0 0 10px">Você está conectada no app neste aparelho: o comprovante vai direto para a sua conta.</p>':''):`<div class="field"><label for="cu">Nome completo (seu usuário)</label><input class="inp" id="cu" autocomplete="username" autocapitalize="words" placeholder="Ex.: Maria da Silva"></div>
     <div class="field"><label for="cs">Senha</label><input class="inp" id="cs" type="password" autocomplete="current-password" placeholder="A senha do seu cadastro"></div>`}
@@ -259,7 +259,7 @@ function resultado(box,r,o){
   pagamento($('#denovo'),o);
 }
 if(location.hash==='#comprovante'){
-  $('#tela').innerHTML=`<span class="pill">Lucra · vendas, clientes e equipe</span><h1>Pagar a mensalidade</h1><p class="muted">Pague por Pix e envie o comprovante. O acesso fica liberado assim que ele é conferido.</p><div id="passo"></div>
+  $('#tela').innerHTML=`<span class="pill">Lucra · vendas, clientes e equipe</span><h1>Pagar a mensalidade</h1><p class="muted">Pague por Pix e envie o comprovante. O acesso é liberado na hora.</p><div id="passo"></div>
   <p class="tiny muted" style="text-align:center;margin:14px 0 0">Ainda não tem cadastro? <a href="./" onclick="location.hash='';location.reload();return false" style="color:var(--sea);font-weight:700">Criar meu acesso</a></p>`;
   pagamento($('#passo'),{});
 }
