@@ -77,6 +77,29 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .goal{display:flex;gap:16px;align-items:center}
 .goal .num{font-size:26px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
 .goal .meta{font-size:12.5px;color:#bfe0d7}
+.rtiles{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0;overflow:hidden}
+.rtiles button{border:0;background:none;padding:13px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink)}
+.rtiles button+button{border-left:1px solid var(--line)}
+.rtiles .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--sea-bg);color:var(--deep)}
+.rtiles .l{font-size:12px;font-weight:700;color:var(--ink-2)}.rtiles .v{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rtiles .ok .ic{background:var(--ok-bg);color:var(--ok)}.rtiles .ok .v{color:var(--ok)}
+.rtiles .late .ic{background:var(--coral-bg);color:var(--coral)}.rtiles .late .v{color:var(--coral)}
+.rtiles button:active{background:#fbf8f1}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sand);border-radius:14px;padding:4px;gap:4px;margin:4px 0 10px}
+.seg button{border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:800;font-size:13px;color:var(--ink-2);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--deep);box-shadow:0 1px 3px rgba(16,40,43,.12)}
+.mchips .chip{font-variant-numeric:tabular-nums}.mchips .chip.on{background:var(--deep);border-color:var(--deep)}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 4px 8px;border-bottom:1px solid var(--line);position:sticky;top:61px;background:var(--paper);z-index:5}
+.mhead b{font-size:16px;font-family:Fraunces,Georgia,serif;font-weight:650}.mhead .tot{font-family:Manrope,system-ui,sans-serif;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.rlist{margin:0 0 10px}
+.rrow{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.rrow:active{background:#fbf8f1}
+.rrow .grow{flex:1;min-width:0}
+.rrow .rf{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.rrow .rn{font-weight:800;font-size:15px;line-height:1.25;margin-top:2px}
+.rrow .rv{text-align:right;flex:none}.rrow .rd{font-size:12px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.rrow .rval{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;margin-top:2px}
+.rrow .rd.late{color:var(--coral)}.rrow svg{color:var(--faint);flex:none}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .quick button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--ink-2)}
 .quick button span.ic{width:38px;height:38px;border-radius:12px;background:var(--sea-bg);color:var(--deep);display:grid;place-items:center}
@@ -316,7 +339,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261216000020';
+const APP_VER='20261216015502';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -325,7 +348,7 @@ bag:'<path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>',
 grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
 bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
-back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 5l7 7-7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
 check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
 wa:'<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.1z"/><path d="M9.2 8.6c-.4 2.9 2.6 6.3 6 6.2l.7-1.6-1.9-1-1 .8a4 4 0 0 1-2-2l.8-1-1-1.9z"/>',
 phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
@@ -566,8 +589,9 @@ const STATUS=[['novo','Novo'],['contatado','Contatado'],['negociando','Negociand
 const STATUS_TONE={novo:'',contatado:'sea',negociando:'gold',cliente:'ok',perdido:'warn'};
 const PAGTOS=['Pix','Dinheiro','Cartão de crédito','Cartão de débito','Boleto','Fiado / a prazo'];
 const TABS=[['inicio','Início','home'],['base','Prospectar','target'],['vendas','Vendas','bag'],['clientes','Clientes','users'],['mais','Mais','grid']];
-const PARENT={empresa:'base',venda:'vendas',novaVenda:'vendas',cliente:'clientes',produtos:'mais',cobranca:'mais',catalogo:'mais',metas:'mais',fabricas:'mais',rede:'mais',notificacoes:'inicio',ajustes:'mais',carreira:'mais',scripts:'mais',manual:'mais',busca:'base'};
-const TITLES={empresa:'Empresa',venda:'Venda',novaVenda:'Nova venda',cliente:'Cliente',produtos:'Produtos',cobranca:'Cobrança',catalogo:'Escritório Virtual',metas:'Metas e conquistas',fabricas:'Fábricas e marcas',rede:'Minha rede',notificacoes:'Notificações',ajustes:'Ajustes',carreira:'Plano de carreira',scripts:'Scripts de abordagem',manual:'Manual da consultora',busca:'Buscar empresas',base:'Prospectar',vendas:'Vendas',clientes:'Clientes',mais:'Mais'};
+const PARENT={receb:'inicio',empresa:'base',venda:'vendas',novaVenda:'vendas',cliente:'clientes',produtos:'mais',cobranca:'mais',catalogo:'mais',metas:'mais',fabricas:'mais',rede:'mais',notificacoes:'inicio',ajustes:'mais',carreira:'mais',scripts:'mais',manual:'mais',busca:'base'};
+const RECEB_T={recebido:'Recebido',receber:'A receber',atrasado:'Atrasado'};
+const TITLES={receb:'Recebimentos',empresa:'Empresa',venda:'Venda',novaVenda:'Nova venda',cliente:'Cliente',produtos:'Produtos',cobranca:'Cobrança',catalogo:'Escritório Virtual',metas:'Metas e conquistas',fabricas:'Fábricas e marcas',rede:'Minha rede',notificacoes:'Notificações',ajustes:'Ajustes',carreira:'Plano de carreira',scripts:'Scripts de abordagem',manual:'Manual da consultora',busca:'Buscar empresas',base:'Prospectar',vendas:'Vendas',clientes:'Clientes',mais:'Mais'};
 
 const S={route:'inicio',params:{},stack:[],data:Object.fromEntries(KINDS.map(k=>[k,{}])),config:{...DEF_CONFIG},
   ready:false,offline:false,unlocked:false,cnpj:null,draft:null,cart:{},
@@ -822,13 +846,13 @@ function render(){
     /* quem nunca entrou neste aparelho cai primeiro na tela de cadastro (com Pix); "Já tenho acesso" volta com #entrar */
     app.innerHTML=viewLock();return}
   const r=S.route,isTab=TABS.some(t=>t[0]===r);
-  const views={inicio:viewInicio,base:viewBase,empresa:viewEmpresa,vendas:viewVendas,venda:viewVenda,novaVenda:viewNovaVenda,clientes:viewClientes,cliente:viewCliente,mais:viewMais,produtos:viewProdutos,cobranca:viewCobranca,catalogo:viewCatalogo,metas:viewMetas,fabricas:viewFabricas,rede:viewRede,notificacoes:viewNotificacoes,ajustes:viewAjustes,carreira:viewCarreira,scripts:viewScripts,manual:viewManual,busca:viewBusca};
+  const views={receb:viewReceb,inicio:viewInicio,base:viewBase,empresa:viewEmpresa,vendas:viewVendas,venda:viewVenda,novaVenda:viewNovaVenda,clientes:viewClientes,cliente:viewCliente,mais:viewMais,produtos:viewProdutos,cobranca:viewCobranca,catalogo:viewCatalogo,metas:viewMetas,fabricas:viewFabricas,rede:viewRede,notificacoes:viewNotificacoes,ajustes:viewAjustes,carreira:viewCarreira,scripts:viewScripts,manual:viewManual,busca:viewBusca};
   const nN=notificacoes().length;
   const active=isTab?r:(PARENT[r]||'inicio');
   let body='';try{body=(views[r]||viewInicio)()}catch(e){console.error(e);body=`<div class="empty"><h3>Algo deu errado nesta tela</h3><p>${esc(e.message)}</p><button class="btn" data-a="tab" data-r="inicio">Voltar ao início</button></div>`}
   const head=r==='inicio'
     ?`<div class="brand"><b>Lucra</b><small>VENDAS · CLIENTES · EQUIPE</small></div><div class="sp"></div>`
-    :(isTab?`<h2>${esc(TITLES[r])}</h2>`:`<button class="icon-btn" data-a="back" aria-label="Voltar">${ic('back',22)}</button><h2>${esc(r==='novaVenda'&&S.draft&&S.draft.editId?'Editar venda':(TITLES[r]||''))}</h2>`);
+    :(isTab?`<h2>${esc(TITLES[r])}</h2>`:`<button class="icon-btn" data-a="back" aria-label="Voltar">${ic('back',22)}</button><h2>${esc(r==='novaVenda'&&S.draft&&S.draft.editId?'Editar venda':(r==='receb'?(RECEB_T[(S.params||{}).tipo]||'Recebimentos'):(TITLES[r]||'')))}</h2>`);
   app.innerHTML=`<header class="top">${DEMO?'<div class="demo-strip">Demonstração · dados fictícios · nada é salvo</div>':''}<div class="top-in">${head}
     <span class="sync ${S.offline?'local':''}" title="${S.offline?'Sem conexão — salvando quando a internet voltar':'Salvo na nuvem'}"><i></i><span class="synct">${S.offline?'sem conexão':esc((Store.perfil&&((Store.perfil.nome||'').split(' ')[0]||Store.perfil.usuario))||'')}</span></span>
     <button class="icon-btn" data-a="go" data-r="notificacoes" aria-label="Notificações">${ic('bell',22)}${nN?`<span class="badge">${nN>9?'9+':nN}</span>`:''}</button></div></header>
@@ -914,6 +938,7 @@ function viewInicio(){
     <button class="btn sm" style="position:absolute;top:14px;right:14px;z-index:1;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff" data-a="formMetas">${ic('edit',14)} Alterar</button></div>
     ${getMetas().filter(m=>m!==fmI).length?`<div style="margin-top:12px;padding-top:4px;border-top:1px solid rgba(255,255,255,.15)">${getMetas().filter(m=>m!==fmI).map(m=>{const v=metaAtual(m),a=metaAlvo(m),p=a?Math.min(1,v/a):0;return`<div style="margin-top:8px"><div class="row nowrap" style="justify-content:space-between;font-size:12.5px;color:#d7ece6"><span>${esc(m.nome)}</span><span class="mono">${fmtMeta(m,v)} / ${fmtMeta(m,a)}</span></div><div style="height:6px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:4px;overflow:hidden"><i style="display:block;height:100%;width:${p*100}%;background:#9fe0c9;border-radius:4px"></i></div></div>`}).join('')}</div>`:''}
   </section>
+  ${cardRecebimentos()}
   <div class="quick">
     <button data-a="novaVenda"><span class="ic">${ic('plus')}</span>Nova venda</button>
     <button data-a="go" data-r="base"><span class="ic">${ic('target')}</span>Prospectar</button>
@@ -1280,6 +1305,7 @@ function viewMais(){
   const t=(r,i,b,s)=>`<button class="tile" data-a="go" data-r="${r}"><span class="ic">${ic(i)}</span><b>${b}</b><span class="s">${s}</span></button>`;
   return`<div class="tiles" style="margin-top:4px">
    ${t('produtos','box','Produtos',`${arr('produtos').length} cadastrados${bx?` · ${bx} c/ estoque baixo`:''}`)}
+   ${t('receb','receipt','Recebimentos',(()=>{const d=recebDados();return`${brl0(sum(d.receber,x=>num(x.p.valor)))} a receber`})())}
    ${t('cobranca','cash','Cobrança',st.vencidasN?`${st.vencidasN} vencida(s) · ${brl0(st.vencidasValor)}`:`${brl0(st.aReceber)} a receber`)}
    ${t('metas','trophy','Metas e conquistas',(()=>{const m=metaFat();return m&&metaAlvo(m)?`${Math.round(fatAtual()/metaAlvo(m)*100)}% da meta do mês`:`${getMetas().length} meta(s)`})())}
    ${t('fabricas','factory','Fábricas e marcas',`${arr('fabricas').length} cadastradas`)}
@@ -1310,6 +1336,38 @@ function viewProdutos(){
    <div class="row" style="margin-top:6px;gap:5px">${p.controlaEstoque?`<span class="pill ${estoqueBaixo(p)?'warn':''}">Estoque ${nf(num(p.estoque))}</span>`:''}${precoDiverge(p)?`<span class="pill gold">Catálogo ${brl(p.precoSugerido)}</span>`:''}${p.custo?`<span class="pill">custo ${brl(p.custo)}</span>`:''}${vend[p.id]?`<span class="pill sea">${nf(vend[p.id])} vend. 90d</span>`:''}<button class="btn sm bagbtn ${sacolaQtd(p.id)?'on':''}" data-a="sacolaAdd" data-id="${p.id}" aria-label="Pôr na sacola">${ic('bag',14)} ${sacolaQtd(p.id)?nf(sacolaQtd(p.id))+' na sacola':'Sacola'}</button>${p.noCatalogo===false?'<span class="pill">fora do catálogo</span>':''}</div></div><div class="amt">${brl(p.preco)}</div></div></div>`}).join('')}</div>${l.length>u.prodLimit?`<button class="btn block" data-a="moreProd">Mostrar mais (${nf(l.length-u.prodLimit)})</button>`:''}`
    :`<div class="empty">${arr('produtos').length?'Nenhum produto com esses filtros.':'<h3>Nenhum produto</h3>Cadastre seus produtos.'}</div>`}`;
 }
+/* Recebimentos: Recebido (pelo dia em que foi pago), A receber (pelo vencimento, de hoje em diante) e Atrasado.
+   Mesma organização em mês: fichas dos meses no topo, total do mês e a lista de parcelas. */
+function recebDados(){const t=today(),all=allParcelas().filter(x=>num(x.p.valor)>0);
+  return{t,recebido:all.filter(x=>x.p.pagoEm),receber:all.filter(x=>!x.p.pagoEm&&x.p.venc&&x.p.venc>=t),atrasado:all.filter(x=>!x.p.pagoEm&&x.p.venc&&x.p.venc<t)}}
+function cardRecebimentos(){
+  const d=recebDados(),m=curMonth();
+  const rec=sum(d.recebido.filter(x=>monthKey(x.p.pagoEm)===m),x=>num(x.p.valor)),arec=sum(d.receber.filter(x=>monthKey(x.p.venc)===m),x=>num(x.p.valor)),atr=sum(d.atrasado,x=>num(x.p.valor));
+  const b=(tipo,cls,i,l,v)=>`<button class="${cls}" data-a="receb" data-v="${tipo}"><span class="ic">${ic(i,18)}</span><span class="l">${l}</span><span class="v">${brl(v)}</span></button>`;
+  return`<div class="rtiles">${b('recebido','ok','check','Recebido',rec)}${b('receber','','download','A receber',arec)}${b('atrasado','late','alert','Atrasado',atr)}</div>`;
+}
+function viewReceb(){
+  const tipo=RECEB_T[(S.params||{}).tipo]?S.params.tipo:'receber',d=recebDados(),m=curMonth();
+  const dt=x=>tipo==='recebido'?x.p.pagoEm:x.p.venc;
+  let l=d[tipo],cab='',chips='';
+  if(tipo!=='atrasado'){
+    const ms=[...new Set(l.map(x=>monthKey(dt(x))))];if(!ms.includes(m))ms.push(m);ms.sort();
+    const mes=S.params.mes&&ms.includes(S.params.mes)?S.params.mes:m;
+    chips=`<div class="scrollx mchips" id="mchips">${ms.map(k=>`<button class="chip ${k===mes?'on':''}" data-a="recebMes" data-v="${k}">${+k.slice(5)}/${k.slice(0,4)}</button>`).join('')}</div>`;
+    l=l.filter(x=>monthKey(dt(x))===mes);
+    cab=`${MESES_L[+mes.slice(5)-1].replace(/^./,c=>c.toUpperCase())} de ${mes.slice(0,4)}`;
+  }else cab='Em atraso até hoje';
+  l=l.slice().sort((a,b)=>tipo==='receber'?dt(a).localeCompare(dt(b)):dt(b).localeCompare(dt(a)));
+  const seg=`<div class="seg">${Object.entries(RECEB_T).map(([k,v])=>`<button class="${k===tipo?'on':''}" data-a="receb" data-v="${k}" data-troca="1">${v}</button>`).join('')}</div>`;
+  const linha=x=>{const n=(x.v.parcelas||[]).length,atraso=tipo==='atrasado'?diffDays(x.p.venc,d.t):0;
+    return`<div class="rrow" data-a="go" data-r="venda" data-id="${x.v.id}"><div class="grow" style="min-width:0">
+      <div class="rf">${esc(x.v.pagamento||'Venda')}${n>1?` · parcela ${x.i+1}/${n}`:''}</div><div class="rn">${esc(x.v.clienteNome||'Venda avulsa')}</div></div>
+      <div class="rv"><div class="rd ${atraso?'late':''}">${fmtDate(dt(x))}${atraso?` · ${atraso} dia${atraso>1?'s':''}`:''}</div><div class="rval">${brl(num(x.p.valor))}</div></div>${ic('chev',18)}</div>`};
+  setTimeout(()=>{const c=$('#mchips .on'),w=$('#mchips');if(c&&w)w.scrollLeft=c.offsetLeft-(w.clientWidth-c.offsetWidth)/2},0);
+  return`${seg}${chips}<div class="mhead"><b>${cab}</b><span class="tot">${brl(sum(l,x=>num(x.p.valor)))}</span></div>
+  ${l.length?`<div class="rlist">${l.map(linha).join('')}</div>`:`<div class="empty" style="padding:28px 10px">${tipo==='atrasado'?'Nenhum pagamento atrasado 👏':'Nenhum pagamento encontrado'}</div>`}`;
+}
+
 function viewCobranca(){
   const t=today(),tab=S.ui.cobTab,all=allParcelas();
   const groups={vencidas:all.filter(x=>!x.p.pagoEm&&x.p.venc<t),proximas:all.filter(x=>!x.p.pagoEm&&x.p.venc>=t&&x.p.venc<=addDays(t,7)),futuras:all.filter(x=>!x.p.pagoEm&&x.p.venc>addDays(t,7)),recebidas:all.filter(x=>x.p.pagoEm&&monthKey(x.p.pagoEm)===curMonth())};
@@ -2120,6 +2178,8 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 /* ============ eventos ============ */
 const A={
+  receb:el=>{const tipo=el.dataset.v;if(el.dataset.troca&&S.route==='receb'){S.params={tipo};render();window.scrollTo(0,0);return}go('receb',{tipo})},
+  recebMes:el=>{S.params={...S.params,mes:el.dataset.v};render()},
   lockEntrar:()=>{S.lockModo='entrar';render();setTimeout(()=>{const u=$('#lockUser');if(u)u.focus()},50)},
   tab:el=>{S.stack=[];S.route=el.dataset.r;S.params={};render();window.scrollTo(0,0)},
   go:el=>go(el.dataset.r,{id:el.dataset.id}),
