@@ -132,11 +132,11 @@ table.hist td{padding:8px 4px;border-top:1px solid var(--line)}
   <form class="login-card" id="fLogin" autocomplete="on">
     <h1>Controle de mensalidades</h1>
     <p class="sub">App Atlântica · acesso restrito</p>
-    <span class="lbl">Quem está entrando?</span>
+    <span class="lbl">Quem é você?</span>
     <div class="quem" id="quemLogin"></div>
     <label class="lbl" for="senha">Senha</label>
     <input class="inp" id="senha" type="password" autocomplete="current-password" required>
-    <input type="text" name="username" value="painel@controle-atlantica.local" autocomplete="username" class="hide" readonly>
+    <input type="text" name="username" id="loginUser" value="" autocomplete="username" class="hide" readonly>
     <div class="erro" id="loginErro"></div>
     <button class="btn full" id="bEntrar" type="submit">Entrar</button>
   </form>
@@ -258,7 +258,7 @@ if(!window.supabase){
 'use strict';
 const SB_URL='https://lgffswhzrvnasvzqkvgt.supabase.co';
 const SB_KEY='sb_publishable_LGudHVZsK68JzrXp_ITT9w_tFufz18K';
-const EMAIL='painel@controle-atlantica.local';
+const EMAIL_DE=k=>k+'@controle-atlantica.local';
 const SOCIOS={isabela:'Isabela',joctan:'Joctãn',rafael:'Rafael'};
 const DEMO=!!window.CTRL_DEMO;
 const LS_EU=DEMO?'ctrl-demo-eu':'ctrl-eu';
@@ -348,24 +348,25 @@ async function carregar(sync){
 const cliPorId=id=>S.clientes.find(c=>c.id===id);
 
 /* ---------- login ---------- */
-function telaLogin(){if(DEMO)$('#fLogin .sub').textContent='Demonstração: escolha um nome e digite qualquer senha.';
+function telaLogin(){if(SOCIOS[S.eu])$('#loginUser').value=EMAIL_DE(S.eu);if(DEMO)$('#fLogin .sub').textContent='Demonstração: escolha um nome e digite qualquer senha.';
   $('#app').classList.add('hide');$('#login').classList.remove('hide');
   const q=$('#quemLogin');
   q.innerHTML=Object.keys(SOCIOS).map(k=>`<button type="button" data-k="${k}" class="${S.eu===k?'on':''}">${av(k).replace('class="av','style="width:38px;height:38px;font-size:16px" class="av')}${esc(SOCIOS[k])}</button>`).join('');
-  q.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.eu=b.dataset.k;q.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#senha').focus()});
+  q.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.eu=b.dataset.k;$('#loginUser').value=EMAIL_DE(S.eu);q.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#senha').focus()});
 }
 $('#fLogin').addEventListener('submit',async e=>{
   e.preventDefault();const er=$('#loginErro');er.textContent='';
   if(!S.eu){er.textContent='Escolha quem está entrando.';return}
   const b=$('#bEntrar');b.disabled=true;b.textContent='Entrando…';
   try{
-    const {error}=await sb.auth.signInWithPassword({email:EMAIL,password:$('#senha').value});
-    if(error){er.textContent=/invalid/i.test(error.message)?'Senha incorreta.':msgErro(error);return}
+    const {error}=await sb.auth.signInWithPassword({email:EMAIL_DE(S.eu),password:$('#senha').value});
+    if(error){er.textContent=/invalid/i.test(error.message)?'Senha incorreta para '+SOCIOS[S.eu]+'.':msgErro(error);return}
     lsSet(LS_EU,S.eu);$('#senha').value='';await iniciarApp();
   }catch(err){er.textContent=msgErro(err)}finally{b.disabled=false;b.textContent='Entrar'}
 });
-$('#bSair').onclick=async()=>{await sb.auth.signOut();S.clientes=[];S.pags=[];telaLogin()};
+$('#bSair').onclick=async()=>{await sb.auth.signOut();S.fixo=false;S.clientes=[];S.pags=[];telaLogin()};
 $('#bEu').onclick=()=>{
+  if(S.fixo){toast('Você entrou como '+SOCIOS[S.eu]+'. Para usar outro nome, toque em Sair.');return}
   abrirModal(`<h2>Quem está usando?</h2><p class="muted">Fica registrado em cada pagamento e repasse marcado.</p><div class="quem" style="margin-top:14px">${Object.keys(SOCIOS).map(k=>`<button type="button" data-k="${k}" class="${S.eu===k?'on':''}">${av(k).replace('class="av','style="width:38px;height:38px;font-size:16px" class="av')}${esc(SOCIOS[k])}</button>`).join('')}</div>`);
   $('#sheet').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.eu=b.dataset.k;lsSet(LS_EU,S.eu);fecharModal();cabecalho();render()});
 };
@@ -375,7 +376,10 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.aba=b.data
 
 async function iniciarApp(){
   const ok=await sb.rpc('ctrl_eh_admin');
-  if(ok.error||ok.data!==true){await sb.auth.signOut();telaLogin();$('#loginErro').textContent='Este acesso não tem permissão.';return}
+  if(ok.error||ok.data!==true){await sb.auth.signOut();telaLogin();$('#loginErro').textContent='Nome ou senha incorretos.';return}
+  const ms=await sb.rpc('ctrl_meu_socio');
+  if(ms.data&&SOCIOS[ms.data]){S.eu=ms.data;S.fixo=true;lsSet(LS_EU,S.eu)}
+  else if(!DEMO){await sb.auth.signOut();telaLogin();$('#loginErro').textContent='Entre com o seu nome e a sua senha.';return}
   if(!SOCIOS[S.eu]){telaLogin();await sb.auth.signOut();return}
   if(!S.socio)S.socio=S.eu;
   $('#login').classList.add('hide');$('#app').classList.remove('hide');cabecalho();
@@ -486,7 +490,7 @@ function telaAj(){
   <button class="btn sec" data-csv>Baixar planilha</button></div>
   <div class="box" style="max-width:560px;margin-top:14px">
   <h3 style="font-size:19px">Trocar senha</h3>
-  <p class="muted" style="margin:4px 0 0;font-size:13.5px">A senha é a mesma para os três. Se trocar, avise os outros.</p>
+  <p class="muted" style="margin:4px 0 0;font-size:13.5px">Troca só a sua senha (${esc(SOCIOS[S.eu])}). A dos outros não muda.</p>
   <label class="lbl">Nova senha (8 ou mais caracteres)</label><input class="inp" id="novaSenha" type="password" autocomplete="new-password">
   <label class="lbl">Repita</label><input class="inp" id="novaSenha2" type="password" autocomplete="new-password">
   <div class="foot" style="justify-content:flex-start"><button class="btn" data-senha>Trocar senha</button></div></div>`;
@@ -600,7 +604,7 @@ function ligar(){
     const a=$('#novaSenha').value,b=$('#novaSenha2').value;
     if(a.length<8){toast('A senha precisa ter pelo menos 8 caracteres.');return}if(a!==b){toast('As duas senhas não são iguais.');return}
     se.disabled=true;const r=await sb.auth.updateUser({password:a});se.disabled=false;
-    if(r.error){toast(msgErro(r.error));return}$('#novaSenha').value='';$('#novaSenha2').value='';toast('Senha trocada. Avise os outros dois.');
+    if(r.error){toast(msgErro(r.error));return}$('#novaSenha').value='';$('#novaSenha2').value='';toast('Sua senha foi trocada.');
   };
   const cs=C.querySelector('[data-csv]');if(cs)cs.onclick=()=>{
     const mes=S.mes;const L=[['Cliente','Indicado por','Status','Valor','Pago em','Forma','Comissão','Repassada']];
