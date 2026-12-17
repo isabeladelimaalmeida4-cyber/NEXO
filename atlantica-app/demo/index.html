@@ -89,18 +89,23 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .seg button{border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:800;font-size:13px;color:var(--ink-2);cursor:pointer}
 .seg button.on{background:var(--card);color:var(--deep);box-shadow:0 1px 3px rgba(16,40,43,.12)}
 .seg.s4{grid-template-columns:repeat(4,1fr)}.seg.s4 button{font-size:12.5px;padding:9px 2px}
-.cal-ano{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px}.cal-ano b{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:650}.cal-ano span{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:13.5px}
-.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.cal button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 8px 8px;text-align:left;cursor:pointer;color:var(--ink);min-width:0;display:flex;flex-direction:column;gap:3px}
-.cal button .m{font-size:12px;font-weight:800;color:var(--muted);text-transform:capitalize;display:flex;justify-content:space-between}
-.cal button .t{font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal button .t.zero{color:var(--faint)}
-.cal button .bar{display:flex;height:5px;border-radius:3px;overflow:hidden;background:var(--sand)}
-.cal button .bar i{display:block;height:100%}.cal .bo{background:var(--ok)}.cal .bg{background:var(--gold)}.cal .bl{background:var(--coral)}
-.cal button.hoje{border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}.cal button.on{background:var(--deep);border-color:var(--deep);color:#fff}.cal button.on .m,.cal button.on .t.zero{color:rgba(255,255,255,.75)}
-.cal button:active{transform:scale(.98)}
-.cal-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--ink-2);margin:8px 2px 2px}.cal-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.cal-res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 2px}.cal-res div{background:var(--sand);border-radius:12px;padding:8px}.cal-res .l{font-size:11.5px;font-weight:700;color:var(--ink-2)}.cal-res .v{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.mm-per{font-size:12.5px;font-weight:700;color:var(--ink-2);margin:6px 2px 0}
+.mm-ano{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 6px;padding-bottom:6px;border-bottom:2px solid var(--deep)}.mm-ano b{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:650;color:var(--deep)}.mm-ano span{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
+.mm{border:1px solid var(--line);background:var(--card);border-radius:16px;margin:8px 0;overflow:hidden}
+.mm.hoje{border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
+.mm-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 10px}
+.mm-h .n{font-weight:800;font-size:16px;text-transform:capitalize}.mm-h .n small{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#fff;background:var(--deep);border-radius:8px;padding:2px 7px;vertical-align:2px;text-transform:none}
+.mm-h .v{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.mm-s{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}.mm-s span{font-size:12px;font-weight:800;border-radius:9px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.mm-s .o{background:var(--ok-bg);color:var(--ok)}.mm-s .g{background:#f6ecd2;color:#8a6410}.mm-s .l{background:var(--coral-bg);color:var(--coral)}
+.mm.vazio .mm-h{padding:10px 14px}.mm.vazio .n{color:var(--muted);font-size:14.5px}.mm.vazio .v{color:var(--faint);font-size:13px;font-weight:700}
+.mm .rlist{border-top:1px solid var(--line);padding:0 10px}.mm .rrow:last-child{border-bottom:0}
+.mm-nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}.mm-nav::-webkit-scrollbar{display:none}
+.mm-nav button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 9px;font-weight:800;font-size:12px;color:var(--ink-2);text-align:center;line-height:1.25;cursor:pointer}
+.mm-nav button b{display:block;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}.mm-nav button.z b{color:var(--faint)}.mm-nav button.hoje{border-color:var(--deep);color:var(--deep)}
+.prox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 12px}
+.prox h3{margin:0 0 6px;font-size:15px}.prox .r{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.prox .r:last-of-type{border-bottom:0}
+.prox .r span{font-weight:700;text-transform:capitalize}.prox .r b{font-variant-numeric:tabular-nums}.prox .r b.z{color:var(--faint);font-weight:700}
 .rrow .st{width:9px;height:9px;border-radius:50%;flex:none}
 .mchips .chip{font-variant-numeric:tabular-nums}.mchips .chip.on{background:var(--deep);border-color:var(--deep)}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 4px 8px;border-bottom:1px solid var(--line);position:sticky;top:61px;background:var(--paper);z-index:5}
@@ -353,7 +358,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261217212606';
+const APP_VER='20261217225020';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1360,57 +1365,61 @@ function cardRecebimentos(){
   const b=(tipo,cls,i,l,v)=>`<button class="${cls}" data-a="receb" data-v="${tipo}"><span class="ic">${ic(i,18)}</span><span class="l">${l}</span><span class="v">${brl(v)}</span></button>`;
   return`<div class="rtiles" style="margin-bottom:6px">${b('recebido','ok','check','Recebido',rec)}${b('receber','','download','A receber',arec)}${b('atrasado','late','alert','Atrasado',atr)}</div><button class="btn sm block" style="margin-bottom:12px" data-a="receb" data-v="calendario">${ic('clock',15)} Ver calendário mês a mês</button>`;
 }
-/* Calendário de recebimentos: do mês em que a consultora começou (primeira venda ou cliente) até, no mínimo,
+/* Recebimentos mês a mês: do mês em que a consultora começou (primeira venda ou cliente) até, no mínimo,
    1 ano e meio depois e 12 meses à frente de hoje, ou até a última parcela. Pago conta no mês em que foi pago; em aberto, no mês do vencimento. */
+const mesMais=(k,n)=>addMonths(k+'-01',n).slice(0,7);
 function recebMeses(){const m=curMonth();let ini=m,fim=m;
   allParcelas().forEach(x=>{[x.v.data,x.p.venc,x.p.pagoEm].forEach(d=>{const k=monthKey(d);if(/^\d{4}-\d{2}$/.test(k)){if(k<ini)ini=k;if(k>fim)fim=k}})});
   arr('clientes').forEach(c=>{if(c.criadoEm){const k=monthKey(iso(new Date(c.criadoEm)));if(k<ini)ini=k}});
-  const mais=(k,n)=>addMonths(k+'-01',n).slice(0,7);
-  [mais(ini,18),mais(m,12)].forEach(k=>{if(k>fim)fim=k});
-  const out=[];for(let k=ini;k<=fim&&out.length<120;k=mais(k,1))out.push(k);return out}
+  [mesMais(ini,18),mesMais(m,12)].forEach(k=>{if(k>fim)fim=k});
+  const out=[];for(let k=ini;k<=fim&&out.length<120;k=mesMais(k,1))out.push(k);return out}
 const mesNome=(k,curto)=>{const n=MESES_L[+k.slice(5)-1];return curto?n.slice(0,3):n.replace(/^./,c=>c.toUpperCase())};
-function recebPorMes(d){const t={};const add=(k,c,v)=>{(t[k]=t[k]||{rec:0,arec:0,atr:0,n:0})[c]+=v;t[k].n++};
-  d.recebido.forEach(x=>add(monthKey(x.p.pagoEm),'rec',num(x.p.valor)));d.receber.forEach(x=>add(monthKey(x.p.venc),'arec',num(x.p.valor)));d.atrasado.forEach(x=>add(monthKey(x.p.venc),'atr',num(x.p.valor)));return t}
+const mesCurto=k=>`${mesNome(k,1)}/${k.slice(2,4)}`;
+function recebItens(){const d=recebDados(),por={};
+  const add=(x,c,dt)=>{const k=monthKey(dt);(por[k]=por[k]||[]).push({...x,c,dt})};
+  d.recebido.forEach(x=>add(x,'rec',x.p.pagoEm));d.receber.forEach(x=>add(x,'arec',x.p.venc));d.atrasado.forEach(x=>add(x,'atr',x.p.venc));
+  Object.values(por).forEach(l=>l.sort((a,b)=>a.dt.localeCompare(b.dt)));return{d,por}}
+const somaC=(l,c)=>sum((l||[]).filter(x=>!c||x.c===c),x=>num(x.p.valor));
+function recebLinha(x){const n=(x.v.parcelas||[]).length,atraso=x.c==='atr'?diffDays(x.p.venc,today()):0,cor=x.c==='rec'?'ok':x.c==='atr'?'coral':'gold';
+  return`<div class="rrow" data-a="go" data-r="venda" data-id="${x.v.id}"><span class="st" style="background:var(--${cor})"></span><div class="grow" style="min-width:0">
+    <div class="rf">${esc(x.v.pagamento||'Venda')}${n>1?` · parcela ${x.i+1} de ${n}`:''} · ${x.c==='rec'?'recebido':x.c==='atr'?'atrasado':'a receber'}</div><div class="rn">${esc(x.v.clienteNome||'Venda avulsa')}</div></div>
+    <div class="rv"><div class="rd ${atraso?'late':''}">${fmtDate(x.dt)}${atraso?` · ${atraso} dia${atraso>1?'s':''}`:''}</div><div class="rval">${brl(num(x.p.valor))}</div></div>${ic('chev',18)}</div>`}
+/* bloco de um mês: nome, total, recebido / a receber / atrasado e todos os pagamentos do mês */
+function recebBloco(k,l,c){const m=curMonth(),its=(l||[]).filter(x=>!c||x.c===c),tot=somaC(its);
+  if(!its.length)return`<div class="mm vazio ${k===m?'hoje':''}" id="mm-${k}"><div class="mm-h"><span class="n">${mesNome(k)}${k===m?'<small>este mês</small>':''}</span><span class="v">nada previsto</span></div></div>`;
+  const o=somaC(its,'rec'),g=somaC(its,'arec'),r=somaC(its,'atr');
+  return`<div class="mm ${k===m?'hoje':''}" id="mm-${k}"><div class="mm-h"><span class="n">${mesNome(k)}${k===m?'<small>este mês</small>':''}</span><span class="v">${brl(tot)}</span></div>
+   ${c?'':`<div class="mm-s">${o?`<span class="o">Recebido ${brl(o)}</span>`:''}${g?`<span class="g">A receber ${brl(g)}</span>`:''}${r?`<span class="l">Atrasado ${brl(r)}</span>`:''}</div>`}
+   <div class="rlist">${its.map(recebLinha).join('')}</div></div>`}
+function recebExtrato(meses,por,c){
+  const anos=[...new Set(meses.map(k=>k.slice(0,4)))];
+  return anos.map(a=>{const ks=meses.filter(k=>k.startsWith(a));return`<div class="mm-ano"><b>${a}</b><span>${brl(sum(ks,k=>somaC((por[k]||[]).filter(x=>!c||x.c===c))))}</span></div>${ks.map(k=>recebBloco(k,por[k],c)).join('')}`}).join('')}
+function recebNav(meses,por,c){const m=curMonth();
+  return`<div class="mm-nav" id="mmnav">${meses.map(k=>{const v=somaC((por[k]||[]).filter(x=>!c||x.c===c));return`<button class="${v?'':'z'} ${k===m?'hoje':''}" data-a="recebIr" data-v="${k}">${mesCurto(k)}<b>${v?brl0(v):'—'}</b></button>`}).join('')}</div>`}
+function cardRecebimentos(){
+  const d=recebDados(),m=curMonth();
+  const rec=sum(d.recebido.filter(x=>monthKey(x.p.pagoEm)===m),x=>num(x.p.valor)),arec=sum(d.receber.filter(x=>monthKey(x.p.venc)===m),x=>num(x.p.valor)),atr=sum(d.atrasado,x=>num(x.p.valor));
+  const b=(tipo,cls,i,l,v)=>`<button class="${cls}" data-a="receb" data-v="${tipo}"><span class="ic">${ic(i,18)}</span><span class="l">${l}</span><span class="v">${brl(v)}</span></button>`;
+  const {por}=recebItens(),ms=recebMeses(),prox=ms.filter(k=>k>=m).slice(0,6);
+  return`<div class="rtiles" style="margin-bottom:8px">${b('recebido','ok','check','Recebido',rec)}${b('receber','','download','A receber',arec)}${b('atrasado','late','alert','Atrasado',atr)}</div>
+  <div class="prox"><h3>${ic('clock',16)} A receber nos próximos meses</h3>${prox.map(k=>{const v=somaC(por[k],'arec');return`<div class="r" data-a="recebIr" data-v="${k}"><span>${mesNome(k)} ${k.slice(0,4)}</span><b class="${v?'':'z'}">${v?brl(v):'nada previsto'}</b></div>`}).join('')}
+   <button class="btn sm block" style="margin-top:10px" data-a="receb" data-v="calendario">Ver mês a mês: ${mesCurto(ms[0])} até ${mesCurto(ms[ms.length-1])}</button></div>`;
+}
 function viewReceb(){
-  const tipo=RECEB_T[(S.params||{}).tipo]?S.params.tipo:'calendario',d=recebDados(),m=curMonth(),meses=recebMeses();
+  const tipo=RECEB_T[(S.params||{}).tipo]?S.params.tipo:'calendario',m=curMonth(),meses=recebMeses(),{d,por}=recebItens();
   const seg=`<div class="seg s4">${Object.entries(RECEB_T).map(([k,v])=>`<button class="${k===tipo?'on':''}" data-a="receb" data-v="${k}" data-troca="1">${v}</button>`).join('')}</div>`;
-  const situ=x=>x.p.pagoEm?'rec':(x.p.venc<d.t?'atr':'arec');
-  const linha=(x,modo)=>{const n=(x.v.parcelas||[]).length,s=modo||situ(x),dt=s==='rec'?x.p.pagoEm:x.p.venc,atraso=s==='atr'?diffDays(x.p.venc,d.t):0;
-    return`<div class="rrow" data-a="go" data-r="venda" data-id="${x.v.id}">${modo?'':`<span class="st" style="background:var(--${s==='rec'?'ok':s==='atr'?'coral':'gold'})"></span>`}<div class="grow" style="min-width:0">
-      <div class="rf">${esc(x.v.pagamento||'Venda')}${n>1?` · parcela ${x.i+1}/${n}`:''}${modo?'':s==='rec'?' · recebido':s==='atr'?' · atrasado':' · a receber'}</div><div class="rn">${esc(x.v.clienteNome||'Venda avulsa')}</div></div>
-      <div class="rv"><div class="rd ${atraso?'late':''}">${fmtDate(dt)}${atraso?` · ${atraso} dia${atraso>1?'s':''}`:''}</div><div class="rval">${brl(num(x.p.valor))}</div></div>${ic('chev',18)}</div>`};
-  const lista=(l,vazio,modo)=>l.length?`<div class="rlist">${l.map(x=>linha(x,modo)).join('')}</div>`:`<div class="empty" style="padding:28px 10px">${vazio}</div>`;
-  if(tipo==='calendario'){
-    const pm=recebPorMes(d),mes=S.params.mes&&meses.includes(S.params.mes)?S.params.mes:m;
-    const prox12=meses.filter(k=>k>=m).slice(0,12),arec12=sum(prox12,k=>(pm[k]||{}).arec||0);
-    const anos=[...new Set(meses.map(k=>k.slice(0,4)))];
-    const card=k=>{const o=pm[k]||{rec:0,arec:0,atr:0},tot=o.rec+o.arec+o.atr,w=v=>tot?(v/tot*100).toFixed(1)+'%':'0';
-      return`<button class="${k===mes?'on':''} ${k===m?'hoje':''}" data-a="recebMes" data-v="${k}"><span class="m">${mesNome(k,1)}${k===m?'<span>hoje</span>':''}</span><span class="t ${tot?'':'zero'}">${tot?brl0(tot):'—'}</span><span class="bar">${o.rec?`<i class="bo" style="width:${w(o.rec)}"></i>`:''}${o.arec?`<i class="bg" style="width:${w(o.arec)}"></i>`:''}${o.atr?`<i class="bl" style="width:${w(o.atr)}"></i>`:''}</span></button>`};
-    const grade=anos.map(a=>{const ks=meses.filter(k=>k.startsWith(a)),ta=sum(ks,k=>{const o=pm[k];return o?o.rec+o.arec+o.atr:0});
-      return`<div class="cal-ano"><b>${a}</b><span>${brl0(ta)} no ano</span></div><div class="cal">${ks.map(card).join('')}</div>`}).join('');
-    const o=pm[mes]||{rec:0,arec:0,atr:0};
-    const doMes=[...d.recebido.filter(x=>monthKey(x.p.pagoEm)===mes),...d.receber.filter(x=>monthKey(x.p.venc)===mes),...d.atrasado.filter(x=>monthKey(x.p.venc)===mes)]
-      .sort((a,b)=>(a.p.pagoEm||a.p.venc).localeCompare(b.p.pagoEm||b.p.venc));
-    setTimeout(()=>{const e=$('#cal-mes');if(e&&S.params.rolar){S.params.rolar=0;window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-70,behavior:'smooth'})}},30);
-    return`${seg}<div class="stat" style="margin-top:2px"><div class="l">A receber nos próximos 12 meses</div><div class="v">${brl0(arec12)}</div></div>
-    <div class="cal-leg"><span><i style="background:var(--ok)"></i>Recebido</span><span><i style="background:var(--gold)"></i>A receber</span><span><i style="background:var(--coral)"></i>Atrasado</span><span style="color:var(--muted)">Toque num mês para ver os pagamentos</span></div>${grade}
-    <div id="cal-mes" class="mhead" style="margin-top:14px"><b>${mesNome(mes)} de ${mes.slice(0,4)}</b><span class="tot">${brl(o.rec+o.arec+o.atr)}</span></div>
-    <div class="cal-res"><div><div class="l">Recebido</div><div class="v" style="color:var(--ok)">${brl0(o.rec)}</div></div><div><div class="l">A receber</div><div class="v" style="color:var(--gold)">${brl0(o.arec)}</div></div><div><div class="l">Atrasado</div><div class="v" style="color:var(--coral)">${brl0(o.atr)}</div></div></div>
-    ${lista(doMes,'Nenhum pagamento neste mês')}`;
-  }
-  const dt=x=>tipo==='recebido'?x.p.pagoEm:x.p.venc;
-  let l=d[tipo],cab='',chips='';
-  if(tipo!=='atrasado'){
-    const ms=meses.filter(k=>tipo==='receber'?k>=m:k<=m);
-    const mes=S.params.mes&&ms.includes(S.params.mes)?S.params.mes:m;
-    chips=`<div class="scrollx mchips" id="mchips">${ms.map(k=>`<button class="chip ${k===mes?'on':''}" data-a="recebMes" data-v="${k}">${mesNome(k,1)}/${k.slice(2,4)}</button>`).join('')}</div>`;
-    l=l.filter(x=>monthKey(dt(x))===mes);
-    cab=`${mesNome(mes)} de ${mes.slice(0,4)}`;
-  }else cab='Em atraso até hoje';
-  l=l.slice().sort((a,b)=>tipo==='receber'?dt(a).localeCompare(dt(b)):dt(b).localeCompare(dt(a)));
-  setTimeout(()=>{const c=$('#mchips .on'),w=$('#mchips');if(c&&w)w.scrollLeft=c.offsetLeft-(w.clientWidth-c.offsetWidth)/2},0);
-  return`${seg}${chips}<div class="mhead"><b>${cab}</b><span class="tot">${brl(sum(l,x=>num(x.p.valor)))}</span></div>
-  ${lista(l,tipo==='atrasado'?'Nenhum pagamento atrasado 👏':'Nenhum pagamento neste mês',tipo==='atrasado'?'atr':tipo==='recebido'?'rec':'arec')}`;
+  const ir=S.params.ir;if(ir)setTimeout(()=>{S.params.ir=null;const e=document.getElementById('mm-'+ir);if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'})},40);
+  setTimeout(()=>{const w=$('#mmnav'),c=w&&w.querySelector('.hoje');if(w&&c)w.scrollLeft=c.offsetLeft-12},0);
+  const baixar=`<button class="btn sm block" style="margin-top:16px" data-a="recebBaixar">${ic('download',15)} Baixar planilha mês a mês</button>`;
+  if(tipo==='atrasado'){const l=d.atrasado.map(x=>({...x,c:'atr',dt:x.p.venc})).sort((a,b)=>a.dt.localeCompare(b.dt));
+    return`${seg}<div class="mhead"><b>Em atraso até hoje</b><span class="tot">${brl(somaC(l))}</span></div>${l.length?`<div class="rlist">${l.map(recebLinha).join('')}</div>`:`<div class="empty" style="padding:28px 10px">Nenhum pagamento atrasado 👏</div>`}`}
+  const c=tipo==='receber'?'arec':tipo==='recebido'?'rec':null;
+  const ms=tipo==='receber'?meses.filter(k=>k>=m):tipo==='recebido'?meses.filter(k=>k<=m).reverse():meses;
+  const prox12=meses.filter(k=>k>=m).slice(0,12),arec12=sum(prox12,k=>somaC(por[k],'arec'));
+  const topo=tipo==='recebido'?`<div class="stat good" style="margin-top:2px"><div class="l">Recebido de ${mesCurto(meses[0])} até hoje</div><div class="v">${brl(sum(d.recebido,x=>num(x.p.valor)))}</div></div>`
+    :`<div class="stat" style="margin-top:2px"><div class="l">A receber nos próximos 12 meses</div><div class="v">${brl(arec12)}</div></div>`;
+  return`${seg}${topo}<div class="mm-per">${tipo==='calendario'?`Todos os meses, de ${mesNome(meses[0]).toLowerCase()} de ${meses[0].slice(0,4)} a ${mesNome(meses[meses.length-1]).toLowerCase()} de ${meses[meses.length-1].slice(0,4)}. Toque num mês para ir até ele.`:tipo==='receber'?'O que cada mês ainda tem para receber, pelo dia do vencimento.':'O que entrou em cada mês, pelo dia em que foi pago.'}</div>
+  ${recebNav(ms,por,c)}${recebExtrato(ms,por,c)}${baixar}`;
 }
 
 function viewCobranca(){
@@ -1422,8 +1431,10 @@ function viewCobranca(){
   <div class="grid2" style="margin-top:4px"><div class="stat warn"><div class="l">Vencido</div><div class="v">${brl0(sum(groups.vencidas,x=>x.p.valor))}</div></div><div class="stat good"><div class="l">Recebido no mês</div><div class="v">${brl0(sum(groups.recebidas,x=>x.p.valor))}</div></div></div>
   <div class="scrollx" style="margin-top:12px">${Object.keys(lab).map(k=>`<button class="chip ${tab===k?'on':''}" data-a="ui" data-k="cobTab" data-v="${k}">${lab[k]}<span class="n">${groups[k].length}</span></button>`).join('')}</div>
   <div class="small muted" style="margin:6px 2px">Total: <b>${brl(sum(l,x=>x.p.valor))}</b></div>
-  ${l.length?`<div class="list">${l.map(x=>{const c=get('clientes',x.v.clienteId);const atraso=!x.p.pagoEm&&x.p.venc<t?diffDays(x.p.venc,t):0;
-    return`<div class="item"><div class="hd" data-a="go" data-r="venda" data-id="${x.v.id}"><div class="grow"><div class="t">${esc(x.v.clienteNome||'Venda avulsa')}</div><div class="s">Venda #${x.v.numero} · parcela ${x.i+1}/${x.v.parcelas.length}</div><div class="s" style="${atraso?'color:var(--coral);font-weight:700':''}">${x.p.pagoEm?'Recebida em '+fmtDate(x.p.pagoEm):'Vence '+fmtDate(x.p.venc)+(atraso?` · ${atraso} dia(s) de atraso`:'')}</div></div><div class="amt">${brl(x.p.valor)}</div></div>
+  ${tab==='futuras'?`<button class="btn sm block" style="margin:2px 0 8px" data-a="receb" data-v="calendario">${ic('clock',15)} Ver todos os meses no calendário</button>`:''}
+  ${l.length?`<div class="list">${l.map((x,ix)=>{const c=get('clientes',x.v.clienteId);const mk=monthKey(x.p.pagoEm||x.p.venc),novoMes=tab==='futuras'&&(ix===0||monthKey(l[ix-1].p.venc)!==mk);
+    const cabMes=novoMes?`<div class="mhead" style="position:static;margin-top:${ix?14:2}px"><b>${mesNome(mk)} de ${mk.slice(0,4)}</b><span class="tot">${brl(sum(l.filter(y=>monthKey(y.p.venc)===mk),y=>y.p.valor))}</span></div>`:'';const atraso=!x.p.pagoEm&&x.p.venc<t?diffDays(x.p.venc,t):0;
+    return`${cabMes}<div class="item"><div class="hd" data-a="go" data-r="venda" data-id="${x.v.id}"><div class="grow"><div class="t">${esc(x.v.clienteNome||'Venda avulsa')}</div><div class="s">Venda #${x.v.numero} · parcela ${x.i+1}/${x.v.parcelas.length}</div><div class="s" style="${atraso?'color:var(--coral);font-weight:700':''}">${x.p.pagoEm?'Recebida em '+fmtDate(x.p.pagoEm):'Vence '+fmtDate(x.p.venc)+(atraso?` · ${atraso} dia(s) de atraso`:'')}</div></div><div class="amt">${brl(x.p.valor)}</div></div>
     ${x.p.pagoEm?'':`<div class="acts"><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar como pago</button>${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgCob(c,x.p)))}" target="_blank" rel="noopener">${ic('wa',15)} Cobrar</a>`:''}</div>`}</div>`}).join('')}</div>`
    :`<div class="empty">Nada por aqui. ${tab==='vencidas'?'Sua cobrança está em dia 👏':''}</div>`}`;
 }
@@ -2228,6 +2239,11 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 const A={
   receb:el=>{const tipo=el.dataset.v;if(el.dataset.troca&&S.route==='receb'){S.params={tipo};render();window.scrollTo(0,0);return}go('receb',{tipo})},
   recebMes:el=>{S.params={...S.params,mes:el.dataset.v,rolar:1};render()},
+  recebIr:el=>{const k=el.dataset.v;if(S.route==='receb'){const e=document.getElementById('mm-'+k);if(e){window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'});return}}go('receb',{tipo:'calendario',ir:k})},
+  recebBaixar:()=>{const {por}=recebItens(),ms=recebMeses(),rows=[];
+    ms.forEach(k=>{const l=por[k]||[];rows.push({'Mês':`${mesNome(k)} ${k.slice(0,4)}`,'Recebido':round2(somaC(l,'rec')),'A receber':round2(somaC(l,'arec')),'Atrasado':round2(somaC(l,'atr')),'Total do mês':round2(somaC(l)),'Cliente':'','Parcela':'','Data':'','Situação':'','Valor':''});
+      l.forEach(x=>rows.push({'Mês':'','Recebido':'','A receber':'','Atrasado':'','Total do mês':'','Cliente':x.v.clienteNome||'Venda avulsa','Parcela':`${x.i+1} de ${(x.v.parcelas||[]).length}`,'Data':fmtDate(x.dt),'Situação':x.c==='rec'?'Recebido':x.c==='atr'?'Atrasado':'A receber','Valor':round2(num(x.p.valor))}))});
+    exportRows('recebimentos-mes-a-mes',rows,'xlsx')},
   lockEntrar:()=>{S.lockModo='entrar';render();setTimeout(()=>{const u=$('#lockUser');if(u)u.focus()},50)},
   tab:el=>{S.stack=[];S.route=el.dataset.r;S.params={};render();window.scrollTo(0,0)},
   go:el=>go(el.dataset.r,{id:el.dataset.id}),
