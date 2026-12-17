@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4f54">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../icon-192.png">
+<title>Comprovantes · Controle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10282b;--ink-2:#34494b;--muted:#6b7774;--deep:#0b4f54;--sea:#11706f;--sea-bg:#e2efec;--paper:#f7f3ea;--card:#fffdf8;--sand:#efe6d4;--line:#e3dac8;--coral:#bf5530;--coral-bg:#fbe8df;--gold-bg:#f6edd2;--ok:#2c7a4b;--ok-bg:#e2f0e6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:650;margin:0}
+.top{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:800;font-size:22px;line-height:1}
+.top h1{font-size:20px;flex:1}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 60px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--sand);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:10px;padding:9px 2px;font-weight:800;font-size:13px;color:var(--ink-2);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--deep);box-shadow:0 1px 3px rgba(16,40,43,.12)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:12px;align-items:flex-start}
+.thumb{width:96px;height:136px;flex:none;border-radius:10px;background:var(--sand) center/cover no-repeat;border:1px solid var(--line);cursor:zoom-in}
+.nome{font-weight:800;font-size:16px}
+.s{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;margin:4px 4px 0 0}
+.p-pend{background:var(--gold-bg);color:#6a5212}.p-ok{background:var(--ok-bg);color:var(--ok)}.p-no{background:var(--coral-bg);color:var(--coral)}.p-x{background:var(--sea-bg);color:var(--deep)}
+.chk{font-size:13px;margin-top:6px}.chk b{font-weight:800}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;cursor:pointer}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.no{color:var(--coral);border-color:#e7b7a4}
+details{margin-top:8px}details summary{font-size:13px;font-weight:700;color:var(--sea);cursor:pointer}
+pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--paper);border-radius:10px;padding:10px;max-height:220px;overflow:auto;margin:6px 0 0}
+.vazio{text-align:center;color:var(--muted);padding:40px 10px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+.zoom img{max-width:100%;max-height:100%;border-radius:8px}
+.msg{background:var(--gold-bg);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;z-index:30}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="top"><a href="./" aria-label="Voltar ao painel">‹</a><h1>Comprovantes do Lucra</h1></div>
+<main class="wrap" id="app"><div class="vazio">Carregando…</div></main>
+<div id="toast"></div>
+<script src="../vendor/supabase.js"></script>
+<script>
+'use strict';
+/* Painel de comprovantes: só quem entra no painel de controle (Isabela, Joctãn, Rafael) consegue ver.
+   Mostra a imagem de cada comprovante enviado pelo link de cadastro, o que a conferência automática leu e deixa aprovar ou recusar.
+   Os dados vêm de ctrl_comprovantes() e as decisões vão por ctrl_comprovante_decidir(), que conferem o acesso no banco. */
+const sb=window.supabase.createClient('https://lgffswhzrvnasvzqkvgt.supabase.co','sb_publishable_LGudHVZsK68JzrXp_ITT9w_tFufz18K',
+  {auth:{storageKey:'atl-controle-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null?'—':'R$ '+Number(v).toFixed(2).replace('.',',');
+const dt=s=>s?new Date(s).toLocaleString('pt-BR',{timeZone:'America/Cuiaba',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const dia=s=>s?s.split('-').reverse().join('/'):'—';
+let L=[],filtro='pendente';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+async function carregar(){
+  const {data:s}=await sb.auth.getSession();
+  if(!s||!s.session){$('#app').innerHTML='<div class="msg">Entre primeiro no <a href="./">painel de controle</a> e volte para esta página.</div>';return}
+  const {data,error}=await sb.rpc('ctrl_comprovantes',{p_dias:90});
+  if(error){$('#app').innerHTML=`<div class="msg">${/acesso/i.test(error.message)?'Este login não tem acesso aos comprovantes.':'Não consegui carregar: '+esc(error.message)}</div>`;return}
+  L=data||[];desenhar();
+}
+function selo(c){
+  if(c.status==='pendente')return`<span class="pill p-pend">Em análise${c.conferencia&&c.conferencia.provisorio?' · acesso liberado provisoriamente':''}</span>`;
+  if(c.status==='aprovado')return`<span class="pill p-ok">Aprovado · ${esc(c.analisado_por||'')}</span>`;
+  return`<span class="pill p-no">Recusado · ${esc(c.analisado_por||'')}</span>`;
+}
+function conf(c){const k=c.conferencia||{};const s=(ok,t)=>`<span style="color:${ok?'var(--ok)':'var(--coral)'}">${ok?'✔':'✖'} ${t}</span>`;
+  return`<div class="chk">${s(k.destinatario,'para Isabela')} · ${s(k.valor_ok,'valor '+brl(k.devido))} · ${s(k.data_ok,'data do mês')} · ${s(!!k.id_transacao,'ID do Pix')}${k.duplicado?' · <b style="color:var(--coral)">já usado antes</b>':''}</div>`}
+function desenhar(){
+  const n={pendente:0,aprovado:0,recusado:0};L.forEach(c=>n[c.status]=(n[c.status]||0)+1);
+  const lista=L.filter(c=>filtro==='todos'||c.status===filtro);
+  $('#app').innerHTML=`<p class="s" style="margin:0 0 10px">Confira a imagem: o nome de quem recebe tem que ser <b>Isabela de Lima Almeida</b>, o valor da mensalidade e a data. Na dúvida, confira no extrato do banco pelo ID do Pix.</p>
+  <div class="seg">${[['pendente','Em análise'],['aprovado','Aprovados'],['recusado','Recusados'],['todos','Todos']].map(([k,t])=>`<button class="${k===filtro?'on':''}" data-f="${k}">${t}${k!=='todos'?` (${n[k]||0})`:''}</button>`).join('')}</div>
+  ${lista.length?lista.map(c=>`<div class="card"><div class="row">
+    ${c.imagem?`<div class="thumb" data-zoom="${esc(c.id)}" style="background-image:url(data:image/jpeg;base64,${c.imagem})"></div>`:'<div class="thumb"></div>'}
+    <div style="flex:1;min-width:0"><div class="nome">${esc(c.nome)}</div><div class="s">Enviado em ${dt(c.enviado_em)}</div>
+    ${selo(c)}${c.status==='aprovado'?`<span class="pill p-x">${brl(c.valor)} · pago ${dia(c.pago_em)}</span>`:''}
+    ${conf(c)}${c.motivo?`<div class="s" style="margin-top:6px">${esc(c.motivo)}</div>`:''}
+    ${c.conferencia&&c.conferencia.id_transacao?`<div class="s" style="margin-top:4px">ID do Pix: <b>${esc(c.conferencia.id_transacao)}</b></div>`:''}
+    <details><summary>Texto lido do comprovante</summary><pre>${esc(c.texto||'(nada lido)')}</pre></details>
+    <div class="acts">${c.status!=='aprovado'?`<button class="btn ok" data-ok="${esc(c.id)}">Aprovar e liberar</button>`:''}
+      <button class="btn no" data-no="${esc(c.id)}">${c.status==='aprovado'?'Era falso: desfazer e bloquear':'Recusar'}</button></div></div></div></div>`).join('')
+  :`<div class="vazio">Nenhum comprovante ${filtro==='pendente'?'em análise':filtro==='aprovado'?'aprovado':filtro==='recusado'?'recusado':''} nos últimos 90 dias.</div>`}`;
+}
+document.addEventListener('click',async e=>{
+  const f=e.target.closest('[data-f]');if(f){filtro=f.dataset.f;desenhar();return}
+  const z=e.target.closest('[data-zoom]');if(z){const c=L.find(x=>x.id===z.dataset.zoom);const d=document.createElement('div');d.className='zoom';d.innerHTML=`<img alt="Comprovante" src="data:image/jpeg;base64,${c.imagem}">`;d.onclick=()=>d.remove();document.body.appendChild(d);return}
+  const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(!ok&&!no)return;
+  const id=(ok||no).dataset.ok||(ok||no).dataset.no,c=L.find(x=>x.id===id);let motivo=null;
+  if(no){motivo=prompt(c.status==='aprovado'?'Motivo (a pessoa vai ler ao tentar entrar). O pagamento lançado por este comprovante será desfeito e o acesso bloqueado.':'Motivo da recusa (a pessoa vai ler ao tentar entrar):','o comprovante não confere com o Pix recebido.');if(motivo===null)return;if(!motivo.trim())return toast('Escreva o motivo.')}
+  else if(!confirm(`Aprovar o comprovante de ${c.nome} e liberar o acesso?`))return;
+  (ok||no).disabled=true;
+  const {error}=await sb.rpc('ctrl_comprovante_decidir',{p_id:id,p_aprovar:!!ok,p_motivo:motivo});
+  if(error){(ok||no).disabled=false;return toast('Não deu certo: '+error.message)}
+  toast(ok?'Aprovado e liberado ✓':'Recusado ✓');carregar();
+});
+carregar();
+</script>
+</body>
+</html>

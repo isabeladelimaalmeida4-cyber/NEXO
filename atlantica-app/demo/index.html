@@ -339,7 +339,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261216015502';
+const APP_VER='20261217144617';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -2011,6 +2011,9 @@ function addItem(pid){const p=get('produtos',pid);if(!p)return;const d=S.draft;c
 function salvarVenda(){
   const d=S.draft,{total}=draftTotals(d);
   if(!d.itens.length||total<=0)return toast('Adicione itens à venda.');
+  // nada de quantidade, preço ou desconto negativo (nem desconto maior que a venda)
+  if(d.itens.some(i=>num(i.qtd)<0||num(i.preco)<0||num(i.qtd)>9999))return toast('Confira as quantidades e os preços: não podem ser negativos.');
+  {const bruto=sum(d.itens.filter(i=>num(i.qtd)>0),i=>num(i.qtd)*num(i.preco));if(num(d.desconto)<0||num(d.desconto)>bruto)return toast('O desconto precisa ficar entre zero e o valor dos itens.')}
   if(d.editId)return salvarEdicaoVenda(d,total);
   const numero=Math.max(0,...arr('vendas').map(v=>v.numero||0))+1;
   const itens=d.itens.filter(i=>num(i.qtd)>0).map(i=>{const p=get('produtos',i.produtoId);return{produtoId:i.produtoId||'',nome:i.nome,qtd:num(i.qtd),preco:num(i.preco),precoSugerido:p?p.precoSugerido||0:0,custo:p?num(p.custo):num(i.custo)}});

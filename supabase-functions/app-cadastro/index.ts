@@ -72,11 +72,24 @@ async function sha(s: string) { const d = await crypto.subtle.digest("SHA-256", 
 const b64ToHex = (b64: string) => { const bin = atob(b64); let h = "\\x"; for (let i = 0; i < bin.length; i++) h += bin.charCodeAt(i).toString(16).padStart(2, "0"); return h; };
 const fmtR = (v: number) => "R$ " + v.toFixed(2).replace(".", ",");
 
+// ---------- limite de tentativas de senha (contra chutar a senha pelas ações desta página) ----------
+async function travado(usuario: string, ipH: string) {
+  const desde = new Date(Date.now() - 15 * 60_000).toISOString();
+  const { count: nU } = await sb.from("app_tentativas").select("id", { count: "exact", head: true }).eq("chave", usuario).gte("em", desde);
+  const { count: nI } = await sb.from("app_tentativas").select("id", { count: "exact", head: true }).eq("chave", "ip:" + ipH).gte("em", desde);
+  return (nU || 0) >= 5 || (nI || 0) >= 20;
+}
+async function errou(usuario: string, ipH: string) {
+  await sb.from("app_tentativas").insert([{ chave: usuario }, { chave: "ip:" + ipH }]);
+}
+const TRAVADO = { error: "Muitas tentativas erradas. Espere 15 minutos e tente de novo." };
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
   let p: Record<string, unknown>;
   try { p = await req.json(); } catch { return json({ error: "Dados inválidos." }, 400); }
+  const ipReq = await hashIp((req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "?");
 
   if (p.action === "trocar") {
     // troca a senha logo depois do cadastro: precisa do nome e da senha atual
@@ -84,9 +97,10 @@ Deno.serve(async (req) => {
     if (nova.length < 6 || nova.length > 40 || /\s/.test(nova)) return json({ error: "A senha nova precisa ter de 6 a 40 caracteres, sem espaços.", campo: "nova" }, 400);
     if (!/[A-Za-z]/.test(nova) || !/\d/.test(nova)) return json({ error: "Use letras e números na senha nova.", campo: "nova" }, 400);
     const us = chave(limpaNome(p.usuario));
+    if (await travado(us, ipReq)) return json(TRAVADO, 429);
     const { data: c } = await sb.from("app_consultoras").select("user_id").eq("usuario", us).maybeSingle();
     const { data: ok } = c ? await sb.rpc("app_senha_confere", { p_uid: c.user_id, p_senha: String(p.senha || "") }) : { data: false };
-    if (!c || ok !== true) { await sleep(800); return json({ error: "Não consegui confirmar o seu acesso. Recarregue a página e entre no app com a senha mostrada." }, 403); }
+    if (!c || ok !== true) { await errou(us, ipReq); await sleep(800); return json({ error: "Não consegui confirmar o seu acesso. Recarregue a página e entre no app com a senha mostrada." }, 403); }
     if (String(p.senha) === nova) return json({ error: "A senha nova é igual à atual.", campo: "nova" }, 400);
     const { error: eu } = await sb.auth.admin.updateUserById(c.user_id, { password: nova });
     if (eu) return json({ error: /weak|short|length/i.test(eu.message) ? "Senha fraca demais. Tente outra." : "Não consegui trocar a senha agora. Tente de novo." }, 400);
@@ -102,14 +116,19 @@ Deno.serve(async (req) => {
       if (u?.user) { const { data } = await sb.from("app_consultoras").select("user_id, nome, ativo").eq("user_id", u.user.id).maybeSingle(); c = data; ok = !!data; }
     } else {
       const us = chave(limpaNome(p.usuario));
+      if (await travado(us, ipReq)) return json(TRAVADO, 429);
       const { data } = await sb.from("app_consultoras").select("user_id, nome, ativo").eq("usuario", us).maybeSingle(); c = data;
       if (c) ({ data: ok } = await sb.rpc("app_senha_confere", { p_uid: c.user_id, p_senha: String(p.senha || "") }));
+      if (!c || ok !== true) await errou(us, ipReq);
     }
     if (!c || ok !== true) { await sleep(800); return json({ error: "Nome ou senha não conferem. Use o nome completo e a senha do seu cadastro.", campo: "login" }, 403); }
     const img = String(p.imagem || "").replace(/^data:image\/\w+;base64,/, "");
     const texto = String(p.texto || "").slice(0, 8000);
     if (!img && texto.trim().length < 20) return json({ error: "Anexe o comprovante (foto, print ou PDF).", campo: "arquivo" }, 400);
     if (img.length > 1_400_000) return json({ error: "Arquivo grande demais. Envie um print do comprovante.", campo: "arquivo" }, 400);
+    // a página sempre manda a imagem convertida em JPEG; qualquer outro arquivo (ex.: .php, .html, .svg) é recusado
+    if (img && (!/^\/9j\//.test(img) || !/^[A-Za-z0-9+/]+=*$/.test(img))) return json({ error: "Envie uma foto, um print ou o PDF do comprovante.", campo: "arquivo" }, 400);
+    if (!img) return json({ error: "Anexe a foto, o print ou o PDF do comprovante.", campo: "arquivo" }, 400);
     const desde = new Date(Date.now() - 24 * 3600_000).toISOString();
     const { count } = await sb.from("app_comprovantes").select("id", { count: "exact", head: true }).eq("user_id", c.user_id).gte("enviado_em", desde);
     if ((count || 0) >= 6) return json({ error: "Muitos envios hoje. Aguarde a análise ou fale com quem te indicou." }, 429);
@@ -120,8 +139,8 @@ Deno.serve(async (req) => {
     const th = texto.trim() ? await sha(norm(texto).replace(/\s+/g, " ").trim()) : null;
     // comprovante repetido (mesmo ID de transação ou mesmo texto já aprovado para outra pessoa ou outro mês)
     let duplicado = false;
-    if (conf.id_transacao) { const { count: n } = await sb.from("app_comprovantes").select("id", { count: "exact", head: true }).eq("id_transacao", conf.id_transacao).eq("status", "aprovado"); duplicado = (n || 0) > 0; }
-    if (!duplicado && th) { const { count: n } = await sb.from("app_comprovantes").select("id", { count: "exact", head: true }).eq("texto_hash", th).eq("status", "aprovado"); duplicado = (n || 0) > 0; }
+    if (conf.id_transacao) { const { count: n } = await sb.from("app_comprovantes").select("id", { count: "exact", head: true }).eq("id_transacao", conf.id_transacao).in("status", ["aprovado", "pendente"]); duplicado = (n || 0) > 0; }
+    if (!duplicado && th) { const { count: n } = await sb.from("app_comprovantes").select("id", { count: "exact", head: true }).eq("texto_hash", th).in("status", ["aprovado", "pendente"]); duplicado = (n || 0) > 0; }
     const ins = { user_id: c.user_id, tipo: String(p.tipo || "imagem").slice(0, 20), imagem: img ? b64ToHex(img) : null, texto, texto_hash: th, id_transacao: conf.id_transacao, conferencia: { ...conf, duplicado } };
     const { data: row, error: ei } = await sb.from("app_comprovantes").insert(ins).select("id").single();
     if (ei || !row) return json({ error: "Não consegui receber o comprovante agora. Tente de novo." }, 500);
@@ -130,7 +149,7 @@ Deno.serve(async (req) => {
       await sb.rpc("app_comprovante_recusar", { p_id: row.id, p_motivo: "este comprovante já foi usado antes.", p_por: "conferência automática" });
       return json({ status: "recusado", motivo: "Este comprovante já foi usado antes. Envie o comprovante do seu pagamento." });
     }
-    if (conf.destinatario && conf.valor_ok && conf.data_ok) {
+    if (conf.destinatario && conf.valor_ok && conf.data_ok && conf.id_transacao) {
       await sb.rpc("app_comprovante_aprovar", { p_id: row.id, p_valor: devido, p_pago_em: conf.data, p_por: "conferência automática", p_obs: `Pix para Isabela de Lima Almeida, ${fmtR(devido)}, ${conf.data!.split("-").reverse().join("/")}` + (conf.pagador_ok ? "" : " (pago por outra pessoa ou nome não lido)") });
       return json({ status: "aprovado" });
     }
