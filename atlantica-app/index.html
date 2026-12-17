@@ -173,6 +173,8 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 .item .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .item .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .av{width:40px;height:40px;border-radius:12px;background:var(--sea-bg);color:var(--deep);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.av.foto{background-size:cover;background-position:center;color:transparent}
+label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;border:2px solid var(--card)}
 .thumb{width:52px;height:52px;border-radius:12px;background:var(--sand) center/cover;flex:none;display:grid;place-items:center;color:var(--faint)}
 .empty{text-align:center;padding:34px 18px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:18px;margin:12px 0}
 .empty h3{color:var(--ink);font-size:18px;margin-bottom:6px}
@@ -358,7 +360,7 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.4}
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261217225020';
+const APP_VER='20261217225737';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -378,7 +380,7 @@ trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 
 factory:'<path d="M3 20V10l5 3v-3l5 3V6h3l1 6 4-2v10z"/>',
 network:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 5.8 16.8M12 11.5l6.2 5.3"/>',
 gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
-download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',upload:'<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
+download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',upload:'<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
 ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
 search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
 alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.4"/>',
@@ -431,6 +433,9 @@ const waLink=(phone,text)=>{const d=window.ATL_DEMO?'':normPhone(phone);return '
 function fmtCnpj(s){const d=digits(s);if(d.length===14)return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');if(d.length===11)return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4');return s||''}
 const fill=(t,v)=>String(t||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):'').replace(/[ \t]{2,}/g,' ');
 const initials=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+/* foto da cliente no lugar das iniciais (só aceita JPEG gerado pelo app) */
+const fotoOk=f=>typeof f==='string'&&f.length<200000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
+const avCli=(c,st='')=>c&&fotoOk(c.foto)?`<div class="av foto" style="background-image:url('${c.foto}');${st}" role="img" aria-label="Foto de ${esc(c.nome||'')}"></div>`:`<div class="av" style="${st}">${esc(initials(c&&c.nome))}</div>`;
 const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function parseDate(v){
@@ -1197,7 +1202,7 @@ function viewVenda(){
     <h2 style="font-size:28px;margin:6px 0 2px" class="mono">${brl(v.total)}</h2>
     <div class="small muted">${esc(v.pagamento||'')}${(v.parcelas||[]).length>1?` · ${(v.parcelas||[]).length}x`:''}${v.editadoEm?` · alterada em ${fmtDate(new Date(v.editadoEm).toISOString().slice(0,10))}`:''}</div>
     <button class="btn pri block" style="margin-top:12px" data-a="editVenda" data-id="${v.id}">${ic('edit',17)} Alterar dados da venda</button>
-    ${cl?`<button class="item" style="margin-top:12px;width:100%;text-align:left" data-a="go" data-r="cliente" data-id="${cl.id}"><div class="hd"><div class="av">${esc(initials(cl.nome))}</div><div class="grow"><div class="t">${esc(cl.nome)}</div><div class="s">${esc(cl.categoria||'Cliente')} · ver histórico</div></div></div></button>`:`<p class="small muted">${esc(v.clienteNome||'Venda sem cliente')}</p>`}
+    ${cl?`<button class="item" style="margin-top:12px;width:100%;text-align:left" data-a="go" data-r="cliente" data-id="${cl.id}"><div class="hd">${avCli(cl)}<div class="grow"><div class="t">${esc(cl.nome)}</div><div class="s">${esc(cl.categoria||'Cliente')} · ver histórico</div></div></div></button>`:`<p class="small muted">${esc(v.clienteNome||'Venda sem cliente')}</p>`}
   </div>
   <div class="card"><h3>Itens<span class="sp"></span><button class="link" data-a="editVenda" data-id="${v.id}">Alterar</button></h3><table class="tbl">${(v.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b><div class="small muted">${nf(num(i.qtd))} × ${brl(num(i.preco))}</div></td><td class="r">${brl(num(i.qtd)*num(i.preco))}</td></tr>`).join('')}
     ${v.desconto?`<tr><td class="muted">Subtotal</td><td class="r">${brl(sub)}</td></tr><tr><td class="muted">Desconto</td><td class="r">− ${brl(v.desconto)}</td></tr>`:''}</table>
@@ -1242,7 +1247,7 @@ function viewNovaVenda(){
   const ed=d.editId?get('vendas',d.editId):null;
   return`${ed?`<div class="note warn" style="margin-top:4px">${ic('edit',18)}<div><b>Editando a venda #${ed.numero}</b> de ${fmtDate(ed.data)}. Nada muda até você tocar em <b>Salvar alterações</b>.<br><button class="link" data-a="cancelarEdicao">Cancelar edição</button></div></div>`:''}
   <div class="card ${ed?'':'mt0'}" style="margin-top:4px"><div class="lbl" style="margin-bottom:8px">Cliente</div>
-    ${cl?`<div class="row nowrap"><div class="av">${esc(initials(cl.nome))}</div><div style="flex:1;min-width:0"><b>${esc(cl.nome)}</b><div class="small muted">${esc(cl.categoria||'')}</div></div><button class="btn sm" data-a="pickCliente">Trocar</button></div>`
+    ${cl?`<div class="row nowrap">${avCli(cl)}<div style="flex:1;min-width:0"><b>${esc(cl.nome)}</b><div class="small muted">${esc(cl.categoria||'')}</div></div><button class="btn sm" data-a="pickCliente">Trocar</button></div>`
       :`<div class="row"><button class="btn sea" data-a="pickCliente">${ic('users',16)} Escolher cliente</button><span class="small muted">ou deixe em branco para venda avulsa</span></div>`}
     <div class="field" style="margin:14px 0 0"><label for="dData">Data da venda</label><input class="inp" type="date" id="dData" data-d="data" value="${esc(d.data)}"><span class="tiny muted">Pode lançar vendas de dias anteriores.</span></div>
   </div>
@@ -1286,7 +1291,7 @@ function viewClientes(){
   <div class="scrollx"><button class="chip ${!u.cliCat?'on':''}" data-a="ui" data-k="cliCat" data-v="">Todos</button>${todosV.length?`<button class="chip ${u.cliCat==='__venc'?'on':''}" style="${u.cliCat==='__venc'?'background:var(--coral);border-color:var(--coral);color:#fff':'color:var(--coral);border-color:var(--coral)'}" data-a="ui" data-k="cliCat" data-v="__venc">Vencidos (${todosV.length})</button>`:''}${cats.map(c=>`<button class="chip ${u.cliCat===c?'on':''}" data-a="ui" data-k="cliCat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="search">${ic('search',18)}<input class="inp" id="cliQ" data-ui="cliQ" value="${esc(u.cliQ)}" placeholder="Nome, telefone, cidade…"></div>
   <div class="filters"><select class="inp" id="cSort" data-ui="cliSort" style="grid-column:1/-1">${[['nome','Nome A–Z'],['total','Quem mais compra'],['ultima','Há mais tempo sem comprar'],['aberto','Maior valor em aberto']].map(([k,l])=>`<option value="${k}" ${u.cliSort===k?'selected':''}>Ordenar: ${l}</option>`).join('')}</select></div>
-  ${l.length?`<div class="list">${l.map(x=>`<div class="item ${x.vencido>0?'venc':''}" data-a="go" data-r="cliente" data-id="${x.c.id}"><div class="hd"><div class="av">${esc(initials(x.c.nome))}</div><div class="grow"><div class="t">${esc(x.c.nome)}</div>${x.vencido>0?`<div class="vline">${ic('alert',14)} Pagamento vencido há ${diffDays(x.vencDesde,today())} dia${diffDays(x.vencDesde,today())>1?'s':''}</div>`:''}<div class="s">${esc([x.c.categoria,x.c.cidade].filter(Boolean).join(' · ')||'—')}</div><div class="s">${x.vs.length?`${x.vs.length} compra${x.vs.length>1?'s':''} · última ${fmtDate(x.ultima)}`:'Ainda sem compras'}</div></div><div class="right"><div class="amt">${brl0(x.total)}</div><div style="display:flex;flex-direction:column;align-items:flex-end">${x.vencido>0?`<span class="pill venc" style="margin-top:4px">${brl0(x.vencido)} vencido</span>`:''}${x.aberto-x.vencido>0.004?`<span class="pill gold" style="margin-top:4px">${brl0(x.aberto-x.vencido)} ${x.vencido>0?'a vencer':'aberto'}</span>`:''}</div></div></div></div>`).join('')}</div>`
+  ${l.length?`<div class="list">${l.map(x=>`<div class="item ${x.vencido>0?'venc':''}" data-a="go" data-r="cliente" data-id="${x.c.id}"><div class="hd">${avCli(x.c)}<div class="grow"><div class="t">${esc(x.c.nome)}</div>${x.vencido>0?`<div class="vline">${ic('alert',14)} Pagamento vencido há ${diffDays(x.vencDesde,today())} dia${diffDays(x.vencDesde,today())>1?'s':''}</div>`:''}<div class="s">${esc([x.c.categoria,x.c.cidade].filter(Boolean).join(' · ')||'—')}</div><div class="s">${x.vs.length?`${x.vs.length} compra${x.vs.length>1?'s':''} · última ${fmtDate(x.ultima)}`:'Ainda sem compras'}</div></div><div class="right"><div class="amt">${brl0(x.total)}</div><div style="display:flex;flex-direction:column;align-items:flex-end">${x.vencido>0?`<span class="pill venc" style="margin-top:4px">${brl0(x.vencido)} vencido</span>`:''}${x.aberto-x.vencido>0.004?`<span class="pill gold" style="margin-top:4px">${brl0(x.aberto-x.vencido)} ${x.vencido>0?'a vencer':'aberto'}</span>`:''}</div></div></div></div>`).join('')}</div>`
    :`<div class="empty">${arr('clientes').length?'Nenhum cliente com esses filtros.':'<h3>Nenhum cliente ainda</h3>Cadastre aqui ou converta empresas da sua base de prospecção.'}</div>`}`;
 }
 function viewCliente(){
@@ -1297,7 +1302,7 @@ function viewCliente(){
   const prods={};vs.forEach(v=>(v.itens||[]).forEach(i=>{prods[i.nome]=(prods[i.nome]||0)+num(i.qtd)}));
   const fav=Object.entries(prods).sort((a,b)=>b[1]-a[1]).slice(0,4);
   return`
-  <div class="card mt0" style="margin-top:4px"><div class="row nowrap"><div class="av" style="width:52px;height:52px;font-size:18px">${esc(initials(c.nome))}</div><div style="flex:1;min-width:0"><h2 style="font-size:22px">${esc(c.nome)}</h2><div class="row" style="margin-top:4px">${c.categoria?`<span class="pill sea">${esc(c.categoria)}</span>`:''}${emp?`<span class="pill">via prospecção</span>`:''}</div></div></div>
+  <div class="card mt0" style="margin-top:4px"><div class="row nowrap"><label class="avfoto" title="${c.foto?'Trocar foto':'Adicionar foto'}">${avCli(c,'width:60px;height:60px;font-size:20px;border-radius:16px')}<span class="cam">${ic('camera',13)}</span><input type="file" accept="image/*" class="hide" data-fotocli="${c.id}"></label><div style="flex:1;min-width:0"><h2 style="font-size:22px">${esc(c.nome)}</h2><div class="row" style="margin-top:4px">${c.categoria?`<span class="pill sea">${esc(c.categoria)}</span>`:''}${emp?`<span class="pill">via prospecção</span>`:''}</div></div></div>
    <div class="row" style="margin-top:12px">${c.telefone?`<a class="btn wa" href="${esc(waLink(c.telefone,''))}" target="_blank" rel="noopener">${ic('wa',16)} WhatsApp</a><a class="btn" href="tel:+55${normPhone(c.telefone)}" data-a="noop">${ic('phone',16)} ${esc(fmtPhone(c.telefone))}</a>`:''}<button class="btn pri" data-a="novaVenda" data-cliente="${c.id}">${ic('plus',16)} Nova venda</button></div></div>
   <div class="grid4"><div class="stat"><div class="l">Total comprado</div><div class="v">${brl0(total)}</div></div><div class="stat"><div class="l">Compras</div><div class="v">${vs.length}</div></div><div class="stat"><div class="l">Ticket médio</div><div class="v">${brl0(vs.length?total/vs.length:0)}</div></div><div class="stat ${aberto>0?'warn':''}"><div class="l">${vencido>0?'Vencido':'Em aberto'}</div><div class="v">${brl0(vencido>0?vencido:aberto)}</div>${vencido>0&&aberto-vencido>0.004?`<div class="tiny muted">+ ${brl0(aberto-vencido)} a vencer</div>`:''}</div></div>
   ${parcAb.length?`<div class="card"><h3>Parcelas em aberto</h3>${parcAb.map(x=>`<div class="notif"><div class="ico ${x.p.venc<t?'warn':'gold'}">${ic('clock',18)}</div><div class="tx"><b>${brl(x.p.valor)} · venda #${x.v.numero}</b><span>Vence ${fmtDate(x.p.venc)}${x.p.venc<t?' · atrasada':''}</span></div><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar pago</button></div>`).join('')}
@@ -1987,7 +1992,10 @@ function formEmpresa(id,pre={}){
 function formCliente(id,pre={}){
   const{_afterVenda,...preRest}=pre;
   const c=id?get('clientes',id):{...preRest};
+  const fc=fotoOk(c.foto)?c.foto:'';
   openSheet(id?'Editar cliente':'Novo cliente',`
+   <div class="row nowrap" style="margin-bottom:12px"><div class="av ${fc?'foto':''}" id="fotoPrevC" style="width:64px;height:64px;border-radius:16px;font-size:20px;${fc?`background-image:url('${fc}')`:''}">${fc?'':ic('camera',24)}</div><div><label class="btn sm" for="fotoInC">${ic('upload',15)} ${fc?'Trocar foto':'Adicionar foto'}</label><input type="file" id="fotoInC" accept="image/*" class="hide">${fc?' <button type="button" class="link" data-a="rmFotoC">remover</button>':''}<div class="tiny muted" style="margin-top:4px">Aparece no lugar das iniciais, para reconhecer a cliente.</div></div></div>
+   <input type="hidden" name="foto" id="fotoValC" value="${esc(fc)}">
    ${F('nome','Nome',c.nome,{req:1})}
    <div class="grid2">${F('telefone','Telefone / WhatsApp',c.telefone?fmtPhone(c.telefone):'',{im:'tel'})}${F('categoria','Categoria',c.categoria||'',{type:'select',options:['',...(S.config.categorias||[])]})}</div>
    ${F('email','E-mail',c.email,{type:'email'})}${F('cpfCnpj','CPF / CNPJ',c.cpfCnpj?fmtCnpj(c.cpfCnpj):'',{im:'numeric'})}
@@ -2054,7 +2062,7 @@ function pickSheet(title,items,onPick,{addLabel,onAdd}={}){
   S._pick=onPick;S._pickAdd=onAdd;
 }
 function pickCliente(){
-  const items=arr('clientes').sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(c=>({id:c.id,search:[c.nome,c.telefone,c.cidade].join(' '),html:`<div class="hd"><div class="av">${esc(initials(c.nome))}</div><div class="grow"><div class="t">${esc(c.nome)}</div><div class="s">${esc([c.categoria,fmtPhone(c.telefone)].filter(Boolean).join(' · '))}</div></div></div>`}));
+  const items=arr('clientes').sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(c=>({id:c.id,search:[c.nome,c.telefone,c.cidade].join(' '),html:`<div class="hd">${avCli(c)}<div class="grow"><div class="t">${esc(c.nome)}</div><div class="s">${esc([c.categoria,fmtPhone(c.telefone)].filter(Boolean).join(' · '))}</div></div></div>`}));
   pickSheet('Escolher cliente',items,id=>{const c=get('clientes',id);S.draft.clienteId=id;S.draft.clienteNome=c.nome;closeSheet();render()},{addLabel:'Cadastrar novo cliente',onAdd:()=>{closeSheet();formCliente(null,{_afterVenda:1})}});
 }
 function pickProduto(){
@@ -2231,6 +2239,8 @@ function restoreBackup(j){
   openSheet('Restaurar backup',`<p class="mt0">Backup de ${esc((j.geradoEm||'').slice(0,10).split('-').reverse().join('/'))}. Os registros serão mesclados aos atuais (mesmo ID = substitui).</p><div class="small">${counts.map(([k,n])=>`${k}: <b>${n}</b>`).join(' · ')}</div>`,
    {submit:'Restaurar',onSubmit:async()=>{closeSheet();for(const k of KINDS){const l=Object.values((j.data||{})[k]||{});if(l.length)await Store.bulkPut(k,l,n=>toast(`Restaurando ${k}… ${n}`))}if(j.config){const{pinHash,...rest}=j.config;await Store.setConfig(rest)}toast('Backup restaurado ✓');render()}});
 }
+/* foto da cliente: recorte quadrado no centro, 240 px, JPEG (fica leve para sincronizar) */
+function fotoCliente(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const t=240,lado=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=t;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,t,t);g.drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,t,t);res(c.toDataURL('image/jpeg',.8))};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 function compressImage(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const m=360,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 async function copy(text,msg='Copiado ✓'){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){openSheet('Copiar texto',`<textarea class="inp" style="min-height:200px" readonly>${esc(text)}</textarea><p class="small muted">Toque e segure para copiar.</p>`,{})}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
@@ -2312,6 +2322,7 @@ const A={
   delProduto:el=>confirmSheet('Excluir este produto? Vendas antigas não são afetadas.',()=>{const id=el.dataset.id;if(isBuiltin('produtos',id))Store.put('produtos',{...get('produtos',id),oculto:true});else Store.del('produtos',id);closeSheet();toast('Produto excluído');render()}),
   delFabrica:el=>confirmSheet('Excluir esta fábrica?',()=>{const id=el.dataset.id;if(isBuiltin('fabricas',id))Store.put('fabricas',{...get('fabricas',id),oculto:true});else Store.del('fabricas',id);closeSheet();render()}),
   delRede:el=>confirmSheet('Remover esta pessoa da rede?',()=>{Store.del('rede',el.dataset.id);render()},'Remover'),
+  rmFotoC:()=>{$('#fotoValC').value='';const p=$('#fotoPrevC');p.style.backgroundImage='';p.classList.remove('foto');p.innerHTML=ic('camera',24)},
   rmFoto:()=>{$('#fotoVal').value='';const p=$('#fotoPrev');p.style.backgroundImage='';p.innerHTML=ic('box',26)},
   novaVenda:el=>{const cid=el.dataset.cliente;const c=get('clientes',cid);S.draft=newDraft(c?{clienteId:c.id,clienteNome:c.nome}:{});go('novaVenda')},
   pickCliente:()=>pickCliente(),
@@ -2379,6 +2390,8 @@ document.addEventListener('change',ev=>{
   if(/^f_m\d+_tipo$/.test(el.id)){const L=lerMetasForm(coletarSheet());const b=$('.sheet-b'),st=b?b.scrollTop:0;formMetas(L);const b2=$('.sheet-b');if(b2)b2.scrollTop=st;return}
   if(el.id==='fileImport'&&el.files[0]){handleImport(el.files[0]);el.value=''}
   if(el.id==='fileBackup'&&el.files[0]){const f=el.files[0];el.value='';f.text().then(t=>{const j=JSON.parse(t);if(j.app!=='atlantica-vendas')throw new Error('Esse arquivo não é um backup do app.');restoreBackup(j)}).catch(e=>toast(e.message||'Arquivo inválido'))}
+  if(el.id==='fotoInC'&&el.files[0]){fotoCliente(el.files[0]).then(u=>{$('#fotoValC').value=u;const p=$('#fotoPrevC');p.style.backgroundImage=`url('${u}')`;p.classList.add('foto');p.innerHTML=''}).catch(()=>toast('Não consegui ler a imagem.'))}
+  if(el.dataset&&el.dataset.fotocli&&el.files[0]){const c=get('clientes',el.dataset.fotocli);if(c)fotoCliente(el.files[0]).then(u=>{Store.put('clientes',{...c,foto:u});toast('Foto salva ✓');render()}).catch(()=>toast('Não consegui ler a imagem.'))}
   if(el.id==='fotoIn'&&el.files[0]){compressImage(el.files[0]).then(u=>{$('#fotoVal').value=u;const p=$('#fotoPrev');p.style.backgroundImage=`url('${u}')`;p.innerHTML=''}).catch(()=>toast('Não consegui ler a imagem.'))}
 });
 function setDraft(path,val){const parts=path.split('.');let o=S.draft;for(let i=0;i<parts.length-1;i++)o=o[parts[i]];o[parts[parts.length-1]]=val;
