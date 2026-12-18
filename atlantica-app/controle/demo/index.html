@@ -135,7 +135,7 @@ table.hist td{padding:8px 4px;border-top:1px solid var(--line)}
     <span class="lbl">Quem é você?</span>
     <div class="quem" id="quemLogin"></div>
     <label class="lbl" for="senha">Senha</label>
-    <input class="inp" id="senha" type="password" autocomplete="current-password" required>
+    <input class="inp" id="senha" type="password" autocomplete="current-password" autocapitalize="none" required>
     <input type="text" name="username" id="loginUser" value="" autocomplete="username" class="hide" readonly>
     <div class="erro" id="loginErro"></div>
     <button class="btn full" id="bEntrar" type="submit">Entrar</button>
@@ -359,7 +359,11 @@ $('#fLogin').addEventListener('submit',async e=>{
   if(!S.eu){er.textContent='Escolha quem está entrando.';return}
   const b=$('#bEntrar');b.disabled=true;b.textContent='Entrando…';
   try{
-    const {error}=await sb.auth.signInWithPassword({email:EMAIL_DE(S.eu),password:$('#senha').value});
+    const dig=$('#senha').value.trim();
+    let {error}=await sb.auth.signInWithPassword({email:EMAIL_DE(S.eu),password:dig});
+    // aceita a senha sem o tracinho e com a 1ª letra minúscula (ex.: abcd1234 → Abcd-1234)
+    const m=dig.match(/^([a-z])([a-z]{3})\s*-?\s*(\d{4})$/i);
+    if(error&&/invalid/i.test(error.message)&&m){const alt=m[1].toUpperCase()+m[2].toLowerCase()+'-'+m[3];if(alt!==dig)({error}=await sb.auth.signInWithPassword({email:EMAIL_DE(S.eu),password:alt}))}
     if(error){er.textContent=/invalid/i.test(error.message)?'Senha incorreta para '+SOCIOS[S.eu]+'.':msgErro(error);return}
     lsSet(LS_EU,S.eu);$('#senha').value='';await iniciarApp();
   }catch(err){er.textContent=msgErro(err)}finally{b.disabled=false;b.textContent='Entrar'}
