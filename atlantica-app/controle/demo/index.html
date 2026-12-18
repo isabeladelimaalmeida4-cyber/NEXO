@@ -342,10 +342,10 @@ async function carregar(sync){
     sb.from('ctrl_ajustes').select('chave,valor')
   ]);
   for(const r of [c,p,a])if(r.error)throw r.error;
-  S.clientes=c.data;S.pags=p.data;S.pagIdx=new Map(p.data.map(x=>[x.cliente_id+'|'+mesKey(x.competencia),x]));
+  S.todos=c.data;S.clientes=c.data.filter(x=>!x.oculto);S.pags=p.data;S.pagIdx=new Map(p.data.map(x=>[x.cliente_id+'|'+mesKey(x.competencia),x]));
   for(const r of a.data)S.aj[r.chave]=r.valor;
 }
-const cliPorId=id=>S.clientes.find(c=>c.id===id);
+const cliPorId=id=>(S.todos||S.clientes).find(c=>c.id===id);
 
 /* ---------- login ---------- */
 function telaLogin(){if(SOCIOS[S.eu])$('#loginUser').value=EMAIL_DE(S.eu);if(DEMO)$('#fLogin .sub').textContent='Demonstração: escolha um nome e digite qualquer senha.';
@@ -478,7 +478,8 @@ function telaCli(){
   <div class="lista duas">${l.map(c=>{const ab=mesesAbertos(c).length;return `<div class="item click" data-cli="${c.id}"><div class="info"><div class="nome">${esc(c.nome)}</div>
     <div class="meta">${c.indicado_por?'Indicação '+esc(SOCIOS[c.indicado_por]):'Sem indicação'}</div></div>
     <div class="acoes">${!c.cobrar?'<span class="tag naocobra">Não cobrado</span>':ab?`<span class="tag vencido">${ab} em atraso</span>`:'<span class="tag pago">Em dia</span>'}</div></div>`}).join('')||'<div class="vazio">Nenhum cliente.</div>'}</div>
-  <p class="muted" style="font-size:13px;margin-top:14px">Quem cria login no app aparece aqui sozinho.</p>`;
+  <p class="muted" style="font-size:13px;margin-top:14px">Quem cria login no app aparece aqui sozinho.</p>
+  ${(S.todos||[]).some(c=>c.oculto)?`<details class="mais"><summary>Excluídos (${S.todos.filter(c=>c.oculto).length})</summary><div class="lista" style="margin-top:10px">${S.todos.filter(c=>c.oculto).map(c=>`<div class="item"><div class="info"><div class="nome">${esc(c.nome)}</div><div class="meta">Excluído${c.oculto_por?' por '+esc(c.oculto_por):''}${c.oculto_em?' em '+dataBR(c.oculto_em):''}</div></div><div class="acoes"><button class="btn sm sec" data-volta="${c.id}">Trazer de volta</button></div></div>`).join('')}</div></details>`:''}`;
 }
 
 function telaAj(){
@@ -558,10 +559,10 @@ function modalCliente(c){
   <label class="lbl">Observação</label><input class="inp" id="cObs" value="${esc(c.obs||'')}">
   </details>
   ${hist}
-  <div class="foot">${!novo&&!c.app_user_id?'<button class="btn warn" data-del style="margin-right:auto">Excluir</button>':''}${c.telefone?`<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}<button class="btn ghost" data-x>Fechar</button><button class="btn" data-ok>Salvar</button></div>`);
+  <div class="foot">${!novo?'<button class="btn warn" data-del style="margin-right:auto">Excluir</button>':''}${c.telefone?`<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}<button class="btn ghost" data-x>Fechar</button><button class="btn" data-ok>Salvar</button></div>`);
   $('#sheet [data-x]').onclick=fecharModal;
   const del=$('#sheet [data-del]');
-  if(del)del.onclick=()=>confirmar('Excluir cliente?',`${c.nome} e os pagamentos dele serão apagados.`,'Excluir',async()=>{const r=await sb.from('ctrl_clientes').delete().eq('id',c.id);if(r.error)throw r.error;await carregar(false);render();toast('Cliente excluído')},true);
+  if(del)del.onclick=()=>confirmar('Excluir '+c.nome+'?',c.app_user_id?'Sai da lista do painel e deixa de ser cobrado. O login no app não é apagado. Dá para trazer de volta em “Excluídos”, no fim da lista de Clientes.':'Sai da lista e deixa de ser cobrado. Dá para trazer de volta em “Excluídos”, no fim da lista de Clientes.','Excluir',async()=>{const r=await sb.from('ctrl_clientes').update({oculto:true,oculto_em:new Date().toISOString(),oculto_por:SOCIOS[S.eu],cobrar:false,atualizado_por:SOCIOS[S.eu]}).eq('id',c.id);if(r.error)throw r.error;await carregar(false);render();toast(c.nome+' excluído da lista')},true);
   $('#sheet [data-ok]').onclick=async e=>{
     const nome=c.app_user_id?c.nome:$('#cNome').value.trim();if(!nome){toast('Digite o nome.');return}
     const dia=num($('#cDia').value);if(dia!=null&&(dia<1||dia>28)){toast('Dia de vencimento entre 1 e 28.');return}
@@ -596,6 +597,7 @@ function ligar(){
   C.querySelectorAll('[data-reptodos]').forEach(b=>b.onclick=()=>{const k=b.dataset.reptodos;const ids=S.pags.filter(p=>p.indicador===k&&!p.repasse_feito&&p.comissao_valor!=null).map(p=>p.id);const tot=S.pags.filter(p=>ids.includes(p.id)).reduce((a,p)=>a+Number(p.comissao_valor),0);
     confirmar('Marcar todos como repassados?',`${ids.length} comissões de ${SOCIOS[k]}, total ${brl(tot)}.`,'Marcar repassados',async()=>{const r=await sb.from('ctrl_pagamentos').update({repasse_feito:true,repasse_em:ymd(new Date()),repasse_por:SOCIOS[S.eu]}).in('id',ids);if(r.error)throw r.error;await carregar(false);render();toast('Repasses marcados ✓')})});
   const sy=C.querySelector('[data-sync]');if(sy)sy.onclick=async()=>{sy.disabled=true;try{const r=await sb.rpc('ctrl_sincronizar');if(r.error)throw r.error;await carregar(false);render();toast(r.data?r.data+' novo(s) do app':'Lista já está em dia')}catch(e){sy.disabled=false;toast(msgErro(e))}};
+  C.querySelectorAll('[data-volta]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await sb.from('ctrl_clientes').update({oculto:false,oculto_em:null,oculto_por:null,atualizado_por:SOCIOS[S.eu]}).eq('id',b.dataset.volta);if(r.error){b.disabled=false;toast(msgErro(r.error));return}await carregar(false);render();toast('Voltou para a lista. Confira se deve ser cobrado.')});
   const nv=C.querySelector('[data-novo]');if(nv)nv.onclick=()=>modalCliente(null);
   const sa=C.querySelector('[data-salvaraj]');if(sa)sa.onclick=async()=>{
     const v=num($('#ajValor').value),d=num($('#ajDia').value),p=num($('#ajPct').value);
