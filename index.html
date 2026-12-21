@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NEXO · Criação de sites sob medida</title>
 <meta name="description" content="O NEXO cria sites sob medida, desenhados primeiro para o celular. E organiza a rotina por trás deles: automação, planilhas, agenda e sistemas.">
-<meta name="theme-color" content="#1F090B">
+<meta name="theme-color" content="#1F0E08">
 <meta property="og:title" content="NEXO · Seu negócio merece um site à altura">
 <meta property="og:description" content="Sites sob medida, com automação, planilhas, agenda e sistemas para organizar a rotina por trás deles.">
 <meta property="og:image" content="assets/projetos/orbita.jpg">
@@ -25,19 +25,19 @@
 <style>
 /* Paleta e tipografia do Brandbook NEXO v2.0 */
 :root{
-  --vinho-profundo:#1F090B;
-  --vinho:#2B1014;
-  --vinho-medio:#3A181D;
+  --vinho-profundo:#1F0E08;
+  --vinho:#2B160E;
+  --vinho-medio:#3A1F15;
   --champagne:#C6A16A;
   --champagne-claro:#D8B985;
   --marfim:#F4EEE8;
-  --cinza:#D5C9C7;
+  --cinza:#D8CFC2;
   --linha:rgba(198,161,106,.22);
   --linha-forte:rgba(198,161,106,.45);
   --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
   --sans:'Source Sans 3','Helvetica Neue',Arial,sans-serif;
-  --bloco:#46222A;
-  --bloco-suave:#3C1C22;
+  --bloco:#3A1F15;
+  --bloco-suave:#321A11;
   --ease:cubic-bezier(.19,1,.22,1);
   --gut:clamp(20px,5vw,64px);
   --max:1200px;
@@ -48,7 +48,7 @@ body{margin:0;background:var(--vinho-profundo);color:var(--marfim);font-family:v
 img,video{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
-h1 em,h2 em,.frase em{font-style:normal;color:var(--champagne)}
+h1 em{font-style:normal;color:var(--champagne)}
 p{margin:0}
 ::selection{background:rgba(198,161,106,.35);color:var(--marfim)}
 :focus-visible{outline:2px solid var(--champagne);outline-offset:3px;border-radius:4px}
@@ -69,7 +69,7 @@ p{margin:0}
 
 /* ---------- topo ---------- */
 .topo{position:fixed;inset:0 0 auto;z-index:50;transition:background-color .4s ease,border-color .4s ease;border-bottom:1px solid transparent}
-.topo.rolou{background:rgba(31,9,11,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:var(--linha)}
+.topo.rolou{background:rgba(31,14,8,.97);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:var(--linha)}
 .topo .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:24px}
 .marca img{height:34px;width:auto}
 .menu{display:flex;align-items:center;gap:34px}
@@ -80,195 +80,93 @@ p{margin:0}
 .abrir-menu svg{width:20px;height:20px}
 
 /* ---------- abertura ---------- */
-.abertura{position:relative;padding:150px 0 110px;overflow:hidden;background:radial-gradient(120% 80% at 85% 10%,rgba(198,161,106,.10),transparent 60%),var(--vinho-profundo)}
-.abertura .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(40px,6vw,90px);align-items:center}
-.abertura h1{font-size:clamp(40px,5.8vw,72px);font-weight:600;margin-top:22px}
-.abertura .lead{margin-top:28px}
-.acoes{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
-.nota-acao{margin-top:18px;font-size:13px;color:rgba(213,201,199,.7)}
-
+.abertura{position:relative;padding:150px 0 110px;overflow:hidden;background:var(--vinho-profundo)}
+.abertura .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(44px,6vw,90px);align-items:center}
+.abertura h1{font-size:clamp(42px,6vw,78px);line-height:1.06}
+.abertura .lead{margin-top:24px;max-width:420px}
+.acoes{display:flex;flex-wrap:wrap;align-items:center;gap:18px 30px;margin-top:38px}
 .telas{position:relative;padding:0 0 10% 0}
 .notebook{position:relative}
-.notebook .tela{border-radius:14px 14px 4px 4px;padding:10px;background:#120405;border:1px solid rgba(244,238,232,.10);box-shadow:0 50px 90px -40px rgba(0,0,0,.9)}
-.notebook video{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:5px;background:#0d0203}
-.notebook .base{height:14px;margin:0 -5%;background:linear-gradient(#2a1215,#140607);border-radius:0 0 14px 14px;border:1px solid rgba(244,238,232,.08);border-top:none}
-.celular{position:absolute;right:-2%;bottom:0;width:27%;padding:7px;border-radius:30px;background:#0d0203;border:1px solid rgba(244,238,232,.16);box-shadow:-30px 40px 70px -30px rgba(0,0,0,.95)}
+.notebook .tela{border-radius:14px 14px 4px 4px;padding:10px;background:#120805;border:1px solid rgba(244,238,232,.10);box-shadow:0 50px 90px -40px rgba(0,0,0,.9)}
+.notebook video{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:5px;background:#0d0704}
+.notebook .base{height:14px;margin:0 -5%;background:linear-gradient(#2a1710,#140a06);border-radius:0 0 14px 14px;border:1px solid rgba(244,238,232,.08);border-top:none}
+.celular{position:absolute;right:-2%;bottom:0;width:27%;padding:7px;border-radius:30px;background:#0d0704;border:1px solid rgba(244,238,232,.16);box-shadow:-30px 40px 70px -30px rgba(0,0,0,.95)}
 .celular video{width:100%;aspect-ratio:390/844;object-fit:cover;border-radius:23px;background:#e9ece7}
 
 /* ---------- seções ---------- */
-.secao{padding:clamp(80px,11vw,140px) 0}
-.secao-alt{background:var(--vinho)}
-.cabeca{max-width:760px}
-.cabeca h2{font-size:clamp(32px,4.6vw,54px);margin-top:18px}
-.cabeca .lead{margin-top:24px}
+main h2{font-size:clamp(32px,4.4vw,56px);max-width:15em}
+.secao{padding:clamp(84px,11vw,150px) 0}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(44px,7vw,110px);align-items:start}
+.duas .lead{margin-top:22px;max-width:400px}
 
-/* faixa do problema */
-.problema{padding:clamp(70px,9vw,110px) 0;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);background:var(--vinho)}
-.problema .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(36px,6vw,90px);align-items:end}
-.problema h2{font-size:clamp(30px,4.2vw,48px)}
-.problema p{color:var(--cinza);font-weight:300;font-size:18px}
+/* vídeo grande */
+#exemplos{scroll-margin-top:90px}
+.cinema{padding:clamp(20px,4vw,50px) 0 0}
+.cinema figure{margin:clamp(28px,3.4vw,46px) 0 0}
+.filme{aspect-ratio:2.15;border-radius:18px;overflow:hidden;background:#0d0704}
+.filme video{width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
+figcaption,.nota-ex{margin-top:16px;font-size:14px;color:rgba(216,207,194,.75)}
 
-/* sites */
-.reune{display:grid;grid-template-columns:repeat(5,1fr);margin:70px 0 0;padding:0;border-top:1px solid var(--linha)}
-.reune li{list-style:none;padding:28px 22px 0 0}
-.reune li+li{padding-left:22px;border-left:1px solid var(--linha)}
-.reune b{display:block;font-family:var(--serif);font-size:21px;font-weight:600;color:var(--marfim)}
-.reune span{display:block;margin-top:8px;font-size:15px;color:rgba(213,201,199,.82);line-height:1.6}
-.ganhos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px}
-.ganho{display:flex;gap:16px;align-items:flex-start;padding:24px;border-radius:18px;background:var(--bloco);border:1px solid var(--linha)}
-.ganho svg{flex:none;width:26px;height:26px;color:var(--champagne);margin-top:2px}
-.ganho p{font-size:15.5px;color:var(--cinza);line-height:1.6}
-.ganho strong{display:block;color:var(--marfim);font-weight:600;margin-bottom:2px}
-.frase{margin-top:70px;font-family:var(--serif);font-size:clamp(24px,3vw,34px);line-height:1.25}
+/* formatos em lista */
+.lista{margin:0}
+.lista div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:21px 0;border-bottom:1px solid var(--linha)}
+.lista div:first-child{padding-top:6px}
+.lista dt{font-family:var(--serif);font-weight:600;font-size:clamp(20px,2vw,25px);line-height:1.2}
+.lista dd{margin:0;font-size:16px;color:var(--cinza);white-space:nowrap}
 
-/* formatos */
-.formatos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:64px}
-.formato{display:flex;flex-direction:column;padding:34px 30px 30px;border-radius:22px;background:var(--bloco);border:1px solid var(--linha);transition:border-color .4s ease,transform .5s var(--ease)}
-.formato:hover{border-color:var(--linha-forte);transform:translateY(-3px)}
-.formato .num{font-family:var(--serif);font-size:15px;color:var(--champagne)}
-.formato h3{font-size:26px;margin-top:14px}
-.formato p{margin-top:14px;font-size:15.5px;color:var(--cinza);line-height:1.65;flex:1}
-.formato .prazo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:28px;padding-top:18px;border-top:1px solid var(--linha);font-size:13px;color:rgba(213,201,199,.7)}
-.formato .prazo b{font-size:15px;color:var(--marfim);font-weight:600;white-space:nowrap}
-.observacao{margin-top:26px;font-size:14px;color:rgba(213,201,199,.7)}
-
-/* exemplos em vídeo */
-.exemplos{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;margin-top:64px;align-items:start}
-.exemplo{margin:0}
-.moldura{border-radius:16px;overflow:hidden;background:#120405;border:1px solid rgba(244,238,232,.10);box-shadow:0 40px 80px -45px rgba(0,0,0,.9);transition:border-color .4s ease,transform .6s var(--ease)}
-.exemplos .exemplo:hover .moldura{border-color:var(--linha-forte);transform:translateY(-3px)}
-.barra{display:flex;align-items:center;gap:7px;height:32px;padding:0 14px;border-bottom:1px solid rgba(244,238,232,.07)}
-.barra i{width:8px;height:8px;border-radius:50%;background:rgba(244,238,232,.16)}
-.moldura video{width:100%;aspect-ratio:16/10;object-fit:cover;background:#0d0203}
-.exemplo figcaption{padding:20px 2px 0}
-.exemplo h3{font-size:22px;margin-top:8px}
-.exemplo figcaption p:not(.rotulo){margin-top:8px;font-size:15px;color:rgba(213,201,199,.82);line-height:1.6;max-width:520px}
-
-/* serviços de apoio */
-.apoio{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:64px}
-.servico{display:flex;flex-direction:column;padding:34px 32px 32px;border-radius:22px;background:var(--bloco);border:1px solid var(--linha)}
-.icone{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--linha-forte);color:var(--champagne)}
-.icone svg{width:24px;height:24px}
-.servico h3{font-size:26px;margin-top:22px}
-.servico p{margin-top:12px;font-size:15.5px;color:var(--cinza);line-height:1.65}
-.servico .exemplo-frase{margin-top:18px;padding-left:16px;border-left:2px solid var(--champagne);font-family:var(--sans);font-style:normal;font-size:16px;color:var(--marfim);line-height:1.5}
-.servico .link-seta{margin-top:26px;align-self:flex-start}
-.servico-largo{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4vw,56px);align-items:center}
-.servico-largo .texto{display:flex;flex-direction:column}
-.servico-largo .moldura{box-shadow:0 30px 60px -40px rgba(0,0,0,.9)}
-.servico-largo .legenda{padding:12px 2px 0;font-size:13px;color:rgba(213,201,199,.65)}
-
-/* para quem */
-.perfis{display:grid;grid-template-columns:repeat(3,1fr);margin-top:64px;background:var(--bloco);border:1px solid var(--linha);border-radius:22px;overflow:hidden}
-.perfil{padding:34px 30px}
-.perfil+.perfil{border-left:1px solid var(--linha)}
-.perfil h3{font-size:24px}
-.perfil>p{margin-top:12px;font-size:15.5px;color:var(--cinza);line-height:1.65}
-.perfil ul{margin:24px 0 0;padding:20px 0 0;border-top:1px solid var(--linha);list-style:none}
-.perfil li{position:relative;padding-left:20px;font-size:14.5px;color:rgba(213,201,199,.85);line-height:1.5}
-.perfil li+li{margin-top:10px}
-.perfil li::before{content:'';position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;border:1px solid var(--champagne)}
+/* rotina: faixa clara com abas */
+.clara{background:var(--marfim);color:var(--vinho-profundo)}
+.clara .link-seta{color:var(--vinho-profundo);border-color:var(--champagne)}
+.clara .nota-ex{color:#685B4E}
+.abas{display:flex;gap:clamp(22px,3vw,44px);margin-top:clamp(30px,4vw,50px);border-bottom:1px solid rgba(31,14,8,.16)}
+.abas button{min-height:48px;padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#685B4E;font:600 17px/1.2 var(--sans);cursor:pointer;transition:color .2s ease,border-color .2s ease}
+.abas button:hover{color:var(--vinho-profundo)}
+.abas button[aria-selected=true]{color:var(--vinho-profundo);border-color:var(--champagne)}
+.clara :focus-visible{outline-color:var(--vinho-profundo)}
+.painel{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.6fr);gap:clamp(30px,5vw,80px);align-items:center;margin-top:clamp(30px,4vw,52px)}
+.painel[hidden]{display:none}
+.painel:not([hidden]){animation:painel-entra .45s var(--ease)}
+@keyframes painel-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.painel h3{font-size:clamp(25px,2.7vw,36px);line-height:1.18}
+.painel .link-seta{margin-top:24px;font-size:16px}
+.recorte{border-radius:14px;overflow:hidden;border:1px solid rgba(31,14,8,.12);background:#f4f5f7;cursor:zoom-in}
+.recorte img{width:100%;height:auto}
 
 /* como funciona */
-.etapas{display:grid;grid-template-columns:repeat(4,1fr);margin:70px 0 0;padding:0;list-style:none;position:relative}
-.etapas::before{content:'';position:absolute;top:7px;left:7px;right:7px;height:1px;background:var(--linha-forte)}
-.etapa{position:relative;padding:40px 26px 0 0}
-.etapa::before{content:'';position:absolute;top:0;left:0;width:15px;height:15px;border-radius:50%;background:var(--vinho-profundo);border:1px solid var(--champagne)}
-.etapa:last-child::before{background:var(--champagne)}
-.etapa .num{font-size:12px;font-weight:600;letter-spacing:.2em;color:var(--champagne)}
-.etapa h3{font-size:24px;margin-top:10px}
-.etapa p{margin-top:10px;font-size:15.5px;color:var(--cinza);line-height:1.6}
-.combinado{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:80px}
-.combinado>div{padding:30px;border-radius:20px;border:1px solid var(--linha);background:var(--bloco)}
-.combinado h3{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--champagne)}
-.combinado p{margin-top:14px;font-size:16px;color:var(--marfim);line-height:1.6}
-.combinado ul{margin:14px 0 0;padding:0;list-style:none}
-.combinado li{font-size:15.5px;line-height:1.55;color:var(--marfim);padding-left:22px;position:relative}
-.combinado li+li{margin-top:10px}
-.combinado li::before{content:'';position:absolute;left:2px;top:.4em;width:10px;height:6px;border-left:1.5px solid var(--champagne);border-bottom:1.5px solid var(--champagne);transform:rotate(-45deg)}
+.etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin:clamp(44px,5vw,70px) 0 0;padding:0;list-style:none;position:relative}
+.etapas::before{content:'';position:absolute;top:6px;left:0;right:0;height:1px;background:var(--linha-forte)}
+.etapas li{position:relative;padding-top:36px}
+.etapas li::before{content:'';position:absolute;top:0;left:0;width:13px;height:13px;border-radius:50%;background:var(--champagne)}
+.etapas h3{font-size:24px}
+.etapas p{margin-top:8px;font-size:16.5px;color:var(--cinza);line-height:1.55}
+.duvidas{margin-top:clamp(56px,7vw,90px);border-top:1px solid var(--linha)}
+.duvidas details{border-bottom:1px solid var(--linha)}
+.duvidas summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;font-size:18px;font-weight:600;cursor:pointer;list-style:none}
+.duvidas summary::-webkit-details-marker{display:none}
+.duvidas summary::after{content:'+';font-size:26px;font-weight:300;line-height:1;color:var(--champagne)}
+.duvidas details[open] summary::after{content:'–'}
+.duvidas details>p,.duvidas ul{margin:0 0 22px;max-width:620px;color:var(--cinza)}
+.duvidas details>p+ul{margin-top:-8px}
+.duvidas ul{padding-left:20px}
+.duvidas li::marker{color:var(--champagne)}
+.duvidas li+li{margin-top:6px}
 
 /* chamada final */
-.final{padding:clamp(90px,12vw,150px) 0;text-align:center;background:radial-gradient(80% 90% at 50% 100%,rgba(198,161,106,.12),transparent 70%),var(--vinho);border-top:1px solid var(--linha)}
-.final h2{font-size:clamp(34px,5vw,60px)}
-.final .lead{margin:24px auto 0}
-.final .acoes{justify-content:center}
-.final .simbolo{width:46px;height:auto;margin:0 auto 34px}
+.final{padding:clamp(90px,12vw,160px) 0;background:var(--vinho-medio);text-align:center}
+.final h2{margin:0 auto}
+.final .lead{margin:20px auto 36px}
 
 /* rodapé */
-.rodape{padding:64px 0 40px;border-top:1px solid var(--linha);background:var(--vinho-profundo)}
-.rodape .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:56px;align-items:start}
-.rodape .logo-principal{width:140px;height:auto}
-.rodape p{font-size:14px;color:rgba(213,201,199,.75);max-width:360px;line-height:1.6}
-.rodape nav{display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--cinza)}
+.rodape{padding:44px 0 40px}
+.rodape .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px}
+.rodape img{height:34px;width:auto}
+.rodape nav{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:15px;color:var(--cinza)}
+.rodape nav a{padding:8px 0}
 .rodape nav a:hover{color:var(--champagne)}
-.rodape .fim{grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:28px;border-top:1px solid var(--linha);font-size:12.5px;color:rgba(213,201,199,.55)}
-
-
-/* faixa dos quatro serviços logo abaixo do topo */
-.faixa{border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);background:var(--vinho)}
-.faixa .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
-.faixa a{display:flex;align-items:center;gap:14px;padding:26px 22px;transition:background-color .3s ease}
-.faixa a+a{border-left:1px solid var(--linha)}
-.faixa a:hover{background:var(--bloco)}
-.faixa .icone{width:44px;height:44px;flex:none}
-.faixa .icone svg{width:21px;height:21px}
-.faixa b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;color:var(--marfim)}
-.faixa small{display:block;font-size:13.5px;color:rgba(213,201,199,.75);line-height:1.4}
-
-/* grade de tipos (sites, sistemas, agentes) */
-.tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:64px}
-.tipos .formato{padding:28px 26px 24px}
-.tipos .formato h3{font-size:22px}
-.tipos-3{grid-template-columns:repeat(3,1fr)}
-.tipos-2{grid-template-columns:repeat(2,1fr)}
-
-/* figuras de exemplo (imagem ou vídeo em moldura) */
-.moldura img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#f4f5f7}
-.galeria{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:64px}
-.galeria .exemplo:first-child{grid-column:1 / -1}
-.galeria figcaption,.linha-auto figcaption{padding:16px 2px 0}
-.nota-ex{margin-top:22px;font-size:13px;color:rgba(213,201,199,.6)}
-
-/* o que um sistema pode ter */
-.recursos{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:70px;border:1px solid var(--linha);border-radius:22px;overflow:hidden;background:var(--bloco)}
-.recurso{display:flex;gap:16px;padding:26px 26px}
-.recurso:nth-child(n+4){border-top:1px solid var(--linha)}
-.recurso:not(:nth-child(3n+1)){border-left:1px solid var(--linha)}
-.recurso svg{width:24px;height:24px;flex:none;color:var(--champagne);margin-top:2px}
-.recurso b{display:block;color:var(--marfim);font-weight:600;font-size:16px}
-.recurso span{display:block;margin-top:4px;font-size:14.5px;color:var(--cinza);line-height:1.55}
-.sub-titulo{margin-top:80px;font-family:var(--serif);font-size:clamp(24px,2.6vw,30px);font-weight:600}
-
-/* automações: linhas alternadas de imagem e texto */
-.linha-auto{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(30px,5vw,70px);align-items:center;margin-top:80px}
-.linha-auto.inverte{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
-.linha-auto.inverte .texto{order:-1}
-.linha-auto .texto h3{font-size:clamp(26px,3vw,34px);margin-top:12px}
-.linha-auto .texto>p:not(.rotulo){margin-top:14px;font-size:16.5px;color:var(--cinza);line-height:1.7}
-.marcas{margin:22px 0 0;padding:0;list-style:none}
-.marcas li{position:relative;padding-left:22px;font-size:15.5px;line-height:1.5;color:var(--marfim)}
-.marcas li+li{margin-top:10px}
-.marcas li::before{content:'';position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--champagne)}
-.prazo-linha{display:inline-flex;gap:10px;margin-top:24px;padding:8px 16px;border:1px solid var(--linha-forte);border-radius:999px;font-size:13.5px;color:var(--cinza)}
-.prazo-linha b{color:var(--marfim);font-weight:600}
-.cta-servico{margin-top:70px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:30px 34px;border-radius:22px;background:var(--bloco);border:1px solid var(--linha)}
-.cta-servico p{font-family:var(--serif);font-size:clamp(20px,2.2vw,26px);color:var(--marfim);margin:0;max-width:640px}
-
-/* agentes */
-.agente-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(30px,5vw,64px);align-items:center;margin-top:64px}
-.agente-grid .formato+.formato{margin-top:18px}
-
-/* planilhas e agenda (bloco compacto) */
-.compacto{padding:clamp(60px,8vw,90px) 0}
-.compacto .servico{flex-direction:row;align-items:center;gap:32px;flex-wrap:wrap}
-.compacto .servico .texto{flex:1 1 380px}
-.compacto .servico .exemplo-frase{flex:1 1 300px;margin:0}
-
-/* contrato e pagamento */
-.combinado.quatro{grid-template-columns:1fr 1fr}
+.rodape small{flex-basis:100%;font-size:13px;color:rgba(216,207,194,.65)}
 
 /* ---------- perguntas antes do WhatsApp ---------- */
-.funil{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,4,6,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.funil{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,8,5,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .funil.aberto{display:flex}
 .funil-caixa{position:relative;width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:34px 34px 30px;border-radius:28px;background:var(--vinho);border:1px solid var(--linha-forte);box-shadow:0 40px 90px -30px rgba(0,0,0,.9)}
 .funil-fechar{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid var(--linha);background:transparent;color:var(--cinza);font-size:20px;line-height:1;cursor:pointer}
@@ -278,41 +176,23 @@ p{margin:0}
 .funil-pontos i.feito{background:var(--champagne)}
 .funil-pontos span{flex:1;height:1px;background:var(--linha-forte)}
 .funil h3{font-size:clamp(24px,3vw,30px);margin-top:10px}
-.funil .dica{margin-top:8px;font-size:14px;color:rgba(213,201,199,.75)}
+.funil .dica{margin-top:8px;font-size:14px;color:rgba(216,207,194,.75)}
 .opcoes{display:flex;flex-direction:column;gap:10px;margin-top:22px}
 .opcao{width:100%;text-align:left;padding:15px 18px;border-radius:14px;border:1px solid var(--linha);background:var(--bloco);color:var(--marfim);font:500 16px/1.4 var(--sans);cursor:pointer;transition:border-color .2s ease,background-color .2s ease}
 .opcao:hover,.opcao:focus-visible{border-color:var(--champagne)}
-.opcao.marcada{border-color:var(--champagne);background:#563040}
+.opcao.marcada{border-color:var(--champagne);background:#5A3A26}
 .funil-nome{width:100%;margin-top:22px;padding:15px 18px;border-radius:14px;border:1px solid var(--linha-forte);background:var(--vinho-profundo);color:var(--marfim);font:400 17px var(--sans)}
 .funil-nome:focus{outline:none;border-color:var(--champagne)}
 .funil-rodape{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;font-size:14px}
 .funil-rodape button.link{background:none;border:0;color:var(--cinza);font:500 14px var(--sans);cursor:pointer;padding:6px 0}
 .funil-rodape button.link:hover{color:var(--champagne)}
-.funil-rodape a{color:rgba(213,201,199,.7);border-bottom:1px solid var(--linha)}
+.funil-rodape a{color:rgba(216,207,194,.7);border-bottom:1px solid var(--linha)}
 .funil .btn{margin-top:18px;width:100%}
-.funil-resumo{margin-top:16px;font-size:13px;color:rgba(213,201,199,.7)}
+.funil-resumo{margin-top:16px;font-size:13px;color:rgba(216,207,194,.7)}
 html.funil-aberto body{overflow:hidden}
 
-/* vitrine logo no começo: as telas de exemplo como gancho visual */
-.vitrine{padding:clamp(56px,7vw,90px) 0 clamp(64px,8vw,100px);background:var(--vinho-profundo)}
-.vitrine-topo{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:34px}
-.vitrine-topo h2{font-size:clamp(28px,3.6vw,42px);margin-top:14px}
-.vitrine-topo p{max-width:380px;font-size:15px;color:rgba(213,201,199,.75)}
-.vitrine-grade{display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:auto auto;gap:18px}
-.vit{position:relative;display:block;border-radius:16px;overflow:hidden;background:#120405;border:1px solid rgba(244,238,232,.10);box-shadow:0 30px 60px -36px rgba(0,0,0,.9);transition:border-color .4s ease,transform .6s var(--ease)}
-.vit:hover{border-color:var(--linha-forte);transform:translateY(-3px)}
-.vit:first-child{grid-row:1 / 3}
-.vit img{display:block;width:100%;height:100%;aspect-ratio:16/10;object-fit:cover;object-position:left top;background:#f4f5f7}
-.vit:first-child img{aspect-ratio:auto;min-height:100%}
-.vit figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 14px;background:linear-gradient(transparent,rgba(20,5,8,.92) 62%);display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
-.vit figcaption b{display:block;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--marfim);line-height:1.2}
-.vit figcaption small{display:block;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--champagne);margin-bottom:4px}
-.vit figcaption i{font-style:normal;color:var(--champagne);font-size:18px}
-.vit:first-child figcaption b{font-size:22px}
-
 /* imagem em tela cheia */
-.vit,.moldura img{cursor:zoom-in}
-.lb{position:fixed;inset:0;z-index:180;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(12,3,5,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:64px 72px 24px}
+.lb{position:fixed;inset:0;z-index:180;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(12,6,4,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:64px 72px 24px}
 .lb.aberto{display:flex;animation:lb-entra .25s ease-out}
 @keyframes lb-entra{from{opacity:0}to{opacity:1}}
 .lb figure{margin:0;display:flex;flex-direction:column;align-items:center;max-width:100%;max-height:100%;min-height:0}
@@ -321,10 +201,10 @@ html.funil-aberto body{overflow:hidden}
 .lb figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 16px;margin-top:18px;text-align:center}
 .lb figcaption small{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--champagne)}
 .lb figcaption b{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--marfim)}
-.lb figcaption .cont{font-size:13px;color:rgba(213,201,199,.6)}
-.lb-dica{display:none;width:100%;font-size:12.5px;color:rgba(213,201,199,.55)}
+.lb figcaption .cont{font-size:13px;color:rgba(216,207,194,.6)}
+.lb-dica{display:none;width:100%;font-size:12.5px;color:rgba(216,207,194,.55)}
 .lb figcaption a{font-size:14px;font-weight:600;color:var(--champagne);border-bottom:1px solid var(--linha-forte)}
-.lb button{position:absolute;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--linha-forte);background:rgba(31,9,11,.7);color:var(--marfim);font-size:24px;line-height:1;cursor:pointer;transition:border-color .2s ease,color .2s ease}
+.lb button{position:absolute;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--linha-forte);background:rgba(31,14,8,.7);color:var(--marfim);font-size:24px;line-height:1;cursor:pointer;transition:border-color .2s ease,color .2s ease}
 .lb button:hover{border-color:var(--champagne);color:var(--champagne)}
 .lb .lb-fechar{top:14px;right:14px}
 .lb .lb-ant{left:14px;top:50%;translate:0 -50%}
@@ -346,34 +226,13 @@ html.lb-aberto body{overflow:hidden}
 
 /* ---------- telas menores ---------- */
 @media (max-width:1000px){
-  .abertura .wrap{grid-template-columns:1fr}
+  .abertura .wrap,.duas,.painel{grid-template-columns:minmax(0,1fr)}
   .telas{max-width:640px}
-  .reune{grid-template-columns:1fr 1fr}
-  .reune li,.reune li+li{padding:24px 0;border-left:none;border-bottom:1px solid var(--linha)}
-  .reune li:nth-child(odd){padding-right:20px}
-  .reune li:nth-child(even){padding-left:20px;border-left:1px solid var(--linha)}
-  .ganhos,.formatos,.combinado{grid-template-columns:1fr}
-  .exemplos{grid-template-columns:1fr;gap:48px}
-  .servico-largo{grid-template-columns:1fr}
-  .perfis{grid-template-columns:1fr}
-  .perfil+.perfil{border-left:none;border-top:1px solid var(--linha)}
-  .etapas{grid-template-columns:1fr 1fr;row-gap:44px}
-  .etapas::before{display:none}
-  .problema .wrap{grid-template-columns:1fr;align-items:start}
-  .faixa .wrap{grid-template-columns:1fr 1fr;padding:0}
-  .faixa a:nth-child(3){border-left:none}
-  .vitrine-grade{grid-template-columns:1fr 1fr}
-  .vit:first-child{grid-row:auto;grid-column:1 / -1}
-  .vit:first-child img{aspect-ratio:16/10}
-  .faixa a:nth-child(n+3){border-top:1px solid var(--linha)}
-  .tipos-3,.tipos-2,.galeria,.agente-grid,.linha-auto,.combinado.quatro{grid-template-columns:1fr}
-  .linha-auto.inverte{grid-template-columns:1fr}
-  .linha-auto.inverte .texto{order:0}
-  .recursos{grid-template-columns:1fr 1fr}
-  .recurso:nth-child(n){border-left:none;border-top:1px solid var(--linha)}
-  .recurso:nth-child(-n+2){border-top:none}
-  .recurso:nth-child(even){border-left:1px solid var(--linha)}
-  .rodape .wrap{grid-template-columns:1fr;gap:30px}
+  .etapas{grid-template-columns:minmax(0,1fr);gap:0}
+  .etapas::before{top:8px;bottom:40px;left:6px;right:auto;width:1px;height:auto}
+  .etapas li{padding:0 0 30px 38px}
+  .etapas li:last-child{padding-bottom:0}
+  .etapas li::before{top:8px}
 }
 @media (max-width:1120px){
   .menu{position:fixed;inset:76px 0 auto;flex-direction:column;align-items:stretch;gap:0;padding:8px var(--gut) 26px;background:var(--vinho-profundo);border-bottom:1px solid var(--linha);box-shadow:0 30px 60px -20px rgba(0,0,0,.8);transform:translateY(-12px);opacity:0;visibility:hidden;transition:opacity .3s ease,transform .3s ease,visibility .3s}
@@ -384,37 +243,25 @@ html.lb-aberto body{overflow:hidden}
   .topo.menu-aberto{background:var(--vinho-profundo);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media (max-width:620px){
-  body{font-size:16px}
+  body{font-size:17px}
   .marca img{height:30px}
-  .abertura{padding:118px 0 70px}
-  .acoes .btn{flex:1 1 100%}
-  .apoio{grid-template-columns:1fr}
-  .servico,.formato,.perfil{padding:28px 24px}
-  .reune{grid-template-columns:1fr}
-  .reune li:nth-child(n){padding:20px 0;border-left:none}
-  .etapas{grid-template-columns:1fr;row-gap:36px}
-  .faixa .wrap{grid-template-columns:1fr}
-  .vitrine-topo{flex-direction:column;align-items:flex-start}
-  .vitrine-grade{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 calc(var(--gut) * -1);padding:0 var(--gut) 8px;scrollbar-width:none}
-  .vitrine-grade::-webkit-scrollbar{display:none}
-  .vit{flex:0 0 84%;scroll-snap-align:start}
-  .vit:first-child img{aspect-ratio:16/10}
-  .faixa a+a,.faixa a:nth-child(3){border-left:none;border-top:1px solid var(--linha)}
-  .faixa a{padding:18px var(--gut)}
-  .recursos{grid-template-columns:1fr}
-  .recurso:nth-child(n){border-left:none;border-top:1px solid var(--linha)}
-  .recurso:first-child{border-top:none}
+  .abertura{padding:124px 0 76px}
+  .abertura .btn{flex:1 1 100%}
   .funil{padding:0;align-items:flex-end}
   .funil-caixa{width:100%;max-height:92vh;border-radius:26px 26px 0 0;padding:28px 22px 26px}
-  .cta-servico{padding:26px 22px}
-  .etapas::before{display:block;top:8px;bottom:8px;left:7px;right:auto;width:1px;height:auto}
-  .etapa{padding:0 0 0 40px}
-  .etapa::before{top:3px}
   .celular{width:31%;right:-1%;border-radius:22px;padding:5px}
   .celular video{border-radius:17px}
+  .cinema figure{margin-inline:calc(var(--gut) * -1)}
+  .filme{border-radius:0;aspect-ratio:2.1}
+  .cinema figcaption{padding:0 var(--gut)}
+  .abas{gap:0;justify-content:space-between}
+  .abas button{font-size:16px}
+  /* no celular a tela de exemplo aparece ampliada num trecho legível */
+  .recorte{aspect-ratio:1/.66}
+  .recorte img{width:var(--w);max-width:none;margin:var(--y) 0 0 var(--x)}
 }
 /* ---------- abertura animada: o N gira com luz, depois entram o nome e a frase ---------- */
-.intro{position:fixed;inset:0;z-index:200;display:none;place-items:center;overflow:hidden;background:radial-gradient(70% 60% at 50% 50%,#2B1014 0%,var(--vinho-profundo) 72%)}
+.intro{position:fixed;inset:0;z-index:200;display:none;place-items:center;overflow:hidden;background:radial-gradient(70% 60% at 50% 50%,#2B160E 0%,var(--vinho-profundo) 72%)}
 html.intro-ativa .intro{display:grid}
 html.intro-ativa body{overflow:hidden}
 .intro.saindo{animation:intro-sai .6s cubic-bezier(.7,0,.2,1) forwards}
@@ -436,7 +283,7 @@ html.intro-ativa body{overflow:hidden}
 @keyframes nome-entra{to{opacity:1;clip-path:inset(0 0 0 0)}}
 .intro-texto .frase-img{width:102%;max-width:none;height:auto;opacity:0;transform:translateY(8px);animation:frase-entra .45s ease-out 2s forwards}
 @keyframes frase-entra{to{opacity:1;transform:none}}
-.intro-pular{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));translate:-50% 0;padding:10px 18px;border:0;background:none;font:500 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(213,201,199,.6);cursor:pointer;opacity:0;animation:frase-entra .4s ease-out .5s forwards}
+.intro-pular{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));translate:-50% 0;padding:10px 18px;border:0;background:none;font:500 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:rgba(216,207,194,.6);cursor:pointer;opacity:0;animation:frase-entra .4s ease-out .5s forwards}
 .intro-pular:hover{color:var(--champagne)}
 
 /* brilho que fica no canto do topo depois da abertura */
@@ -474,11 +321,8 @@ html.intro-ativa:not(.intro-libera) .abertura .wrap{opacity:0;transform:translat
     </button>
     <nav class="menu" id="menu" aria-label="Principal">
       <a href="#sites">Sites</a>
-      <a href="#sistemas">Sistemas</a>
-      <a href="#automacao">Automação</a>
-      <a href="#agentes">Agentes com IA</a>
+      <a href="#rotina">Sistemas e automação</a>
       <a href="#processo">Como funciona</a>
-      <a href="#contato">Contato</a>
       <a data-funil class="btn btn-principal" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20um%20site%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero meu site</a>
     </nav>
   </div>
@@ -491,25 +335,21 @@ html.intro-ativa:not(.intro-libera) .abertura .wrap{opacity:0;transform:translat
   <div class="brilho-canto" aria-hidden="true"></div>
   <div class="wrap">
     <div>
-      <p class="rotulo">Criação de sites</p>
       <h1>Seu negócio merece um site <em>à altura.</em></h1>
-      <p class="lead">Sites sob medida, desenhados primeiro para o celular. E, por trás deles, sistemas internos, automações e atendimento com IA, para o seu negócio funcionar tão bem por dentro quanto aparece por fora.</p>
+      <p class="lead">Feito sob medida, abre rápido e funciona bem no celular.</p>
       <div class="acoes">
-        <a data-funil class="btn btn-principal" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20um%20site%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">
-          Quero meu site
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <a data-funil class="btn btn-principal" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20um%20site%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero meu site
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
-        <a class="btn btn-linha" href="#exemplos">Ver exemplos</a>
+        <a class="link-seta" href="#exemplos">Ver um exemplo</a>
       </div>
-      <p class="nota-acao">Seis perguntas rápidas e você cai direto no nosso WhatsApp, sem compromisso.</p>
     </div>
-
     <div class="telas" aria-hidden="true">
       <div class="notebook">
         <div class="tela">
-          <video muted loop playsinline preload="metadata" poster="assets/projetos/orbita.jpg">
-            <source src="assets/projetos/orbita.webm" type="video/webm">
-            <source src="assets/projetos/orbita.mp4" type="video/mp4">
+          <video muted loop playsinline preload="metadata" poster="assets/projetos/torno.jpg">
+            <source src="assets/projetos/torno.webm" type="video/webm">
+            <source src="assets/projetos/torno.mp4" type="video/mp4">
           </video>
         </div>
         <div class="base"></div>
@@ -524,429 +364,91 @@ html.intro-ativa:not(.intro-libera) .abertura .wrap{opacity:0;transform:translat
   </div>
 </section>
 
-<!-- OS QUATRO SERVIÇOS -->
-<nav class="faixa" aria-label="O que fazemos">
+<!-- EXEMPLO -->
+<section class="cinema" id="exemplos">
   <div class="wrap">
-    <a href="#sites"><span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18M6.5 6.8h.01M9 6.8h.01"/></svg></span><span><b>Sites</b><small>Do link da bio à loja virtual</small></span></a>
-    <a href="#sistemas"><span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/><path d="M12.5 13h5M12.5 16h3.5"/></svg></span><span><b>Sistemas internos</b><small>A operação num lugar só</small></span></a>
-    <a href="#automacao"><span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3.5v3.6h-3.6M5.5 20.5v-3.6h3.6"/></svg></span><span><b>Automações</b><small>Tarefas que se fazem sozinhas</small></span></a>
-    <a href="#agentes"><span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5l1.2-3.6A8 8 0 1 1 8.4 19z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg></span><span><b>Agentes com IA</b><small>Atendimento a qualquer hora</small></span></a>
-  </div>
-</nav>
-
-<!-- VITRINE: exemplos logo no começo -->
-<section class="vitrine" id="vitrine" aria-labelledby="vitrine-titulo">
-  <div class="wrap">
-    <div class="vitrine-topo">
-      <div><p class="rotulo">O que criamos</p><h2 id="vitrine-titulo">Veja na tela como <em>funciona.</em></h2></div>
-      <p>Sistemas, automações e atendimento com IA, em telas de exemplo com empresas fictícias. Toque em uma tela para abrir em tela cheia.</p>
-    </div>
-    <div class="vitrine-grade">
-      <a class="vit" href="#sistemas"><figure style="margin:0;height:100%"><img src="assets/exemplos/sis-agenda.webp" alt="Tela de exemplo de sistema: agenda do dia de uma clínica de estética" width="1600" height="1000" decoding="async"><figcaption><span><small>Sistema interno</small><b>Agenda e clientes de uma clínica</b></span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></i></figcaption></figure></a>
-      <a class="vit" href="#agentes"><figure style="margin:0;height:100%"><img src="assets/exemplos/agente.webp" alt="Tela de exemplo: agente com IA marcando um horário pelo WhatsApp" width="1600" height="1000" decoding="async"><figcaption><span><small>Agente com IA</small><b>Atendimento no WhatsApp</b></span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></i></figcaption></figure></a>
-      <a class="vit" href="#automacao"><figure style="margin:0;height:100%"><img src="assets/exemplos/auto-dados.webp" alt="Tela de exemplo: automação que leva o pedido do site para a planilha" width="1600" height="1000" decoding="async"><figcaption><span><small>Automação</small><b>Pedido do site direto na planilha</b></span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></i></figcaption></figure></a>
-      <a class="vit" href="#sistemas"><figure style="margin:0;height:100%"><img src="assets/exemplos/sis-loja.webp" alt="Tela de exemplo de sistema: vendas e estoque de uma loja" width="1600" height="1000" decoding="async"><figcaption><span><small>Sistema interno</small><b>Vendas e estoque de uma loja</b></span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></i></figcaption></figure></a>
-      <a class="vit" href="#automacao"><figure style="margin:0;height:100%"><img src="assets/exemplos/auto-criacao.webp" alt="Tela de exemplo: contrato gerado e enviado automaticamente" width="1600" height="1000" decoding="async"><figcaption><span><small>Automação</small><b>Contrato pronto e enviado</b></span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></i></figcaption></figure></a>
-    </div>
-  </div>
-</section>
-
-<!-- O PROBLEMA -->
-<section class="problema">
-  <div class="wrap">
-    <h2 class="revela">Seu negócio é melhor do que o seu site <em>mostra.</em></h2>
-    <p class="revela">Clientes satisfeitos, trabalho bem feito e nenhum lugar que mostre isso. Quem chega pelo Instagram ou por indicação procura um endereço que explique o que você faz e facilite o contato. É isso que o NEXO cria.</p>
+    <h2 class="revela">Também com vídeo, movimento e 3D.</h2>
+    <figure class="revela">
+      <div class="filme"><video muted loop playsinline preload="none" poster="assets/projetos/orbita.jpg" aria-label="Vídeo curto do site Órbita 33: o toca-discos em 3D se move conforme a página rola">
+        <source src="assets/projetos/orbita.webm" type="video/webm">
+        <source src="assets/projetos/orbita.mp4" type="video/mp4">
+      </video></div>
+      <figcaption>Órbita 33, site de exemplo criado pelo NEXO.</figcaption>
+    </figure>
   </div>
 </section>
 
 <!-- SITES -->
 <section class="secao" id="sites">
-  <div class="wrap">
-    <div class="cabeca revela">
-      <p class="rotulo">Foco principal</p>
-      <h2>O site que criamos para o <em>seu negócio.</em></h2>
-      <p class="lead">Feito sob medida e desenhado primeiro para o celular, porque é por ele que a maior parte das visitas chega.</p>
+  <div class="wrap duas">
+    <div class="revela">
+      <h2>O link da bio passa a ser o seu endereço.</h2>
+      <p class="lead">Você escolhe o ponto de partida. O resto é desenhado para o seu negócio.</p>
     </div>
-
-    <ol class="reune revela" aria-label="O que o site reúne">
-      <li><b>Início</b><span>Quem você é, o que faz e o botão de contato.</span></li>
-      <li><b>Sobre</b><span>Formação, experiência e forma de trabalhar.</span></li>
-      <li><b>Serviços</b><span>O que você oferece, explicado passo a passo.</span></li>
-      <li><b>Conteúdos</b><span>Seu conteúdo organizado por tema e fácil de achar.</span></li>
-      <li><b>Contato</b><span>Um toque para falar com você.</span></li>
-    </ol>
-
-    <div class="ganhos">
-      <div class="ganho revela">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>
-        <p><strong>Abre rápido e funciona bem no celular</strong>Do Instagram para o seu site em um toque, com tudo no lugar.</p>
-      </div>
-      <div class="ganho revela">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5l1.2-3.6A8 8 0 1 1 8.4 19z"/><path d="M9 10.5h6M9 13.5h4"/></svg>
-        <p><strong>Contato sempre à vista</strong>O botão para falar com você aparece em toda a página.</p>
-      </div>
-      <div class="ganho revela">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
-        <p><strong>Um endereço com o seu nome</strong>Que também pode aparecer para quem pesquisa fora das redes sociais.</p>
-      </div>
-    </div>
-
-    <p class="frase revela">O link da bio passa a ser <em>o seu endereço.</em></p>
-
-    <div class="formatos tipos">
-      <article class="formato revela">
-        <span class="num">01</span>
-        <h3>Página de links</h3>
-        <p>Uma página com seus contatos, serviços e links principais, para usar na bio do Instagram.</p>
-        <div class="prazo"><span>Prazo médio de criação</span><b>1 a 2 dias</b></div>
-      </article>
-      <article class="formato revela">
-        <span class="num">02</span>
-        <h3>Site simples</h3>
-        <p>Para quem está começando ou quer uma presença clara e direta. Poucas imagens, pouco movimento e tudo o que o cliente precisa saber.</p>
-        <div class="prazo"><span>Prazo médio de criação</span><b>3 a 4 dias</b></div>
-      </article>
-      <article class="formato revela">
-        <span class="num">03</span>
-        <h3>Site intermediário</h3>
-        <p>Mais imagens, vídeos curtos e algumas animações para dar vida à página, sem perder a leveza.</p>
-        <div class="prazo"><span>Prazo médio de criação</span><b>1 a 2 semanas</b></div>
-      </article>
-      <article class="formato revela">
-        <span class="num">04</span>
-        <h3>Site institucional</h3>
-        <p>Para empresas que precisam de várias páginas: quem somos, serviços, equipe, conteúdos e contato.</p>
-        <div class="prazo"><span>Prazo médio de criação</span><b>1 a 2 semanas</b></div>
-      </article>
-      <article class="formato revela">
-        <span class="num">05</span>
-        <h3>Site com animação e 3D</h3>
-        <p>Para produtos e marcas que querem impressionar: vídeos, movimento e efeito 3D que acompanha a rolagem da página.</p>
-        <div class="prazo"><span>Prazo médio de criação</span><b>2 a 3 semanas</b></div>
-      </article>
-      <article class="formato revela">
-        <span class="num">06</span>
-        <h3>E-commerce inicial</h3>
-        <p>Uma loja virtual para começar a vender pela internet, com catálogo, carrinho e pagamento.</p>
-        <div class="prazo"><span>Prazo médio de criação</span><b>2 a 3 semanas</b></div>
-      </article>
-      <article class="formato revela">
-        <span class="num">07</span>
-        <h3>Portal ou e-commerce avançado</h3>
-        <p>Lojas maiores, área do cliente e ligação com outros sistemas. O prazo sai do escopo.</p>
-        <div class="prazo"><span>Prazo médio de criação</span><b>a combinar</b></div>
-      </article>
-    </div>
-    <p class="observacao">Os formatos são um ponto de partida. Todo site é desenhado para o negócio de quem contrata.</p>
+    <dl class="lista revela">
+      <div><dt>Página de links</dt><dd>1 a 2 dias</dd></div>
+      <div><dt>Site simples</dt><dd>3 a 4 dias</dd></div>
+      <div><dt>Site intermediário</dt><dd>1 a 2 semanas</dd></div>
+      <div><dt>Site com animação e 3D</dt><dd>2 a 3 semanas</dd></div>
+      <div><dt>Loja virtual</dt><dd>2 a 3 semanas</dd></div>
+    </dl>
   </div>
 </section>
 
-<!-- EXEMPLOS -->
-<section class="secao secao-alt" id="exemplos">
+<!-- ROTINA: sistemas, automações e agentes -->
+<section class="secao clara" id="rotina">
   <div class="wrap">
-    <div class="cabeca revela">
-      <p class="rotulo">Exemplos</p>
-      <h2>Sites criados <em>pelo NEXO.</em></h2>
-      <p class="lead">Alguns segundos de cada um, do jeito que aparecem na tela. São marcas fictícias, criadas para mostrar o que cada formato entrega.</p>
+    <h2 class="revela">E uma rotina que dá menos trabalho.</h2>
+    <div class="abas revela" role="tablist" aria-label="Serviços para a rotina">
+      <button role="tab" type="button" id="aba-sistemas" aria-controls="sistemas" aria-selected="true">Sistemas</button>
+      <button role="tab" type="button" id="aba-automacao" aria-controls="automacao" aria-selected="false" tabindex="-1">Automações</button>
+      <button role="tab" type="button" id="aba-agentes" aria-controls="agentes" aria-selected="false" tabindex="-1">Agentes com IA</button>
     </div>
-    <div class="exemplos">
-      <figure class="exemplo revela">
-        <div class="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i></div>
-          <video muted loop playsinline preload="none" poster="assets/projetos/orbita.jpg" aria-label="Vídeo curto do site Órbita 33: o toca-discos em 3D se move conforme a página rola">
-            <source src="assets/projetos/orbita.webm" type="video/webm">
-            <source src="assets/projetos/orbita.mp4" type="video/mp4">
-          </video>
+    <div class="paineis revela">
+      <div class="painel" role="tabpanel" id="sistemas" aria-labelledby="aba-sistemas">
+        <div class="texto">
+          <h3>Planilhas, agenda e controles num lugar só.</h3>
+          <a class="link-seta" data-funil="sistema" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20um%20sistema%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Criar meu sistema <span aria-hidden="true">→</span></a>
         </div>
-        <figcaption>
-          <p class="rotulo">Site com animação e 3D</p>
-          <h3>Órbita 33</h3>
-          <p>Um toca-discos apresentado como filme: a câmera percorre cada peça conforme a pessoa rola a página.</p>
-        </figcaption>
-      </figure>
-      <figure class="exemplo revela">
-        <div class="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i></div>
-          <video muted loop playsinline preload="none" poster="assets/projetos/torno.jpg" aria-label="Vídeo curto do site Torno Lento, rolando pelas peças de cerâmica">
-            <source src="assets/projetos/torno.webm" type="video/webm">
-            <source src="assets/projetos/torno.mp4" type="video/mp4">
-          </video>
+        <div class="recorte" style="--w:205%;--x:-41%;--y:-35%"><img src="assets/exemplos/sis-agenda.webp" alt="Tela de exemplo: agenda do dia de uma clínica de estética, com atendimentos confirmados e a ficha da cliente" width="1600" height="1000" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="painel" role="tabpanel" id="automacao" aria-labelledby="aba-automacao" hidden>
+        <div class="texto">
+          <h3>O pedido do site cai sozinho na planilha.</h3>
+          <a class="link-seta" data-funil="automacao" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20automatizar%20tarefas%20da%20minha%20rotina." target="_blank" rel="noopener">Automatizar minha rotina <span aria-hidden="true">→</span></a>
         </div>
-        <figcaption>
-          <p class="rotulo">Site intermediário</p>
-          <h3>Torno Lento</h3>
-          <p>Ateliê de cerâmica com vitrine das peças, história do ateliê, aulas e encomenda direto pelo site.</p>
-        </figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- SISTEMAS INTERNOS -->
-<section class="secao" id="sistemas">
-  <div class="wrap">
-    <div class="cabeca revela">
-      <p class="rotulo">Sistemas internos</p>
-      <h2>Os controles espalhados em planilhas, <em>num lugar só.</em></h2>
-      <p class="lead">Quando a planilha já não resolve: cadastros, agenda, estoque, financeiro e rotinas da equipe reunidos em um sistema feito para o seu negócio, com acesso pelo computador e pelo celular.</p>
-    </div>
-    <div class="galeria">
-      <figure class="exemplo revela">
-        <div class="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="assets/exemplos/sis-agenda.webp" alt="Tela de exemplo: agenda do dia de uma clínica de estética, com atendimentos confirmados, lembretes enviados e a ficha da cliente" width="1600" height="1000" loading="lazy" decoding="async">
+        <div class="recorte" style="--w:178%;--x:-7%;--y:-45%"><img src="assets/exemplos/auto-dados.webp" alt="Exemplo de automação: o pedido feito no site vai sozinho para a planilha de contatos e gera um aviso no WhatsApp" width="1600" height="1000" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="painel" role="tabpanel" id="agentes" aria-labelledby="aba-agentes" hidden>
+        <div class="texto">
+          <h3>Seu WhatsApp responde e marca horários a qualquer hora.</h3>
+          <a class="link-seta" data-funil="agente" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20um%20agente%20de%20atendimento." target="_blank" rel="noopener">Quero um agente <span aria-hidden="true">→</span></a>
         </div>
-        <figcaption>
-          <p class="rotulo">Exemplo · sistema simples</p>
-          <h3>Agenda e clientes de uma clínica</h3>
-          <p>Agenda do dia, ficha de cada cliente, pacotes de sessões e lembretes que saem sozinhos na véspera.</p>
-        </figcaption>
-      </figure>
-      <figure class="exemplo revela">
-        <div class="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="assets/exemplos/sis-loja.webp" alt="Tela de exemplo: visão geral de uma loja com vendas da semana, itens para repor e o que cada vendedora pode acessar" width="1600" height="1000" loading="lazy" decoding="async">
-        </div>
-        <figcaption>
-          <p class="rotulo">Exemplo · sistema médio</p>
-          <h3>Vendas, estoque e equipe de uma loja</h3>
-          <p>Pedidos da loja e do site no mesmo lugar, aviso de estoque baixo e acessos diferentes para cada pessoa.</p>
-        </figcaption>
-      </figure>
-      <figure class="exemplo revela">
-        <div class="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i></div>
-          <video muted loop playsinline preload="none" poster="assets/projetos/parcelas.jpg" aria-label="Vídeo curto de um painel de controle de parcelas, filtrando as vencidas e as pagas">
-            <source src="assets/projetos/parcelas.webm" type="video/webm">
-            <source src="assets/projetos/parcelas.mp4" type="video/mp4">
-          </video>
-        </div>
-        <figcaption>
-          <p class="rotulo">Exemplo · financeiro</p>
-          <h3>Controle de parcelas e recebimentos</h3>
-          <p>O que entrou, o que vence hoje e quem está em atraso, com filtros de um clique.</p>
-        </figcaption>
-      </figure>
-    </div>
-    <p class="nota-ex">Telas ilustrativas, com empresas e dados fictícios.</p>
-
-    <h3 class="sub-titulo revela">O que o seu sistema pode ter</h3>
-    <div class="recursos revela">
-      <div class="recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="7.5" r="3.5"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/></svg><div><b>Cadastros</b><span>Clientes, produtos, serviços e fornecedores, com histórico de cada um.</span></div></div>
-      <div class="recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><div><b>Agenda e lembretes</b><span>Horários, encaixes e avisos automáticos para o cliente não esquecer.</span></div></div>
-      <div class="recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><div><b>Estoque e pedidos</b><span>Entradas, saídas e aviso quando algo precisa ser reposto.</span></div></div>
-      <div class="recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><b>Financeiro</b><span>Recebimentos, parcelas, atrasos e o caixa do mês.</span></div></div>
-      <div class="recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><div><b>Login e níveis de acesso</b><span>Cada pessoa da equipe vê só o que precisa ver.</span></div></div>
-      <div class="recurso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div><b>Relatórios</b><span>Os números do negócio sem montar planilha no fim do mês.</span></div></div>
-    </div>
-
-    <div class="tipos tipos-3">
-      <article class="formato revela">
-        <span class="num">01</span>
-        <h3>Sistema simples</h3>
-        <p>Um processo principal organizado, como agenda e clientes ou pedidos e entregas.</p>
-        <div class="prazo"><span>Prazo médio</span><b>2 a 3 semanas</b></div>
-      </article>
-      <article class="formato revela">
-        <span class="num">02</span>
-        <h3>Sistema médio</h3>
-        <p>Vários setores conversando: vendas, estoque, financeiro, equipe com acessos diferentes e relatórios.</p>
-        <div class="prazo"><span>Prazo médio</span><b>4 a 6 semanas</b></div>
-      </article>
-      <article class="formato revela">
-        <span class="num">03</span>
-        <h3>Sistema completo</h3>
-        <p>A operação inteira em um sistema próprio, construído por etapas e ligado aos programas que você já usa.</p>
-        <div class="prazo"><span>Prazo</span><b>em fases</b></div>
-      </article>
-    </div>
-
-    <div class="cta-servico revela">
-      <p>Tem uma planilha que só você entende? Ela pode virar um sistema.</p>
-      <a class="link-seta" data-funil="sistema" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20um%20sistema%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Criar meu sistema <span aria-hidden="true">→</span></a>
-    </div>
-  </div>
-</section>
-
-<!-- AUTOMAÇÕES -->
-<section class="secao secao-alt" id="automacao">
-  <div class="wrap">
-    <div class="cabeca revela">
-      <p class="rotulo">Automações</p>
-      <h2>Tarefas repetitivas <em>acontecendo sozinhas.</em></h2>
-      <p class="lead">Avisos, envios, preenchimentos e ligações entre as ferramentas que você já usa. Seus lembretes passam a ser enviados sozinhos, e você não precisa mais fazer isso à mão.</p>
-    </div>
-    <div class="linha-auto">
-      <figure class="exemplo revela" style="margin:0">
-        <div class="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="assets/exemplos/auto-dados.webp" alt="Exemplo de automação: o pedido feito no site vai sozinho para a planilha de contatos, gera um aviso no WhatsApp e entra no relatório da semana" width="1600" height="1000" loading="lazy" decoding="async">
-        </div>
-      </figure>
-      <div class="texto revela">
-        <p class="rotulo">01 · Automação de dados</p>
-        <h3>Os dados vão sozinhos para onde precisam.</h3>
-        <p>O pedido feito no site cai na planilha, a equipe recebe o aviso e o relatório chega pronto, sem ninguém copiar e colar.</p>
-        <ul class="marcas"><li>Formulário do site direto na planilha</li><li>Avisos no WhatsApp quando algo acontece</li><li>Relatório semanal por e-mail</li></ul>
-        <span class="prazo-linha">Prazo médio <b>3 a 5 dias</b></span>
+        <div class="recorte" style="--w:212%;--x:-5%;--y:-49%"><img src="assets/exemplos/agente.webp" alt="Exemplo de agente de atendimento: uma cliente pede horário pelo WhatsApp à noite e o agente agenda" width="1600" height="1000" loading="lazy" decoding="async"></div>
       </div>
     </div>
-    <div class="linha-auto inverte">
-      <figure class="exemplo revela" style="margin:0">
-        <div class="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="assets/exemplos/auto-preench.webp" alt="Exemplo de automação: um robô preenche, campo a campo, um portal de emissão com os dados de um pedido" width="1600" height="1000" loading="lazy" decoding="async">
-        </div>
-      </figure>
-      <div class="texto revela">
-        <p class="rotulo">02 · Automação de preenchimento</p>
-        <h3>Um robô digita por você.</h3>
-        <p>Portais, sistemas e formulários preenchidos com os dados que você já tem, campo a campo, enquanto a equipe cuida do que importa.</p>
-        <ul class="marcas"><li>Pedidos e notas lançados em portais</li><li>Cadastros repetidos em vários sistemas</li><li>Comprovante salvo ao final</li></ul>
-        <span class="prazo-linha">Prazo médio <b>1 semana</b></span>
-      </div>
-    </div>
-    <div class="linha-auto">
-      <figure class="exemplo revela" style="margin:0">
-        <div class="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="assets/exemplos/auto-criacao.webp" alt="Exemplo de automação: um contrato é gerado a partir de um modelo, salvo em PDF e enviado ao cliente pelo WhatsApp" width="1600" height="1000" loading="lazy" decoding="async">
-        </div>
-      </figure>
-      <div class="texto revela">
-        <p class="rotulo">03 · Automação de criação</p>
-        <h3>Documentos e mensagens prontos para enviar.</h3>
-        <p>Contratos, propostas, recibos e lembretes criados a partir dos seus modelos, com os dados certos, e enviados ao cliente.</p>
-        <ul class="marcas"><li>Contratos e propostas em PDF</li><li>Recibos e comprovantes</li><li>Mensagens e lembretes pelo WhatsApp</li></ul>
-        <span class="prazo-linha">Prazo médio <b>1 a 2 semanas</b></span>
-      </div>
-    </div>
-    <p class="nota-ex">Telas ilustrativas, com empresas e dados fictícios.</p>
-    <div class="cta-servico revela">
-      <p>Qual tarefa toma mais tempo da sua semana? Comece por ela.</p>
-      <a class="link-seta" data-funil="automacao" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20automatizar%20tarefas%20da%20minha%20rotina." target="_blank" rel="noopener">Automatizar minha rotina <span aria-hidden="true">→</span></a>
-    </div>
-  </div>
-</section>
-
-<!-- AGENTES COM IA -->
-<section class="secao" id="agentes">
-  <div class="wrap">
-    <div class="cabeca revela">
-      <p class="rotulo">Agentes com IA</p>
-      <h2>Atendimento que responde <em>a qualquer hora.</em></h2>
-      <p class="lead">Um agente que conversa com os seus clientes pelo WhatsApp: tira dúvidas, informa preços e horários e marca atendimentos. Sempre sincronizado com o sistema interno e com as informações da sua empresa.</p>
-    </div>
-    <div class="agente-grid">
-      <figure class="exemplo revela" style="margin:0">
-        <div class="moldura">
-          <div class="barra" aria-hidden="true"><i></i><i></i><i></i></div>
-          <img src="assets/exemplos/agente.webp" alt="Exemplo de agente de atendimento: uma cliente pede horário pelo WhatsApp à noite, o agente oferece os horários livres, agenda e registra tudo no sistema" width="1600" height="1000" loading="lazy" decoding="async">
-        </div>
-        <figcaption class="legenda" style="padding:12px 2px 0;font-size:13px;color:rgba(213,201,199,.6)">Conversa ilustrativa, com empresa e dados fictícios.</figcaption>
-      </figure>
-      <div>
-      <article class="formato revela">
-        <span class="num">01</span>
-        <h3>Agente de atendimento</h3>
-        <p>Responde as dúvidas mais comuns, informa preços e horários e agenda pelo WhatsApp oficial da sua empresa.</p>
-        <div class="prazo"><span>Prazo médio</span><b>1 a 2 semanas</b></div>
-      </article>
-      <article class="formato revela">
-        <span class="num">02</span>
-        <h3>Agente completo</h3>
-        <p>Faz o que você pedir, ligado ao sistema interno: consulta pedidos, cadastra clientes, gera documentos e avisa a equipe.</p>
-        <div class="prazo"><span>Prazo médio</span><b>4 a 8 semanas</b></div>
-      </article>
-        <a class="link-seta" data-funil="agente" style="margin-top:24px" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20um%20agente%20de%20atendimento." target="_blank" rel="noopener">Quero um agente <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PLANILHAS E AGENDA -->
-<section class="compacto secao-alt" id="planilhas">
-  <div class="wrap">
-    <article class="servico revela">
-      <div class="texto">
-        <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2"/></svg></span>
-        <h3>Planilhas e agenda</h3>
-        <p>Planilhas limpas e fáceis de manter. Agenda estruturada para que nenhum compromisso se perca.</p>
-        <a class="link-seta" data-funil="planilhas" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20organizar%20minhas%20planilhas%20e%20agenda." target="_blank" rel="noopener">Organizar planilhas e agenda <span aria-hidden="true">→</span></a>
-      </div>
-      <p class="exemplo-frase">“A planilha que só uma pessoa entendia fica simples para toda a equipe.”</p>
-    </article>
-  </div>
-</section>
-
-
-<!-- PARA QUEM -->
-<section class="secao secao-alt" id="para-quem">
-  <div class="wrap">
-    <div class="cabeca revela">
-      <p class="rotulo">Para quem</p>
-      <h2>Quem trabalha bem e ainda <em>não aparece assim.</em></h2>
-    </div>
-    <div class="perfis revela">
-      <div class="perfil">
-        <h3>Profissional solo</h3>
-        <p>Consultores, freelancers e prestadores que precisam ser encontrados e passar confiança sozinhos.</p>
-        <ul><li>Sem site, ou com um site desatualizado</li><li>Agenda no improviso</li><li>Tarefas repetitivas tomando o dia</li></ul>
-      </div>
-      <div class="perfil">
-        <h3>Pequenas equipes</h3>
-        <p>Agências, escritórios e empresas com 2 a 10 pessoas na operação.</p>
-        <ul><li>Um site que não representa a empresa</li><li>Planilhas confusas</li><li>Retrabalho</li></ul>
-      </div>
-      <div class="perfil">
-        <h3>Em crescimento</h3>
-        <p>Negócios que estão crescendo e precisam se estruturar antes que a rotina vire caos.</p>
-        <ul><li>Um site que não acompanha o negócio</li><li>Controles espalhados</li><li>Falta de um sistema próprio</li></ul>
-      </div>
-    </div>
+    <p class="nota-ex">Telas de exemplo, com dados fictícios. Toque para ampliar.</p>
   </div>
 </section>
 
 <!-- COMO FUNCIONA -->
 <section class="secao" id="processo">
   <div class="wrap">
-    <div class="cabeca revela">
-      <p class="rotulo">Como funciona</p>
-      <h2>Do primeiro contato ao site <em>no ar.</em></h2>
-    </div>
-    <ol class="etapas">
-      <li class="etapa revela"><span class="num">01</span><h3>Conversa</h3><p>Entendemos como você trabalha e o que o site precisa mostrar.</p></li>
-      <li class="etapa revela"><span class="num">02</span><h3>Proposta</h3><p>Você recebe uma proposta sob medida, com o site em primeiro lugar.</p></li>
-      <li class="etapa revela"><span class="num">03</span><h3>Criação</h3><p>Montamos a primeira versão e ajustamos com você até a aprovação.</p></li>
-      <li class="etapa revela"><span class="num">04</span><h3>Site no ar</h3><p>Publicamos, e o link da bio passa a ser o seu endereço. Sistemas, automações e agentes entram em uso com a sua equipe.</p></li>
+    <h2 class="revela">Do primeiro contato ao site no ar.</h2>
+    <ol class="etapas revela">
+      <li><h3>Conversa</h3><p>Entendemos o que o site precisa mostrar.</p></li>
+      <li><h3>Proposta</h3><p>Você recebe uma proposta sob medida.</p></li>
+      <li><h3>Criação</h3><p>Ajustamos com você até a aprovação.</p></li>
+      <li><h3>Site no ar</h3><p>Publicamos, e o link vai para a sua bio.</p></li>
     </ol>
-    <div class="combinado quatro">
-      <div class="revela">
-        <h3>O que entregamos</h3>
-        <p>Um site que apresenta bem o seu trabalho, funciona no celular e facilita o contato.</p>
-      </div>
-      <div class="revela">
-        <h3>O que está incluso</h3>
-        <ul>
-          <li>Ajustes até a versão final ser aprovada</li>
-          <li>Projeto publicado e funcionando durante os 12 meses do contrato</li>
-          <li>Uma alteração a cada quatro meses</li>
-          <li>Suporte 24 horas, se você quiser, com acréscimo</li>
-        </ul>
-      </div>
-      <div class="revela">
-        <h3>Como pagar</h3>
-        <p>Um contrato de 12 meses: a implantação, paga uma vez, e a mensalidade que mantém tudo funcionando.</p>
-        <ul>
-          <li>À vista, com desconto</li>
-          <li>Em duas partes: no fechamento e na entrega</li>
-          <li>Em 12 parcelas, por Pix ou boleto</li>
-        </ul>
-      </div>
-      <div class="revela">
-        <h3>O que não prometemos</h3>
-        <p>Número de clientes ou posição no Google. Preferimos combinar o que depende de nós.</p>
-      </div>
+    <div class="duvidas revela">
+      <details><summary>O que está incluso</summary>
+        <ul><li>Ajustes até a versão final ser aprovada</li><li>Projeto no ar durante os 12 meses do contrato</li><li>Uma alteração a cada quatro meses</li><li>Suporte 24 horas, se você quiser, com acréscimo</li></ul></details>
+      <details><summary>Como pagar</summary>
+        <p>O contrato é de 12 meses: a implantação, paga uma vez, e a mensalidade que mantém tudo funcionando.</p>
+        <ul><li>À vista, com desconto</li><li>Em duas partes: no fechamento e na entrega</li><li>Em 12 parcelas, por Pix ou boleto</li></ul></details>
+      <details><summary>O que não prometemos</summary>
+        <p>Número de clientes ou posição no Google. Preferimos combinar o que depende de nós.</p></details>
     </div>
   </div>
 </section>
@@ -954,15 +456,11 @@ html.intro-ativa:not(.intro-libera) .abertura .wrap{opacity:0;transform:translat
 <!-- CHAMADA FINAL -->
 <section class="final" id="contato">
   <div class="wrap revela">
-    <img class="simbolo" src="assets/marca/nexo-simbolo.svg" alt="" width="270" height="310">
-    <h2>Vamos conversar sobre <em>o seu projeto?</em></h2>
-    <p class="lead">Responda seis perguntas rápidas e fale com a gente no WhatsApp já sabendo por onde começar. Sem compromisso.</p>
-    <div class="acoes">
-      <a data-funil="geral" class="btn btn-principal" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20um%20site%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">
-        Quero meu projeto
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-    </div>
+    <h2>Vamos conversar sobre o seu projeto?</h2>
+    <p class="lead">Seis perguntas rápidas e você cai no nosso WhatsApp, sem compromisso.</p>
+    <a data-funil="geral" class="btn btn-principal" href="https://wa.me/5566999735872?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20NEXO%20e%20quero%20um%20site%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero meu site
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
   </div>
 </section>
 
@@ -985,21 +483,14 @@ html.intro-ativa:not(.intro-libera) .abertura .wrap{opacity:0;transform:translat
 
 <footer class="rodape">
   <div class="wrap">
-    <img class="logo-principal" src="assets/marca/nexo-principal.svg" alt="NEXO · Operações que transformam" width="455" height="422">
-    <p>Sites sob medida para profissionais, pequenas equipes e negócios em crescimento. Com sistemas internos, automações e agentes com IA para a rotina por trás deles.</p>
+    <img src="assets/marca/nexo-horizontal.svg" alt="NEXO" width="238" height="70">
     <nav aria-label="Rodapé">
       <a href="#sites">Sites</a>
-      <a href="#exemplos">Exemplos</a>
-      <a href="#sistemas">Sistemas</a>
-      <a href="#automacao">Automação</a>
-      <a href="#agentes">Agentes com IA</a>
+      <a href="#rotina">Sistemas e automação</a>
       <a href="#processo">Como funciona</a>
       <a href="https://wa.me/5566999735872" target="_blank" rel="noopener">WhatsApp</a>
     </nav>
-    <div class="fim">
-      <span>© 2026 NEXO · Criação de sites</span>
-      <span>Os exemplos usam marcas, empresas e dados fictícios.</span>
-    </div>
+    <small>© 2026 NEXO. Os exemplos usam marcas, empresas e dados fictícios.</small>
   </div>
 </footer>
 
@@ -1139,14 +630,8 @@ document.documentElement.classList.add('js');
     el.addEventListener('click',abrirAqui);
     if(el.tagName==='IMG'){el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')abrirAqui(e);});}
   }
-  document.querySelectorAll('.vit').forEach(a=>{const i=a.querySelector('img');
-    registrar(a,i.getAttribute('src'),i.alt,a.querySelector('small').textContent,a.querySelector('b').textContent,a.getAttribute('href'));});
-  document.querySelectorAll('.moldura img').forEach(i=>{
-    const fig=i.closest('figure'), sec=i.closest('section');
-    const h=fig&&fig.querySelector('figcaption h3'), r=fig&&fig.querySelector('figcaption .rotulo');
-    const linha=i.closest('.linha-auto'), lh=linha&&linha.querySelector('.texto h3'), lr=linha&&linha.querySelector('.texto .rotulo');
-    registrar(i,i.getAttribute('src'),i.alt,(r||lr)?(r||lr).textContent:'',(h||lh)?(h||lh).textContent:'',sec&&sec.id?'#'+sec.id:'');
-  });
+  document.querySelectorAll('.painel').forEach(p=>{const i=p.querySelector('.recorte img');
+    registrar(i,i.getAttribute('src'),i.alt,document.getElementById(p.getAttribute('aria-labelledby')).textContent,p.querySelector('h3').textContent,'');});
   let atual=0, voltarFoco=null;
   function mostrar(){
     const it=itens[atual];
@@ -1170,6 +655,16 @@ document.documentElement.classList.add('js');
   let x0=null;
   lb.addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null;},{passive:true});
   lb.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)ir(dx<0?1:-1);x0=null;});
+})();
+
+// abas da rotina (toque, setas do teclado e links diretos como #agentes)
+(function(){
+  const abas=[...document.querySelectorAll('[role=tab]')];
+  const ativar=(a,foco)=>{abas.forEach(b=>{const on=b===a;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on;});if(foco)a.focus();};
+  abas.forEach((a,i)=>{a.addEventListener('click',()=>ativar(a));
+    a.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d)ativar(abas[(i+d+abas.length)%abas.length],true);});});
+  const peloLink=()=>{const a=abas.find(b=>'#'+b.getAttribute('aria-controls')===location.hash);if(a){ativar(a);document.getElementById('rotina').scrollIntoView();}};
+  addEventListener('hashchange',peloLink);peloLink();
 })();
 
 // topo muda ao rolar
