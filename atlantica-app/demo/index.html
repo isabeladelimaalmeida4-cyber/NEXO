@@ -118,6 +118,10 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .fin-conta .ck.on{background:var(--ok);border-color:var(--ok)}
 .fin-conta .t{font-weight:700;font-size:14.5px}.fin-conta .s{font-size:12px;color:var(--muted)}.fin-conta .val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fin-conta.pago .t,.fin-conta.pago .val{color:var(--muted);text-decoration:line-through}
+.fin-colar textarea{min-height:56px;resize:vertical}.fin-colar-b{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;margin-top:8px}.fin-colar-b .btn{justify-content:center}
+.fin-res{background:var(--sea-bg);border-radius:14px;padding:10px 12px;margin-top:10px}
+.fin-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(0,0,0,.06);cursor:pointer}.fin-r:first-of-type{border-top:0}.fin-r .t{font-size:13.5px;font-weight:700}.fin-r b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fin-r.falta{cursor:default}.fin-r.falta .tiny{color:var(--coral)}
 .fin-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.fin-acoes .btn{flex-direction:column;gap:4px;padding:10px 4px;font-size:12px;height:auto}
 .mm-per{font-size:12.5px;font-weight:700;color:var(--ink-2);margin:6px 2px 0}
 .mm-ano{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 6px;padding-bottom:6px;border-bottom:2px solid var(--deep)}.mm-ano b{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:650;color:var(--deep)}.mm-ano span{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
@@ -390,7 +394,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261223114653';
+const APP_VER='20261223120620';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -769,7 +773,7 @@ async function carregarModoLogin(){
   S.modoCarregado=true;schedule();
 }
 if(DEMO)Object.assign(Store,{mode:'demo',
-  async init(){seedDemo();this.uid='demo';this.perfil={usuario:'demonstracao',nome:'Maria Souza',ativo:true};S.needLogin=false;S.semSenha=false;S.modoCarregado=true;S.ready=true;render()},
+  async init(){seedDemo();this.uid='demo';this.perfil={usuario:'demonstracao',nome:'Maria Souza',ativo:true};S.needLogin=false;S.semSenha=false;S.modoCarregado=true;S.ready=true;render();abrirPorAviso()},
   async login(){await this.init()},
   put(kind,obj){const o=JSON.parse(JSON.stringify(obj));o.atualizadoEm=Date.now();S.data[kind]={...S.data[kind],[o.id]:o};return Promise.resolve()},
   del(kind,id){const m={...S.data[kind]};delete m[id];S.data[kind]=m;return Promise.resolve()},
@@ -1354,6 +1358,132 @@ const cobTpl=()=>{const m=S.config.msgCobranca;return!m||m===COB_ANTIGA?DEF_CONF
 const msgCob=(c,p)=>fill(p.venc<today()?cobTpl().replace('com vencimento em','que venceu em'):cobTpl(),{cliente:(c.nome||'').split(' ')[0],valor:brl(p.valor),vencimento:fmtDate(p.venc),negocio:S.config.negocio,seunome:S.config.vendedor});
 
 /* ---- Mais ---- */
+/* ===== leitor de anotações (cópia de scripts/fin-leitor.js; teste com node /tmp/tfl.js) ===== */
+const FL=(()=>{
+  const tira=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const UN={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,
+    vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,trezentas:300,quatrocentos:400,quatrocentas:400,quinhentos:500,quinhentas:500,
+    seiscentos:600,seiscentas:600,setecentos:700,setecentas:700,oitocentos:800,oitocentas:800,novecentos:900,novecentas:900};
+  /* "vinte e cinco reais e cinquenta centavos" -> "25 reais e 50 centavos"; "mil e duzentos" -> "1200" */
+  function palavrasParaNumeros(t){
+    const ws=t.split(/(\s+)/);const out=[];let i=0;
+    const ehNum=w=>UN[w]!=null||w==='mil';
+    while(i<ws.length){
+      const w=ws[i];
+      if(!ehNum(w)){out.push(w);i++;continue}
+      // "um"/"uma" sozinhos geralmente são artigos ("uma coxinha"): só vira número se vier antes de reais/mil/centavos
+      let j=i,total=0,parte=0,usou=[];
+      while(j<ws.length){
+        const x=ws[j];
+        if(/^\s+$/.test(x)){j++;continue}
+        if(x==='mil'){parte=(parte||1)*1000;total+=parte;parte=0;usou.push(j);j++;continue}
+        if(UN[x]!=null){parte+=UN[x];usou.push(j);j++;continue}
+        if(x==='e'){ // continua só se depois vier outro número
+          let k=j+1;while(k<ws.length&&/^\s+$/.test(ws[k]))k++;
+          if(k<ws.length&&ehNum(ws[k])){j=k;continue}
+        }
+        break}
+      const fim=usou[usou.length-1]+1;
+      const prox=(ws.slice(fim).join('').trim().split(/\s+/)[0]||'');
+      const sozinho=usou.length===1&&(w==='um'||w==='uma')&&!/^(real|reais|mil|centavo|centavos|conto|contos|pila|pilas)$/.test(prox);
+      if(sozinho){out.push(w);i++;continue}
+      out.push(String(total+parte));i=fim}
+    return out.join('')}
+  const num=s=>{s=String(s).trim();if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s))return+s.replace(/\./g,'').replace(',','.');return+s.replace(',','.')};
+  /* acha o valor em reais; devolve {valor, ini, fim} */
+  function acharValor(t){
+    const pads=[
+      /r\$\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)/,
+      /(\d{1,3}(?:\.\d{3})+|\d+)(?:\s*(?:reais|real|conto|contos|pila|pilas))\s*(?:e\s*(\d{1,2})\s*(?:centavos?)?)?/,
+      /(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{1,2}|\d+\.\d{1,2}(?!\d))(?!\s*(?:\/|h\b|%))/,
+    ];
+    for(let n=0;n<pads.length;n++){const m=t.match(pads[n]);if(!m)continue;
+      let v=num(m[1]);if(n===1&&m[2])v+=+m[2]/100;
+      if(v>0)return{valor:Math.round(v*100)/100,ini:m.index,fim:m.index+m[0].length}}
+    // último recurso: um número solto que não é dia/hora/quantidade
+    const re=/(?<![\/\d])(\d+)(?![\/\d])/g;let m,ult=null;
+    while((m=re.exec(t))){const antes=t.slice(Math.max(0,m.index-5),m.index);if(/dia\s*$|as\s*$|x\s*$/.test(antes))continue;const depois=t.slice(m.index+m[0].length,m.index+m[0].length+8);if(/^\s*(x|vez|vezes|unid|h\b|hora|%|de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro))/.test(depois))continue;ult=m}
+    if(ult)return{valor:+ult[1],ini:ult.index,fim:ult.index+ult[0].length,chute:true};
+    return null}
+  const MESES=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const pad=n=>String(n).padStart(2,'0');
+  function acharData(t,hoje){
+    const d0=new Date(hoje+'T12:00:00');const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    const menos=n=>{const d=new Date(d0);d.setDate(d.getDate()-n);return iso(d)};
+    let m;
+    if(/\banteontem\b/.test(t))return{data:menos(2),txt:/anteontem/};
+    if(/\bontem\b/.test(t))return{data:menos(1),txt:/ontem/};
+    if((m=t.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))){let a=m[3]?+m[3]:d0.getFullYear();if(a<100)a+=2000;const mm=+m[2],dd=+m[1];if(!m[3]&&new Date(`${a}-${pad(mm)}-${pad(dd)}T12:00:00`)<new Date(d0.getTime()-60*864e5))a++;if(mm>=1&&mm<=12&&dd>=1&&dd<=31)return{data:`${a}-${pad(mm)}-${pad(dd)}`,dia:dd,txt:new RegExp(m[0].replace(/\//g,'\\/'))}}
+    if((m=t.match(new RegExp(`\\b(?:dia\\s*)?(\\d{1,2})\\s*de\\s*(${MESES.join('|')})(?:\\s*de\\s*(\\d{4}))?`)))){const mm=MESES.indexOf(m[2])+1;let a=m[3]?+m[3]:d0.getFullYear();if(!m[3]&&new Date(`${a}-${pad(mm)}-${pad(+m[1])}T12:00:00`)<new Date(d0.getTime()-60*864e5))a++;return{data:`${a}-${pad(mm)}-${pad(+m[1])}`,dia:+m[1],txt:new RegExp(m[0])}}
+    if((m=t.match(/\bdia\s*(\d{1,2})\b/))){const dd=+m[1];if(dd>=1&&dd<=31){return{data:`${d0.getFullYear()}-${pad(d0.getMonth()+1)}-${pad(dd)}`,dia:dd,txt:new RegExp(m[0])}}}
+    if(/\bhoje\b/.test(t))return{data:hoje,txt:/hoje/};
+    return{data:hoje,padrao:true}}
+  const CATS=[
+    ['Alimentação',/coxinha|lanche|almoc|janta|cafe\b|cafezinho|paste(l|is)\b|pizza|hamburg|mercado|padaria|comida|acai|refri|salgad|marmita|restaurante|sorvete|bolo|pao\b|agua de coco|ifood|bebida|cerveja|suco/],
+    ['Água, luz e internet',/\bluz\b|energia|conta de agua|internet|wi-?fi|\bgas\b|botijao/],
+    ['Transporte',/gasolina|combustivel|etanol|alcool|uber|\b99 ?(pop|taxi|corrida)\b|onibus|estacionamento|mototaxi|passagem|pedagio|oficina|pneu|oleo do carro|moto\b|carro\b/],
+    ['Telefone',/celular|recarga|credito do celular|plano do celular|telefone/],
+    ['Moradia',/aluguel|condominio|iptu|casa\b/],
+    ['Marketing e divulgação',/impulsion|anuncio|instagram|facebook|panfleto|cartao de visita|divulga|trafego|banner|adesivo/],
+    ['Embalagens',/sacola|embalage|laco|caixinha|caixa de presente|papel de presente|fita/],
+    ['Empréstimo / cartão',/fatura|emprestimo|cartao de credito|juros|parcela do cartao/],
+    ['Pró-labore / retirada',/pro-?labore|retirada|salario meu/],
+  ];
+  const categoria=t=>{for(const[c,re]of CATS)if(re.test(t))return c;return'Outros'};
+  function tipo(t){
+    if(/\b(recebi|ganhei|entrou|entraram|me pagou|me pagaram|pagou pra mim|pagaram|caiu na conta|caiu o pix|pix recebido|transferencia recebida|bonus|comissao|lucro da|vendi)\b/.test(t))return'entrada';
+    if(/\b(todo mes|todos os meses|todo dia \d|mensal|mensalmente|por mes|ao mes|mensalidade|conta fixa|fixo|fixa)\b/.test(t))return'fixa';
+    return'despesa'}
+  const VERBOS=/^(eu\s+)?(hoje\s+|ontem\s+|anteontem\s+)?(eu\s+)?(comprei|gastei( com)?|paguei|pago|vou pagar|tenho que pagar|tive que pagar|recebi|ganhei|vendi|lancar|lanca|anota|anotar|coloca|colocar|registrar|registra|foi|deu|teve|conta fixa( de)?|despesa( de)?|gasto( com| de)?|entrada( de)?)\s+/;
+  const RUIDO=/\b(dia|no valor de|valor de|que custou|custou|pelo preco de|por|de|da|do|com|reais|real|centavos|conto|contos|pila|pilas|todo mes|todos os meses|por mes|ao mes|mensal(mente)?|hoje|ontem|anteontem|no pix|no dinheiro|no cartao|em dinheiro)\s*$/;
+  function descricao(orig,t,cortes){
+    // corta os trechos do valor e da data no texto sem acento (mesmas posições do original normalizado)
+    let s=orig.normalize('NFC');
+    const base=tira(s);if(base.length!==s.length){s=base} // se a normalização mudou o tamanho, segue sem acento
+    cortes.sort((a,b)=>b[0]-a[0]).forEach(([a,b])=>{s=s.slice(0,a)+' '+s.slice(b)});
+    s=s.replace(/\s+/g,' ').trim();
+    let low=tira(s);
+    for(let k=0;k<4;k++){const m=low.match(VERBOS);if(!m)break;s=s.slice(m[0].length);low=low.slice(m[0].length)}
+    s=s.replace(/^(um|uma|uns|umas|o|a|os|as|na|no|em)\s+/i,'').replace(/^(no pix|pix|no dinheiro|no cartao|no cartão)\s+(pro|pra|para|ao|a|o)?\s*/i,'');
+    for(let k=0;k<5;k++){const l=tira(s);const m=l.match(RUIDO);if(!m||!m[0].trim())break;s=s.slice(0,l.length-m[0].length).trim()}
+    s=s.replace(/^(de|da|do|com)\s+/i,'').replace(/[\s,.;:-]+$/,'').trim();
+    if(s.length>48)s=s.slice(0,48).replace(/\s\S*$/,'')+'…';
+    return s?s[0].toUpperCase()+s.slice(1):''}
+  function lerFrase(orig,hoje){
+    let t=tira(orig).replace(/[!?]/g,' ');
+    t=palavrasParaNumeros(t);
+    const v=acharValor(t),d=acharData(t,hoje),tp=tipo(t);
+    // descrição: tira valor e data do texto já com números
+    const cortes=[];if(v)cortes.push([v.ini,v.fim]);if(d.txt){const m=t.match(d.txt);if(m)cortes.push([m.index,m.index+m[0].length])}
+    const desc=descricao(t,t,cortes)||(tp==='entrada'?'Entrada':'Gasto');
+    // reaproveita acentos do original quando a descrição aparece nele
+    const origLow=tira(orig);const pos=origLow.indexOf(tira(desc).replace(/…$/,''));
+    const descBonita=pos>=0?orig.substr(pos,desc.replace(/…$/,'').length).replace(/^./,c=>c.toUpperCase())+(desc.endsWith('…')?'…':''):desc;
+    const futuro=/vou pagar|tenho que pagar|preciso pagar|vai vencer|vence|a pagar|falta pagar/.test(t)||d.data>hoje;
+    return{kind:tp,pago:!futuro,nome:descBonita,valor:v?v.valor:0,chute:!!(v&&v.chute),data:d.data,dia:d.dia||0,dataPadrao:!!d.padrao,categoria:tp==='entrada'?'':categoria(t),texto:orig.trim()}}
+  /* várias anotações: uma por linha, ou separadas por "e também", ";" ou ponto */
+  function lerTexto(texto,hoje){
+    const partes=String(texto||'').split(/\n+|;|(?<=\D)\.\s+|\s+e\s+tambem\s+|\s+e\s+também\s+|\s+depois\s+(?=comprei|paguei|gastei|recebi)/i).map(s=>s.trim()).filter(s=>s.length>1);
+    const itens=[];
+    partes.forEach(p=>{const it=lerFrase(p,hoje);
+      // linha sem valor e sem verbo logo depois de outra: junta como observação
+      if(!it.valor&&itens.length&&!/comprei|paguei|gastei|recebi|ganhei/.test(tira(p))){itens[itens.length-1].texto+=' '+p;return}
+      itens.push(it)});
+    return itens}
+  /* texto lido de uma foto de cupom/nota/comprovante */
+  function lerCupom(txt,hoje){
+    const linhas=String(txt||'').split(/\n/).map(l=>l.trim()).filter(Boolean);const t=tira(txt);
+    const valores=[];const re=/(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})/g;
+    linhas.forEach((l,ix)=>{const ll=tira(l);let m;while((m=re.exec(l))){valores.push({v:num(m[1]),total:/total|valor pago|valor a pagar|a pagar|valor:|valor do pix|valor da transferencia|pago\b/.test(ll),ix})}});
+    let v=0;const tot=valores.filter(x=>x.total);if(tot.length)v=tot[tot.length-1].v;else if(valores.length)v=Math.max(...valores.map(x=>x.v));
+    const d=acharData(t,hoje);
+    const nomeLinha=linhas.find(l=>/[a-zA-ZÀ-ú]{3,}/.test(l)&&!/cupom|fiscal|cnpj|cpf|extrato|comprovante|documento|nfc|data|hora|sat\b|danfe|consumidor|^\W/i.test(l))||'';
+    const entrada=/pix recebido|transferencia recebida|voce recebeu|recebeu um pix|credito em conta/.test(t);
+    const quem=(txt.match(/(?:para|destino|recebedor|favorecido)\s*:?\s*\n?\s*([A-ZÀ-Ú][^\n]{2,40})/i)||[])[1];
+    const nome=entrada?'Pix recebido':(quem&&/pix|transfer/.test(t)?'Pix para '+quem.trim():nomeLinha.replace(/\s{2,}/g,' ').slice(0,40));
+    return{kind:entrada?'entrada':'despesa',nome:nome||'Compra (foto)',valor:v,data:d.data,dataPadrao:!!d.padrao,categoria:entrada?'':categoria(t),texto:linhas.slice(0,6).join(' · ')}}
+  return{lerTexto,lerFrase,lerCupom,palavrasParaNumeros,tira}
+})();
 /* ============ controle financeiro ============
    Mês a mês (mesmos meses dos Recebimentos). Entradas = parcelas recebidas/a receber/atrasadas do mês + outras entradas.
    Saídas = custo dos produtos vendidos no mês + impostos + contas fixas + despesas do mês. Tudo recalculado na hora. */
@@ -1374,6 +1504,62 @@ function finMes(k){
   const pagoImp=!!(cfg.impPagos||{})[k];
   const aPagar=(imposto&&!pagoImp?imposto:0)+sum(fixas.filter(x=>!(x.pagos||{})[k]),x=>num(x.valor))+sum(desp.filter(x=>!x.pago),x=>num(x.valor));
   return{k,rec,arec,atr,outras,outrasV,entradas,vendas,vendido,custo,imposto,pagoImp,fixas,fixasV,desp,despV,saidas,res,aPagar,cfg}}
+/* ===== anotar por voz (texto colado) ou foto ===== */
+function finColarCard(){
+  const L=S.finLanc;
+  const desc=x=>`${x.kind==='entrada'?'Entrada':x.kind==='fixa'?'Conta fixa':'Gasto'} · ${esc(x.nome)}${x.kind==='fixa'?(x.dia?` · todo dia ${x.dia}`:' · todo mês'):` · ${fmtDate(x.data)}`}${x.categoria?' · '+esc(x.categoria):''}`;
+  const res=L&&L.itens.length?`<div class="fin-res"><div class="small" style="font-weight:800;margin-bottom:4px">${L.salvos.length?`${ic('check',15)} Lancei ${L.salvos.length===1?'1 item':L.salvos.length+' itens'}${L.foto?' da foto':''}:`:'Não consegui lançar:'}</div>
+    ${L.itens.map(x=>x.salvo?`<div class="fin-r" data-a="${x.kind==='entrada'?'formFinEnt':x.kind==='fixa'?'formFinFixa':'formFinDesp'}" data-id="${x.id}"><div class="grow" style="min-width:0"><div class="t">${desc(x)}</div>${x.chute?'<div class="tiny" style="color:var(--coral)">Confira o valor: não ouvi "reais".</div>':''}</div><b style="color:var(--${x.kind==='entrada'?'ok':'coral'})">${x.kind==='entrada'?'+':'−'} ${brl(x.valor)}</b>${ic('edit',15)}</div>`
+      :`<div class="fin-r falta"><div class="grow" style="min-width:0"><div class="t">${esc(x.nome||x.texto)}</div><div class="tiny">Não achei o valor.</div></div><button class="btn sm" data-a="finCompletar" data-i="${L.itens.indexOf(x)}">Completar</button></div>`).join('')}
+    <div class="row" style="margin-top:8px;gap:8px">${L.salvos.length?`<button class="btn sm" data-a="finDesfazer">Desfazer</button>`:''}<span class="tiny muted" style="flex:1">Toque num item para corrigir.</span><button class="link" data-a="finLimpar">ok</button></div></div>`:'';
+  return`<div class="card fin-colar" id="fincolar"><h3>${ic('wa',17)} Anotar por voz ou foto</h3>
+   <textarea class="inp" id="finTxt" rows="2" placeholder="Cole aqui a nota de voz. Ex.: comprei uma coxinha de 8 reais">${esc(S.finTxt||'')}</textarea>
+   <div class="fin-colar-b"><button class="btn" data-a="finColar">${ic('copy',16)} Colar</button><label class="btn">${ic('camera',16)} Foto<input type="file" accept="image/*" id="finFoto" class="hide"></label><button class="btn pri" data-a="finLer">${ic('check',16)} Lançar</button></div>
+   ${S.finLendo?`<div class="tiny muted" style="margin-top:6px">${esc(S.finLendo)}</div>`:''}
+   ${res}
+   ${L?'':`<div class="tiny muted" style="margin-top:6px">Pode ser mais de um por linha. Fale o que foi e o valor: "paguei a luz 150 reais dia 10", "recebi 200 de bônus", "internet 99,90 todo mês". Na foto vale cupom, nota ou comprovante de Pix.</div>`}</div>`}
+function finSalvarItens(itens,extra={}){
+  const out=[];
+  itens.forEach(x=>{
+    if(!(x.valor>0)){out.push({...x,salvo:false});return}
+    let o;
+    if(x.kind==='entrada')o={id:newId('en'),kind:'entrada',nome:x.nome,valor:x.valor,data:x.data};
+    else if(x.kind==='fixa')o={id:newId('fx'),kind:'fixa',nome:x.nome,valor:x.valor,dia:x.dia||0,categoria:x.categoria,desde:x.dia?curMonth():monthKey(x.data),ate:'',pagos:{}};
+    else o={id:newId('dp'),kind:'despesa',nome:x.nome,valor:x.valor,data:x.data,categoria:x.categoria,pago:x.pago!==false};
+    o={...o,nota:(x.texto||'').slice(0,300),...extra};
+    Store.put('financas',o);out.push({...x,...o,salvo:true,chute:x.chute})});
+  const salvos=out.filter(x=>x.salvo);
+  S.finLanc={itens:out,salvos:salvos.map(x=>x.id),foto:!!extra.foto};
+  if(salvos.length){const k=salvos[0].kind==='fixa'?curMonth():monthKey(salvos[0].data);S.params={...S.params,mes:k}}
+  return out}
+function finLerTexto(txt){
+  txt=String(txt||'').trim();if(!txt)return toast('Cole ou escreva a anotação primeiro.');
+  const itens=FL.lerTexto(txt,today());if(!itens.length)return toast('Não entendi a anotação.');
+  const out=finSalvarItens(itens);S.finTxt='';
+  const n=out.filter(x=>x.salvo).length;toast(n?`Lançado ✓ (${n})`:'Faltou o valor: toque em Completar.');render();
+  setTimeout(()=>{const e=$('#fincolar');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-72,behavior:'smooth'})},50)}
+function fotoGasto(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{
+  const big=document.createElement('canvas'),k=Math.min(1,1800/Math.max(img.width,img.height));big.width=Math.round(img.width*k);big.height=Math.round(img.height*k);const g=big.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,big.width,big.height);g.drawImage(img,0,0,big.width,big.height);
+  const sm=document.createElement('canvas'),k2=Math.min(1,520/Math.max(img.width,img.height));sm.width=Math.round(img.width*k2);sm.height=Math.round(img.height*k2);const g2=sm.getContext('2d');g2.fillStyle='#fff';g2.fillRect(0,0,sm.width,sm.height);g2.drawImage(img,0,0,sm.width,sm.height);
+  res({big,thumb:sm.toDataURL('image/jpeg',.72)})};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+function carregarJs(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('falha'));document.head.appendChild(e)})}
+async function finLerFoto(file){
+  const OCR=location.origin+'/vendor/ocr/';
+  try{
+    S.finLendo='Lendo a foto…';render();
+    const {big,thumb}=await fotoGasto(file);
+    if(!window.Tesseract)await carregarJs(OCR+'tesseract.min.js');
+    const w=await Tesseract.createWorker('por',1,{workerPath:OCR+'worker.min.js',corePath:OCR,langPath:OCR.replace(/\/$/,''),gzip:true,
+      logger:m=>{if(m.status==='recognizing text'){const el=$('#fincolar .tiny.muted');if(el)el.textContent=`Lendo a foto… ${Math.round(m.progress*100)}%`}}});
+    let txt='';try{txt=(await w.recognize(big)).data.text||''}finally{w.terminate()}
+    S.finLendo='';
+    const it=FL.lerCupom(txt,today());
+    const out=finSalvarItens([it],{foto:thumb});
+    toast(out[0].salvo?'Foto lida e lançada ✓':'Não achei o valor na foto: toque em Completar.');
+    if(!out[0].salvo)S.finFotoPend=thumb;
+    render();
+  }catch(e){console.warn(e);S.finLendo='';toast('Não consegui ler a foto. Tente com mais luz ou lance à mão.');render()}}
+const fotoGastoOk=f=>typeof f==='string'&&f.length<400000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
 function viewFinanceiro(){
   if(!DEMO&&Store.uid&&Date.now()-(Store.lastLoad||0)>60000){Store.lastLoad=Date.now();setTimeout(()=>Store.load(true),0)}
   const meses=recebMeses(),m=curMonth(),k=S.params.mes&&meses.includes(S.params.mes)?S.params.mes:m,ix=meses.indexOf(k),r=finMes(k),cfg=r.cfg;
@@ -1383,9 +1569,10 @@ function viewFinanceiro(){
   const ln=(l,v,cl='')=>`<div class="fin-ln ${cl}"><span>${l}</span><b>${brl(v)}</b></div>`;
   const contas=[...(r.imposto?[{t:cfg.impNome||'Imposto',s:cfg.impModo==='pct'?`${nf(cfg.impPct)}% sobre ${cfg.impBase==='vendas'?'as vendas':'as entradas'} · vence dia ${cfg.impDia||20}`:`Imposto · vence dia ${cfg.impDia||20}`,v:r.imposto,pago:r.pagoImp,a:'finPagaImp',id:'',ed:'formFinImposto'}]:[]),
     ...r.fixas.map(x=>({t:x.nome,s:`Conta fixa${x.categoria?' · '+x.categoria:''}${x.dia?' · vence dia '+x.dia:''}`,v:num(x.valor),pago:!!(x.pagos||{})[k],a:'finPagaFixa',id:x.id,ed:'formFinFixa'})),
-    ...r.desp.map(x=>({t:x.nome,s:`Despesa${x.categoria?' · '+x.categoria:''} · ${fmtDate(x.data)}`,v:num(x.valor),pago:!!x.pago,a:'finPagaDesp',id:x.id,ed:'formFinDesp'}))];
+    ...r.desp.map(x=>({t:x.nome,s:`Despesa${x.categoria?' · '+x.categoria:''} · ${fmtDate(x.data)}${x.foto?' · com foto':''}`,v:num(x.valor),pago:!!x.pago,a:'finPagaDesp',id:x.id,ed:'formFinDesp'}))];
   return`
   <div class="fin-mes"><button data-a="finMes" data-v="${meses[ix-1]||''}" ${ix>0?'':'disabled'} aria-label="Mês anterior">${ic('back',18)}</button><b>${mesNome(k)} ${k.slice(0,4)}</b><button data-a="finMes" data-v="${meses[ix+1]||''}" ${ix<meses.length-1?'':'disabled'} aria-label="Próximo mês" style="transform:scaleX(-1)">${ic('back',18)}</button></div>
+  ${finColarCard()}
   <div class="fin-hero ${r.res<0?'neg':''}"><div class="l">${k<m?'Resultado do mês':k===m?'Resultado previsto deste mês':'Resultado previsto'}</div><div class="v">${r.res<0?'− ':''}${brl(Math.abs(r.res))}</div>
    <div class="s">${r.res>=0?'Sobra':'Falta'} depois de pagar tudo · entradas ${brl0(r.entradas)} − saídas ${brl0(r.saidas)}${r.entradas?` · gastos = ${Math.round(r.saidas/r.entradas*100)}% das entradas`:''}</div>
    <div class="bar"><i style="width:${pctE}%;background:#f2a48c"></i><i style="width:${100-pctE}%;background:#8fe0b4"></i></div></div>
@@ -1424,26 +1611,29 @@ function formFinFixa(id){
    {onSubmit:v=>{if(!v.nome.trim()||!(num(v.valor)>0))return toast('Preencha o nome e o valor.');
      Store.put('financas',{...(c||{}),id:id||newId('fx'),kind:'fixa',nome:v.nome.trim(),valor:num(v.valor),dia:Math.min(31,Math.max(0,parseInt(v.dia)||0)),categoria:v.categoria,desde:v.desde||curMonth(),ate:v.ate&&v.ate>=(v.desde||'')?v.ate:'',pagos:c.pagos||{}});closeSheet();toast('Conta salva ✓');render()}});
 }
-function formFinDesp(id,mes){
-  const c=id?get('financas',id):{data:mes&&mes!==curMonth()?mes+'-01':today()};
+function formFinDesp(id,mes,pre){
+  const c=id?get('financas',id):{data:mes&&mes!==curMonth()?mes+'-01':today(),...(pre||{})};
   openSheet(id?'Editar despesa':'Nova despesa',`
    ${F('nome','O que foi',c.nome,{req:1,ph:'Ex.: Pedido de produtos, embalagens'})}
    <div class="grid2">${F('valor','Valor (R$)',c.valor||'',{im:'decimal',req:1})}${F('data','Data',c.data,{type:'date'})}</div>
    ${F('categoria','Categoria',c.categoria||'',{type:'select',options:['',...FIN_CATS]})}
-   ${F('pago','Já paguei',id?c.pago:true,{type:'check'})}
+   ${F('pago','Já paguei',id||pre?c.pago!==false:true,{type:'check'})}
+   ${fotoGastoOk(c.foto)?`<img src="${c.foto}" alt="Foto do gasto" style="max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--line);margin:6px 0">`:''}
+   ${c.nota?`<p class="tiny muted">Anotação: ${esc(c.nota)}</p>`:''}
    ${id?`<button type="button" class="link" style="color:var(--coral)" data-a="finExcluir" data-id="${id}">Excluir esta despesa</button>`:''}`,
    {onSubmit:v=>{if(!v.nome.trim()||!(num(v.valor)>0)||!v.data)return toast('Preencha o nome, o valor e a data.');
-     Store.put('financas',{...(c||{}),id:id||newId('dp'),kind:'despesa',nome:v.nome.trim(),valor:num(v.valor),data:v.data,categoria:v.categoria,pago:!!v.pago});closeSheet();toast('Despesa salva ✓');S.params={...S.params,mes:monthKey(v.data)};render()}});
+     Store.put('financas',{...(c||{}),id:id||newId('dp'),kind:'despesa',foto:fotoGastoOk(c.foto)?c.foto:undefined,nome:v.nome.trim(),valor:num(v.valor),data:v.data,categoria:v.categoria,pago:!!v.pago});closeSheet();toast('Despesa salva ✓');S.params={...S.params,mes:monthKey(v.data)};render()}});
 }
-function formFinEnt(id,mes){
-  const c=id?get('financas',id):{data:mes&&mes!==curMonth()?mes+'-01':today()};
+function formFinEnt(id,mes,pre){
+  const c=id?get('financas',id):{data:mes&&mes!==curMonth()?mes+'-01':today(),...(pre||{})};
   openSheet(id?'Editar entrada':'Outra entrada',`
    <p class="small muted" style="margin-top:0">Dinheiro que não veio de uma venda do app: bônus da empresa, comissão, outro trabalho.</p>
    ${F('nome','De onde veio',c.nome,{req:1,ph:'Ex.: Bônus Atlântica'})}
    <div class="grid2">${F('valor','Valor (R$)',c.valor||'',{im:'decimal',req:1})}${F('data','Data',c.data,{type:'date'})}</div>
+   ${fotoGastoOk(c.foto)?`<img src="${c.foto}" alt="Foto" style="max-width:100%;max-height:260px;border-radius:12px;border:1px solid var(--line);margin:6px 0">`:''}${c.nota?`<p class="tiny muted">Anotação: ${esc(c.nota)}</p>`:''}
    ${id?`<button type="button" class="link" style="color:var(--coral)" data-a="finExcluir" data-id="${id}">Excluir esta entrada</button>`:''}`,
    {onSubmit:v=>{if(!v.nome.trim()||!(num(v.valor)>0)||!v.data)return toast('Preencha de onde veio, o valor e a data.');
-     Store.put('financas',{...(c||{}),id:id||newId('en'),kind:'entrada',nome:v.nome.trim(),valor:num(v.valor),data:v.data});closeSheet();toast('Entrada salva ✓');S.params={...S.params,mes:monthKey(v.data)};render()}});
+     Store.put('financas',{...(c||{}),id:id||newId('en'),kind:'entrada',foto:fotoGastoOk(c.foto)?c.foto:undefined,nome:v.nome.trim(),valor:num(v.valor),data:v.data});closeSheet();toast('Entrada salva ✓');S.params={...S.params,mes:monthKey(v.data)};render()}});
 }
 function formFinImposto(){
   const c=finCfg();
@@ -2078,7 +2268,8 @@ function cardAvisos(){
   if(st==='naosuporta')return ehIOS()?box('var(--gold,#b8860b)',`<h3 style="margin-bottom:6px">${ic('bell',18)} Avisos no iPhone</h3><p class="small muted mt0 mb0">No iPhone os avisos só funcionam com o app na Tela de Início: no Safari, toque em Compartilhar › Adicionar à Tela de Início, abra o app por lá e volte aqui.</p>`):'';
   return box('var(--deep,#0b4f54)',`<h3 style="margin-bottom:6px">${ic('bell',18)} Receber avisos no celular</h3><p class="small muted mt0">Todo dia às 8h aparece um aviso na tela do celular com os pagamentos que vencem, como as notificações do WhatsApp, mesmo com o app fechado.</p><button class="btn pri" data-a="avisosLigar">${ic('bell',17)} Ligar avisos no celular</button>`);
 }
-function abrirPorAviso(){if((location.hash||'').startsWith('#cobranca')&&!S.needLogin&&S.ready){history.replaceState(null,'',location.pathname+location.search);go('cobranca')}}
+function abrirPorAviso(){if(/^#(colar|financeiro)/.test(location.hash||'')&&!S.needLogin&&S.ready){history.replaceState(null,'',location.pathname+location.search);S.stack=[];go('financeiro');setTimeout(()=>{const e=$('#fincolar');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-72});toast('Toque em Colar para lançar a nota.')},250);return}
+if((location.hash||'').startsWith('#cobranca')&&!S.needLogin&&S.ready){history.replaceState(null,'',location.pathname+location.search);go('cobranca')}}
 /* atualização automática quando sai versão nova */
 let _verAviso=false;
 async function checarVersao(){if(window.ATL_DEMO||location.protocol==='file:'||_verAviso)return;
@@ -2381,6 +2572,13 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 const A={
   receb:el=>{const tipo=el.dataset.v;if(el.dataset.troca&&S.route==='receb'){S.params={tipo};render();window.scrollTo(0,0);return}go('receb',{tipo})},
   recebMes:el=>{S.params={...S.params,mes:el.dataset.v,rolar:1};render()},
+  finColar:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+    if(t&&t.trim()){const a=$('#finTxt');if(a)a.value=t;finLerTexto(t)}else{const a=$('#finTxt');if(a)a.focus();toast('Toque e segure na caixa, escolha Colar e depois Lançar.')}},
+  finLer:()=>{const a=$('#finTxt');finLerTexto(a?a.value:'')},
+  finDesfazer:()=>{const L=S.finLanc;if(!L)return;L.salvos.forEach(id=>Store.del('financas',id));S.finLanc=null;toast('Desfeito');render()},
+  finLimpar:()=>{S.finLanc=null;render()},
+  finCompletar:el=>{const L=S.finLanc,x=L&&L.itens[+el.dataset.i];if(!x)return;const pre={nome:x.nome,categoria:x.categoria,nota:x.texto,foto:L.foto?S.finFotoPend:undefined};
+    if(x.kind==='entrada')formFinEnt('',monthKey(x.data),{...pre,data:x.data});else formFinDesp('',monthKey(x.data),{...pre,data:x.data,pago:x.pago})},
   finMes:el=>{if(!el.dataset.v)return;S.params={...S.params,mes:el.dataset.v};render()},
   formFinFixa:el=>formFinFixa(el.dataset.id||''),
   formFinDesp:el=>formFinDesp(el.dataset.id||'',el.dataset.mes),
@@ -2524,6 +2722,8 @@ document.addEventListener('input',ev=>{
   if(el.id==='f_tel'&&S._cartTxt){const a=$('#cartWaA');if(a)a.href=waLink(el.value,S._cartTxt);return}
   if(el.dataset.prev){const pv=document.getElementById(el.dataset.prev);const c=S.config;const ex={empresa:'Padaria Sol',cidade:'Campo Grande',uf:'MS',atividade:'padaria e confeitaria',seunome:($('#cVend')||{}).value||'Você',negocio:($('#cNeg')||{}).value||c.negocio,cliente:'Ana',valor:brl(120),vencimento:fmtDate(today())};if(pv)pv.textContent=fill(el.value,ex)}
 });
+document.addEventListener('paste',ev=>{if(ev.target&&ev.target.id==='finTxt')setTimeout(()=>{const a=$('#finTxt');if(a&&a.value.trim())finLerTexto(a.value)},60)});
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='finTxt')S.finTxt=ev.target.value});
 document.addEventListener('change',ev=>{
   const el=ev.target;
   if(el.dataset.ui!==undefined&&el.tagName==='SELECT'){S.ui[el.dataset.ui]=el.value;if(el.dataset.ui.startsWith('base'))S.ui.baseLimit=60;render();return}
@@ -2531,6 +2731,7 @@ document.addEventListener('change',ev=>{
   if(/^f_m\d+_tipo$/.test(el.id)){const L=lerMetasForm(coletarSheet());const b=$('.sheet-b'),st=b?b.scrollTop:0;formMetas(L);const b2=$('.sheet-b');if(b2)b2.scrollTop=st;return}
   if(el.id==='fileImport'&&el.files[0]){handleImport(el.files[0]);el.value=''}
   if(el.id==='fileBackup'&&el.files[0]){const f=el.files[0];el.value='';f.text().then(t=>{const j=JSON.parse(t);if(j.app!=='atlantica-vendas')throw new Error('Esse arquivo não é um backup do app.');restoreBackup(j)}).catch(e=>toast(e.message||'Arquivo inválido'))}
+  if(el.id==='finFoto'&&el.files[0]){finLerFoto(el.files[0]);el.value='';return}
   if(el.id==='fotoInC'&&el.files[0]){fotoCliente(el.files[0]).then(u=>{$('#fotoValC').value=u;const p=$('#fotoPrevC');p.style.backgroundImage=`url('${u}')`;p.classList.add('foto');p.innerHTML=''}).catch(()=>toast('Não consegui ler a imagem.'))}
   if(el.dataset&&el.dataset.fotocli&&el.files[0]){const c=get('clientes',el.dataset.fotocli);if(c)fotoCliente(el.files[0]).then(u=>{Store.put('clientes',{...c,foto:u});toast('Foto salva ✓');render()}).catch(()=>toast('Não consegui ler a imagem.'))}
   if(el.id==='fotoIn'&&el.files[0]){compressImage(el.files[0]).then(u=>{$('#fotoVal').value=u;const p=$('#fotoPrev');p.style.backgroundImage=`url('${u}')`;p.innerHTML=''}).catch(()=>toast('Não consegui ler a imagem.'))}
