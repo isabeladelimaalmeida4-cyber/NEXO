@@ -46,8 +46,8 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .sync.local i{background:var(--gold)}
 /* nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.nav-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:700;color:var(--faint);cursor:pointer}
+.nav-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:10.5px;letter-spacing:-.01em;min-width:0;font-weight:700;color:var(--faint);cursor:pointer}
 .nav button.on{color:var(--deep)}
 .nav button.mid span.ic{background:var(--deep);color:#fff;border-radius:14px;width:46px;height:34px;display:grid;place-items:center;margin-top:-2px}
 .nav button.mid.on span.ic{background:var(--sea)}
@@ -89,6 +89,36 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .seg button{border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:800;font-size:13px;color:var(--ink-2);cursor:pointer}
 .seg button.on{background:var(--card);color:var(--deep);box-shadow:0 1px 3px rgba(16,40,43,.12)}
 .seg.s4{grid-template-columns:repeat(4,1fr)}.seg.s4 button{font-size:12.5px;padding:9px 2px}
+/* ===== controle financeiro ===== */
+.fin-mes{display:flex;align-items:center;gap:8px;margin:2px 0 8px}.fin-mes b{flex:1;text-align:center;font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:650}
+.fin-mes button{border:1px solid var(--line);background:var(--card);border-radius:12px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.fin-mes button:disabled{opacity:.35}
+.fin-hero{border-radius:20px;padding:16px;color:#fff;background:var(--deep);margin-bottom:10px}.fin-hero.neg{background:#8d3a26}
+.fin-hero .l{font-size:13px;font-weight:700;opacity:.85}.fin-hero .v{font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
+.fin-hero .s{font-size:12.5px;opacity:.85;line-height:1.35}
+.fin-hero .bar{height:8px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:10px;display:flex}.fin-hero .bar i{display:block;height:100%}
+.fin-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fin-1{display:grid;gap:10px;margin-bottom:10px}@media(min-width:560px){.fin-1{grid-template-columns:1fr 1fr}}
+.fin-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.fin-box h4{margin:0;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px}.fin-box .fin-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.fin-box .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.fin-box.in .v{color:var(--ok)}.fin-box.out .v{color:var(--coral)}
+.fin-ln{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-top:1px dashed var(--line)}.fin-ln:first-of-type{border-top:0}.fin-ln span{color:var(--ink-2);font-weight:600}.fin-ln b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fin-ln.sub span{padding-left:0;font-weight:500;color:var(--muted)}.fin-ln.sub b{font-weight:600;color:var(--muted)}
+.fin-graf{overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}.fin-graf::-webkit-scrollbar{display:none}
+.fin-graf .cols{display:flex;gap:4px;align-items:stretch;height:170px;padding-top:6px}
+.fin-graf .col{flex:none;width:46px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border-radius:10px;padding:4px 0}
+.fin-graf .col.on{background:var(--sea-bg)}.fin-graf .col.hoje .m{color:var(--deep);text-decoration:underline}
+.fin-graf .bars{flex:1;min-height:0;display:flex;gap:3px;align-items:flex-end;width:100%;justify-content:center}
+.fin-graf .bars i{display:block;width:13px;border-radius:4px 4px 0 0;min-height:2px}
+.fin-graf .m{font-size:10.5px;font-weight:800;color:var(--muted);text-transform:capitalize;white-space:nowrap}
+.fin-graf .r{font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fin-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--ink-2);margin-top:8px}.fin-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fin-conta{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.fin-conta:first-of-type{border-top:0}
+.fin-conta .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;cursor:pointer;color:#fff}
+.fin-conta .ck.on{background:var(--ok);border-color:var(--ok)}
+.fin-conta .t{font-weight:700;font-size:14.5px}.fin-conta .s{font-size:12px;color:var(--muted)}.fin-conta .val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fin-conta.pago .t,.fin-conta.pago .val{color:var(--muted);text-decoration:line-through}
+.fin-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.fin-acoes .btn{flex-direction:column;gap:4px;padding:10px 4px;font-size:12px;height:auto}
 .mm-per{font-size:12.5px;font-weight:700;color:var(--ink-2);margin:6px 2px 0}
 .mm-ano{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 6px;padding-bottom:6px;border-bottom:2px solid var(--deep)}.mm-ano b{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:650;color:var(--deep)}.mm-ano span{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
 .mm{border:1px solid var(--line);background:var(--card);border-radius:16px;margin:8px 0;overflow:hidden}
@@ -360,7 +390,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261217225737';
+const APP_VER='20261223114653';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -608,14 +638,14 @@ function recompras(){
 const msgRecompra=(c,p,dias)=>scriptFill(SCRIPTS[5][1],{nome:(c.nome||'').split(' ')[0],produto:p.nome,dias:String(dias)});
 const custoItem=i=>{if(i.custo!=null&&i.custo!=='')return num(i.custo);const p=get('produtos',i.produtoId);return p?num(p.custo):0};
 const lucroVenda=v=>sum(v.itens||[],i=>num(i.qtd)*(num(i.preco)-custoItem(i)))-num(v.desconto);
-const KINDS=['empresas','clientes','produtos','vendas','fabricas','rede'];
+const KINDS=['empresas','clientes','produtos','vendas','fabricas','rede','financas'];
 const STATUS=[['novo','Novo'],['contatado','Contatado'],['negociando','Negociando'],['cliente','Cliente'],['perdido','Sem interesse']];
 const STATUS_TONE={novo:'',contatado:'sea',negociando:'gold',cliente:'ok',perdido:'warn'};
 const PAGTOS=['Pix','Dinheiro','Cartão de crédito','Cartão de débito','Boleto','Fiado / a prazo'];
-const TABS=[['inicio','Início','home'],['base','Prospectar','target'],['vendas','Vendas','bag'],['clientes','Clientes','users'],['mais','Mais','grid']];
+const TABS=[['inicio','Início','home'],['base','Prospectar','target'],['vendas','Vendas','bag'],['clientes','Clientes','users'],['financeiro','Financeiro','chart'],['mais','Mais','grid']];
 const PARENT={receb:'inicio',empresa:'base',venda:'vendas',novaVenda:'vendas',cliente:'clientes',produtos:'mais',cobranca:'mais',catalogo:'mais',metas:'mais',fabricas:'mais',rede:'mais',notificacoes:'inicio',ajustes:'mais',carreira:'mais',scripts:'mais',manual:'mais',busca:'base'};
 const RECEB_T={calendario:'Calendário',receber:'A receber',recebido:'Recebido',atrasado:'Atrasado'};
-const TITLES={receb:'Recebimentos',empresa:'Empresa',venda:'Venda',novaVenda:'Nova venda',cliente:'Cliente',produtos:'Produtos',cobranca:'Cobrança',catalogo:'Escritório Virtual',metas:'Metas e conquistas',fabricas:'Fábricas e marcas',rede:'Minha rede',notificacoes:'Notificações',ajustes:'Ajustes',carreira:'Plano de carreira',scripts:'Scripts de abordagem',manual:'Manual da consultora',busca:'Buscar empresas',base:'Prospectar',vendas:'Vendas',clientes:'Clientes',mais:'Mais'};
+const TITLES={financeiro:'Controle financeiro',receb:'Recebimentos',empresa:'Empresa',venda:'Venda',novaVenda:'Nova venda',cliente:'Cliente',produtos:'Produtos',cobranca:'Cobrança',catalogo:'Escritório Virtual',metas:'Metas e conquistas',fabricas:'Fábricas e marcas',rede:'Minha rede',notificacoes:'Notificações',ajustes:'Ajustes',carreira:'Plano de carreira',scripts:'Scripts de abordagem',manual:'Manual da consultora',busca:'Buscar empresas',base:'Prospectar',vendas:'Vendas',clientes:'Clientes',mais:'Mais'};
 
 const S={route:'inicio',params:{},stack:[],data:Object.fromEntries(KINDS.map(k=>[k,{}])),config:{...DEF_CONFIG},
   ready:false,offline:false,unlocked:false,cnpj:null,draft:null,cart:{},
@@ -870,7 +900,7 @@ function render(){
     /* quem nunca entrou neste aparelho cai primeiro na tela de cadastro (com Pix); "Já tenho acesso" volta com #entrar */
     app.innerHTML=viewLock();return}
   const r=S.route,isTab=TABS.some(t=>t[0]===r);
-  const views={receb:viewReceb,inicio:viewInicio,base:viewBase,empresa:viewEmpresa,vendas:viewVendas,venda:viewVenda,novaVenda:viewNovaVenda,clientes:viewClientes,cliente:viewCliente,mais:viewMais,produtos:viewProdutos,cobranca:viewCobranca,catalogo:viewCatalogo,metas:viewMetas,fabricas:viewFabricas,rede:viewRede,notificacoes:viewNotificacoes,ajustes:viewAjustes,carreira:viewCarreira,scripts:viewScripts,manual:viewManual,busca:viewBusca};
+  const views={financeiro:viewFinanceiro,receb:viewReceb,inicio:viewInicio,base:viewBase,empresa:viewEmpresa,vendas:viewVendas,venda:viewVenda,novaVenda:viewNovaVenda,clientes:viewClientes,cliente:viewCliente,mais:viewMais,produtos:viewProdutos,cobranca:viewCobranca,catalogo:viewCatalogo,metas:viewMetas,fabricas:viewFabricas,rede:viewRede,notificacoes:viewNotificacoes,ajustes:viewAjustes,carreira:viewCarreira,scripts:viewScripts,manual:viewManual,busca:viewBusca};
   const nN=notificacoes().length;
   const active=isTab?r:(PARENT[r]||'inicio');
   let body='';try{body=(views[r]||viewInicio)()}catch(e){console.error(e);body=`<div class="empty"><h3>Algo deu errado nesta tela</h3><p>${esc(e.message)}</p><button class="btn" data-a="tab" data-r="inicio">Voltar ao início</button></div>`}
@@ -1324,11 +1354,113 @@ const cobTpl=()=>{const m=S.config.msgCobranca;return!m||m===COB_ANTIGA?DEF_CONF
 const msgCob=(c,p)=>fill(p.venc<today()?cobTpl().replace('com vencimento em','que venceu em'):cobTpl(),{cliente:(c.nome||'').split(' ')[0],valor:brl(p.valor),vencimento:fmtDate(p.venc),negocio:S.config.negocio,seunome:S.config.vendedor});
 
 /* ---- Mais ---- */
+/* ============ controle financeiro ============
+   Mês a mês (mesmos meses dos Recebimentos). Entradas = parcelas recebidas/a receber/atrasadas do mês + outras entradas.
+   Saídas = custo dos produtos vendidos no mês + impostos + contas fixas + despesas do mês. Tudo recalculado na hora. */
+const FIN_CATS=['Moradia','Água, luz e internet','Telefone','Transporte','Alimentação','Marketing e divulgação','Embalagens','Pró-labore / retirada','Empréstimo / cartão','Outros'];
+const finCfg=()=>({impModo:'nenhum',impNome:'DAS (MEI)',impFixo:0,impPct:0,impBase:'entradas',impDia:20,impPagos:{},...(S.config.fin||{})});
+const finAtiva=(c,k)=>(!c.desde||c.desde<=k)&&(!c.ate||c.ate>=k);
+function finMes(k){
+  const {por}=recebItens(),l=por[k]||[],cfg=finCfg(),fins=arr('financas');
+  const rec=somaC(l,'rec'),arec=somaC(l,'arec'),atr=somaC(l,'atr');
+  const outras=fins.filter(x=>x.kind==='entrada'&&monthKey(x.data)===k);const outrasV=sum(outras,x=>num(x.valor));
+  const entradas=rec+arec+atr+outrasV;
+  const vendas=arr('vendas').filter(v=>monthKey(v.data)===k);
+  const vendido=sum(vendas,v=>num(v.total)),custo=sum(vendas,v=>sum(v.itens||[],i=>num(i.qtd)*custoItem(i)));
+  const imposto=cfg.impModo==='fixo'?num(cfg.impFixo):cfg.impModo==='pct'?round2(num(cfg.impPct)/100*(cfg.impBase==='vendas'?vendido:entradas)):0;
+  const fixas=fins.filter(x=>x.kind==='fixa'&&finAtiva(x,k));const fixasV=sum(fixas,x=>num(x.valor));
+  const desp=fins.filter(x=>x.kind==='despesa'&&monthKey(x.data)===k);const despV=sum(desp,x=>num(x.valor));
+  const saidas=custo+imposto+fixasV+despV,res=round2(entradas-saidas);
+  const pagoImp=!!(cfg.impPagos||{})[k];
+  const aPagar=(imposto&&!pagoImp?imposto:0)+sum(fixas.filter(x=>!(x.pagos||{})[k]),x=>num(x.valor))+sum(desp.filter(x=>!x.pago),x=>num(x.valor));
+  return{k,rec,arec,atr,outras,outrasV,entradas,vendas,vendido,custo,imposto,pagoImp,fixas,fixasV,desp,despV,saidas,res,aPagar,cfg}}
+function viewFinanceiro(){
+  if(!DEMO&&Store.uid&&Date.now()-(Store.lastLoad||0)>60000){Store.lastLoad=Date.now();setTimeout(()=>Store.load(true),0)}
+  const meses=recebMeses(),m=curMonth(),k=S.params.mes&&meses.includes(S.params.mes)?S.params.mes:m,ix=meses.indexOf(k),r=finMes(k),cfg=r.cfg;
+  const dados=meses.map(finMes),mx=Math.max(1,...dados.map(d=>Math.max(d.entradas,d.saidas)));
+  setTimeout(()=>{const w=$('#fingraf'),c=w&&w.querySelector('.col.on');if(w&&c)w.scrollLeft=c.offsetLeft-w.clientWidth/2+23},0);
+  const pctE=r.entradas?Math.min(100,r.saidas/r.entradas*100):100;
+  const ln=(l,v,cl='')=>`<div class="fin-ln ${cl}"><span>${l}</span><b>${brl(v)}</b></div>`;
+  const contas=[...(r.imposto?[{t:cfg.impNome||'Imposto',s:cfg.impModo==='pct'?`${nf(cfg.impPct)}% sobre ${cfg.impBase==='vendas'?'as vendas':'as entradas'} · vence dia ${cfg.impDia||20}`:`Imposto · vence dia ${cfg.impDia||20}`,v:r.imposto,pago:r.pagoImp,a:'finPagaImp',id:'',ed:'formFinImposto'}]:[]),
+    ...r.fixas.map(x=>({t:x.nome,s:`Conta fixa${x.categoria?' · '+x.categoria:''}${x.dia?' · vence dia '+x.dia:''}`,v:num(x.valor),pago:!!(x.pagos||{})[k],a:'finPagaFixa',id:x.id,ed:'formFinFixa'})),
+    ...r.desp.map(x=>({t:x.nome,s:`Despesa${x.categoria?' · '+x.categoria:''} · ${fmtDate(x.data)}`,v:num(x.valor),pago:!!x.pago,a:'finPagaDesp',id:x.id,ed:'formFinDesp'}))];
+  return`
+  <div class="fin-mes"><button data-a="finMes" data-v="${meses[ix-1]||''}" ${ix>0?'':'disabled'} aria-label="Mês anterior">${ic('back',18)}</button><b>${mesNome(k)} ${k.slice(0,4)}</b><button data-a="finMes" data-v="${meses[ix+1]||''}" ${ix<meses.length-1?'':'disabled'} aria-label="Próximo mês" style="transform:scaleX(-1)">${ic('back',18)}</button></div>
+  <div class="fin-hero ${r.res<0?'neg':''}"><div class="l">${k<m?'Resultado do mês':k===m?'Resultado previsto deste mês':'Resultado previsto'}</div><div class="v">${r.res<0?'− ':''}${brl(Math.abs(r.res))}</div>
+   <div class="s">${r.res>=0?'Sobra':'Falta'} depois de pagar tudo · entradas ${brl0(r.entradas)} − saídas ${brl0(r.saidas)}${r.entradas?` · gastos = ${Math.round(r.saidas/r.entradas*100)}% das entradas`:''}</div>
+   <div class="bar"><i style="width:${pctE}%;background:#f2a48c"></i><i style="width:${100-pctE}%;background:#8fe0b4"></i></div></div>
+  <div class="fin-1">
+   <div class="fin-box in"><div class="fin-top"><h4>${ic('download',15)} Entradas</h4><div class="v">${brl(r.entradas)}</div></div>
+    ${ln('Recebido',r.rec,'sub')}${r.arec?ln('A receber',r.arec,'sub'):''}${r.atr?ln('Atrasado',r.atr,'sub'):''}${r.outrasV?ln('Outras entradas',r.outrasV,'sub'):''}</div>
+   <div class="fin-box out"><div class="fin-top"><h4>${ic('upload',15)} Saídas</h4><div class="v">${brl(r.saidas)}</div></div>
+    ${ln('Custo dos produtos',r.custo,'sub')}${ln('Impostos',r.imposto,'sub')}${ln('Contas fixas',r.fixasV,'sub')}${r.despV?ln('Despesas',r.despV,'sub'):''}</div>
+  </div>
+  <div class="fin-2">
+   <div class="stat"><div class="l">Vendido no mês</div><div class="v">${brl0(r.vendido)}</div><div class="tiny muted">${r.vendas.length} venda${r.vendas.length===1?'':'s'}${r.vendido?` · lucro bruto ${brl0(r.vendido-r.custo)}`:''}</div></div>
+   <div class="stat ${r.aPagar?'warn':'good'}"><div class="l">Contas a pagar</div><div class="v">${brl0(r.aPagar)}</div><div class="tiny muted">${r.aPagar?'ainda em aberto neste mês':'tudo pago ✓'}</div></div>
+  </div>
+  <div class="fin-acoes"><button class="btn" data-a="formFinFixa">${ic('plus',16)} Conta fixa</button><button class="btn" data-a="formFinDesp" data-mes="${k}">${ic('plus',16)} Despesa</button><button class="btn" data-a="formFinEnt" data-mes="${k}">${ic('plus',16)} Entrada</button></div>
+  <div class="card"><h3>${ic('chart',17)} Mês a mês<span class="sp"></span><span class="small muted">toque num mês</span></h3>
+   <div class="fin-graf" id="fingraf"><div class="cols">${dados.map(d=>`<div class="col ${d.k===k?'on':''} ${d.k===m?'hoje':''}" data-a="finMes" data-v="${d.k}"><div class="bars"><i style="height:${d.entradas/mx*100}%;background:var(--ok)"></i><i style="height:${d.saidas/mx*100}%;background:var(--coral)"></i></div><span class="r" style="color:var(--${d.res<0?'coral':'ok'})">${d.entradas||d.saidas?(d.res<0?'−':'')+nfK(Math.abs(d.res)):'—'}</span><span class="m">${mesCurto(d.k)}</span></div>`).join('')}</div></div>
+   <div class="fin-leg"><span><i style="background:var(--ok)"></i>Entradas</span><span><i style="background:var(--coral)"></i>Saídas</span><span>número = sobra do mês</span></div></div>
+  <div class="card"><h3>${ic('receipt',17)} Contas de ${mesNome(k).toLowerCase()}<span class="sp"></span><button class="btn sm" data-a="formFinImposto">${ic('gear',15)} Impostos</button></h3>
+   ${contas.length?contas.map(c=>`<div class="fin-conta ${c.pago?'pago':''}"><button class="ck ${c.pago?'on':''}" data-a="${c.a}" data-id="${c.id}" data-mes="${k}" aria-label="${c.pago?'Desmarcar pago':'Marcar como pago'}">${c.pago?ic('check',16):''}</button><div class="grow" style="min-width:0" data-a="${c.ed}" data-id="${c.id}"><div class="t">${esc(c.t)}</div><div class="s">${esc(c.s)}${c.pago?' · pago':''}</div></div><span class="val">${brl(c.v)}</span></div>`).join('')
+     :`<p class="small muted" style="margin:0">Nenhuma conta neste mês. Cadastre suas contas fixas (aluguel, internet, celular…), as despesas e o imposto para ver quanto sobra de verdade.</p>`}
+   ${cfg.impModo==='nenhum'?`<div class="note sea" style="margin:10px 0 0">${ic('alert',18)}<div>Imposto ainda não configurado. Toque em <b>Impostos</b> para colocar o valor do DAS (MEI) ou uma porcentagem.</div></div>`:''}</div>
+  ${r.outras.length?`<div class="card"><h3>${ic('download',17)} Outras entradas</h3>${r.outras.map(x=>`<div class="fin-conta" data-a="formFinEnt" data-id="${x.id}"><div class="grow"><div class="t">${esc(x.nome)}</div><div class="s">${fmtDate(x.data)}</div></div><span class="val" style="color:var(--ok)">${brl(num(x.valor))}</span></div>`).join('')}</div>`:''}
+  <button class="btn block" style="margin-top:4px" data-a="receb" data-v="calendario">${ic('clock',15)} Ver as parcelas de cada mês</button>
+  <p class="tiny muted" style="margin:10px 2px 0">Entradas: parcelas recebidas no mês (pela data do pagamento) e em aberto (pela data de vencimento), mais as outras entradas. Custo dos produtos: preço de consultora dos itens vendidos no mês (por isso não precisa lançar o pedido de produtos como despesa). Atualiza sozinho com cada venda, pagamento ou conta.</p>`;
+}
+const nfK=v=>v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+'k':String(Math.round(v));
+function formFinFixa(id){
+  const c=id?get('financas',id):{desde:curMonth(),dia:10};
+  openSheet(id?'Editar conta fixa':'Nova conta fixa',`
+   ${F('nome','Nome da conta',c.nome,{req:1,ph:'Ex.: Aluguel, internet, celular'})}
+   <div class="grid2">${F('valor','Valor por mês (R$)',c.valor||'',{im:'decimal',req:1})}${F('dia','Vence no dia',c.dia||'',{im:'numeric'})}</div>
+   ${F('categoria','Categoria',c.categoria||'',{type:'select',options:['',...FIN_CATS]})}
+   <div class="grid2">${F('desde','A partir de',c.desde||curMonth(),{type:'month'})}${F('ate','Até (opcional)',c.ate||'',{type:'month'})}</div>
+   <p class="tiny muted">Entra em todos os meses do período. Deixe "Até" vazio se não tem fim.</p>
+   ${id?`<button type="button" class="link" style="color:var(--coral)" data-a="finExcluir" data-id="${id}">Excluir esta conta</button>`:''}`,
+   {onSubmit:v=>{if(!v.nome.trim()||!(num(v.valor)>0))return toast('Preencha o nome e o valor.');
+     Store.put('financas',{...(c||{}),id:id||newId('fx'),kind:'fixa',nome:v.nome.trim(),valor:num(v.valor),dia:Math.min(31,Math.max(0,parseInt(v.dia)||0)),categoria:v.categoria,desde:v.desde||curMonth(),ate:v.ate&&v.ate>=(v.desde||'')?v.ate:'',pagos:c.pagos||{}});closeSheet();toast('Conta salva ✓');render()}});
+}
+function formFinDesp(id,mes){
+  const c=id?get('financas',id):{data:mes&&mes!==curMonth()?mes+'-01':today()};
+  openSheet(id?'Editar despesa':'Nova despesa',`
+   ${F('nome','O que foi',c.nome,{req:1,ph:'Ex.: Pedido de produtos, embalagens'})}
+   <div class="grid2">${F('valor','Valor (R$)',c.valor||'',{im:'decimal',req:1})}${F('data','Data',c.data,{type:'date'})}</div>
+   ${F('categoria','Categoria',c.categoria||'',{type:'select',options:['',...FIN_CATS]})}
+   ${F('pago','Já paguei',id?c.pago:true,{type:'check'})}
+   ${id?`<button type="button" class="link" style="color:var(--coral)" data-a="finExcluir" data-id="${id}">Excluir esta despesa</button>`:''}`,
+   {onSubmit:v=>{if(!v.nome.trim()||!(num(v.valor)>0)||!v.data)return toast('Preencha o nome, o valor e a data.');
+     Store.put('financas',{...(c||{}),id:id||newId('dp'),kind:'despesa',nome:v.nome.trim(),valor:num(v.valor),data:v.data,categoria:v.categoria,pago:!!v.pago});closeSheet();toast('Despesa salva ✓');S.params={...S.params,mes:monthKey(v.data)};render()}});
+}
+function formFinEnt(id,mes){
+  const c=id?get('financas',id):{data:mes&&mes!==curMonth()?mes+'-01':today()};
+  openSheet(id?'Editar entrada':'Outra entrada',`
+   <p class="small muted" style="margin-top:0">Dinheiro que não veio de uma venda do app: bônus da empresa, comissão, outro trabalho.</p>
+   ${F('nome','De onde veio',c.nome,{req:1,ph:'Ex.: Bônus Atlântica'})}
+   <div class="grid2">${F('valor','Valor (R$)',c.valor||'',{im:'decimal',req:1})}${F('data','Data',c.data,{type:'date'})}</div>
+   ${id?`<button type="button" class="link" style="color:var(--coral)" data-a="finExcluir" data-id="${id}">Excluir esta entrada</button>`:''}`,
+   {onSubmit:v=>{if(!v.nome.trim()||!(num(v.valor)>0)||!v.data)return toast('Preencha de onde veio, o valor e a data.');
+     Store.put('financas',{...(c||{}),id:id||newId('en'),kind:'entrada',nome:v.nome.trim(),valor:num(v.valor),data:v.data});closeSheet();toast('Entrada salva ✓');S.params={...S.params,mes:monthKey(v.data)};render()}});
+}
+function formFinImposto(){
+  const c=finCfg();
+  openSheet('Impostos',`
+   ${F('impModo','Como você paga imposto',c.impModo,{type:'select',options:[['nenhum','Não pago imposto / não quero calcular'],['fixo','Valor fixo por mês (ex.: DAS do MEI)'],['pct','Porcentagem sobre o que entra (ex.: Simples)']]})}
+   ${F('impNome','Nome',c.impNome,{ph:'Ex.: DAS (MEI)'})}
+   <div class="grid2">${F('impFixo','Valor fixo por mês (R$)',c.impFixo||'',{im:'decimal',ph:'Valor do seu boleto'})}${F('impPct','Porcentagem (%)',c.impPct||'',{im:'decimal',ph:'Ex.: 6'})}</div>
+   <div class="grid2">${F('impBase','A porcentagem é sobre',c.impBase,{type:'select',options:[['entradas','O que entra no mês'],['vendas','O total vendido no mês']]})}${F('impDia','Vence no dia',c.impDia||20,{im:'numeric'})}</div>
+   <p class="tiny muted">Use o valor que aparece no seu boleto ou o que o seu contador passou. O app só faz a conta: confira sempre com o contador.</p>`,
+   {onSubmit:v=>{Store.setConfig({fin:{...c,impModo:v.impModo,impNome:v.impNome.trim()||'Imposto',impFixo:num(v.impFixo),impPct:Math.min(100,num(v.impPct)),impBase:v.impBase,impDia:Math.min(31,Math.max(1,parseInt(v.impDia)||20))}});closeSheet();toast('Impostos salvos ✓');render()}});
+}
 function viewMais(){
   const st=stats(),bx=arr('produtos').filter(estoqueBaixo).length;
   const t=(r,i,b,s)=>`<button class="tile" data-a="go" data-r="${r}"><span class="ic">${ic(i)}</span><b>${b}</b><span class="s">${s}</span></button>`;
   return`<div class="tiles" style="margin-top:4px">
    ${t('produtos','box','Produtos',`${arr('produtos').length} cadastrados${bx?` · ${bx} c/ estoque baixo`:''}`)}
+   ${t('financeiro','chart','Controle financeiro',(()=>{const r=finMes(curMonth());return`${r.res>=0?'Sobra':'Falta'} ${brl0(Math.abs(r.res))} este mês`})())}
    ${t('receb','receipt','Recebimentos',(()=>{const d=recebDados();return`${brl0(sum(d.receber,x=>num(x.p.valor)))} a receber`})())}
    ${t('cobranca','cash','Cobrança',st.vencidasN?`${st.vencidasN} vencida(s) · ${brl0(st.vencidasValor)}`:`${brl0(st.aReceber)} a receber`)}
    ${t('metas','trophy','Metas e conquistas',(()=>{const m=metaFat();return m&&metaAlvo(m)?`${Math.round(fatAtual()/metaAlvo(m)*100)}% da meta do mês`:`${getMetas().length} meta(s)`})())}
@@ -2249,6 +2381,15 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 const A={
   receb:el=>{const tipo=el.dataset.v;if(el.dataset.troca&&S.route==='receb'){S.params={tipo};render();window.scrollTo(0,0);return}go('receb',{tipo})},
   recebMes:el=>{S.params={...S.params,mes:el.dataset.v,rolar:1};render()},
+  finMes:el=>{if(!el.dataset.v)return;S.params={...S.params,mes:el.dataset.v};render()},
+  formFinFixa:el=>formFinFixa(el.dataset.id||''),
+  formFinDesp:el=>formFinDesp(el.dataset.id||'',el.dataset.mes),
+  formFinEnt:el=>formFinEnt(el.dataset.id||'',el.dataset.mes),
+  formFinImposto:()=>formFinImposto(),
+  finPagaFixa:el=>{const c=get('financas',el.dataset.id);if(!c)return;const p={...(c.pagos||{})};if(p[el.dataset.mes])delete p[el.dataset.mes];else p[el.dataset.mes]=today();Store.put('financas',{...c,pagos:p});render()},
+  finPagaDesp:el=>{const c=get('financas',el.dataset.id);if(!c)return;Store.put('financas',{...c,pago:!c.pago});render()},
+  finPagaImp:el=>{const c=finCfg(),p={...(c.impPagos||{})};if(p[el.dataset.mes])delete p[el.dataset.mes];else p[el.dataset.mes]=today();Store.setConfig({fin:{...c,impPagos:p}});render()},
+  finExcluir:el=>{const id=el.dataset.id;closeSheet();setTimeout(()=>confirmSheet('Excluir este lançamento do controle financeiro?',()=>{Store.del('financas',id);toast('Excluído');render()}),250)},
   recebIr:el=>{const k=el.dataset.v;if(S.route==='receb'){const e=document.getElementById('mm-'+k);if(e){window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'});return}}go('receb',{tipo:'calendario',ir:k})},
   recebBaixar:()=>{const {por}=recebItens(),ms=recebMeses(),rows=[];
     ms.forEach(k=>{const l=por[k]||[];rows.push({'Mês':`${mesNome(k)} ${k.slice(0,4)}`,'Recebido':round2(somaC(l,'rec')),'A receber':round2(somaC(l,'arec')),'Atrasado':round2(somaC(l,'atr')),'Total do mês':round2(somaC(l)),'Cliente':'','Parcela':'','Data':'','Situação':'','Valor':''});
@@ -2454,6 +2595,14 @@ function seedDemo(){
   const dm=new Date().getDate();
   const mesAtual=[[top[0],1],[top[1],1],[top[3],1],[top[2],2],[top[5],1],[top[7],2],[top[6],1],[top[8],2],[top[0],1],[top[4],1],[top[1],1],[top[3],1]];
   mesAtual.forEach(([p,q],k)=>venda(Math.min(dm-1,Math.floor(k*dm/mesAtual.length)),cli[k%cli.length],[it(p,q)],pick(pags)));
+  // controle financeiro de exemplo
+  {const ini=addMonths(today(),-5).slice(0,7),F2=(id,o)=>S.data.financas[id]={id,...o};
+   F2('fx_demo1',{kind:'fixa',nome:'Celular e internet',valor:119.9,dia:10,categoria:'Telefone',desde:ini,ate:'',pagos:{}});
+   F2('fx_demo2',{kind:'fixa',nome:'Combustível das entregas',valor:180,dia:5,categoria:'Transporte',desde:ini,ate:'',pagos:{}});
+   F2('fx_demo3',{kind:'fixa',nome:'Impulsionamento no Instagram',valor:60,dia:15,categoria:'Marketing e divulgação',desde:ini,ate:'',pagos:{}});
+   F2('dp_demo1',{kind:'despesa',nome:'Sacolas e laços',valor:48.5,data:addDays(today(),-6),categoria:'Embalagens',pago:true});
+   F2('en_demo1',{kind:'entrada',nome:'Bônus de equipe',valor:150,data:addDays(today(),-3)});
+   S.config.fin={impModo:'fixo',impNome:'DAS (MEI)',impFixo:80,impPct:0,impBase:'entradas',impDia:20,impPagos:{}}}
   // recompras e cobrança
   venda(28,cli[0],[it(top[1])],'Pix');
   venda(57,cli[3],[it(top[7]),it(top[0])],'Pix');
