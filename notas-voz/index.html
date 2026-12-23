@@ -72,8 +72,8 @@ li div{display:flex;gap:8px;flex-wrap:wrap}li button{padding:0 16px}li .x{backgr
 </main>
 <script>
 {
-// Quando souber o endereço do Vendiaê, coloque aqui (com https://) e aparece o botão "Abrir Vendiaê" depois de copiar.
-const VENDIAE_URL = "";
+// Depois de copiar, o botão abre o Financeiro do Lucra já na caixa de colar a anotação.
+const VENDIAE_URL = "https://atlantica-app-cslr.onrender.com/#colar";
 const $ = i => document.getElementById(i), CH = "notas-voz-v1", OP = "notas-voz-auto";
 const ICO = {mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
@@ -125,7 +125,7 @@ async function copiar(ns) {
     if (!ok) return avisar("Não deu para copiar. Segure o dedo no texto e escolha Copiar.");
   }
   ns.forEach(n => n.copiada = true); gravar(); desenhar();
-  VENDIAE_URL ? avisar("Copiado!", "Abrir Vendiaê", () => open(VENDIAE_URL, "_blank")) : avisar("Copiado! Agora é só colar no Vendiaê.");
+  VENDIAE_URL ? avisar("Copiado!", "Abrir Finanças", () => open(VENDIAE_URL, "_blank")) : avisar("Copiado! Agora é só colar no Vendiaê.");
 }
 
 // ---- voz ----
