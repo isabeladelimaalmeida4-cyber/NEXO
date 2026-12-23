@@ -122,6 +122,16 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .fin-res{background:var(--sea-bg);border-radius:14px;padding:10px 12px;margin-top:10px}
 .fin-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(0,0,0,.06);cursor:pointer}.fin-r:first-of-type{border-top:0}.fin-r .t{font-size:13.5px;font-weight:700}.fin-r b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .fin-r.falta{cursor:default}.fin-r.falta .tiny{color:var(--coral)}
+.fin-seg button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.fin-tit{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}.fin-tit span{display:inline-grid;transform:rotate(90deg);color:var(--muted)}
+.fin-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fin-grade button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fin-grade button .m{font-size:12.5px;font-weight:800;color:var(--ink-2);text-transform:capitalize}.fin-grade button b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-grade button.hoje{border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}.fin-grade button.on{background:var(--deep);border-color:var(--deep)}.fin-grade button.on .m{color:rgba(255,255,255,.8)}
+.fin-tab{margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.fin-tab .h,.fin-tab .r{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;align-items:center;padding:8px 2px}
+.fin-tab .h{font-size:11.5px;font-weight:800;color:var(--muted);border-bottom:2px solid var(--line)}.fin-tab .h span:not(:first-child),.fin-tab .r>*:not(:first-child){text-align:right}
+.fin-tab .r{border-bottom:1px solid var(--line);cursor:pointer}.fin-tab .r .mn{font-weight:700;text-transform:capitalize}.fin-tab .r.soma{border-bottom:0;border-top:2px solid var(--deep);font-weight:800;cursor:default}.fin-tab .r.soma *{font-size:13px}
 .fin-acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.fin-acoes .btn{flex-direction:column;gap:4px;padding:10px 4px;font-size:12px;height:auto}
 .mm-per{font-size:12.5px;font-weight:700;color:var(--ink-2);margin:6px 2px 0}
 .mm-ano{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 6px;padding-bottom:6px;border-bottom:2px solid var(--deep)}.mm-ano b{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:650;color:var(--deep)}.mm-ano span{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
@@ -394,7 +404,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261223120620';
+const APP_VER='20261223121227';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1490,6 +1500,7 @@ const FL=(()=>{
 const FIN_CATS=['Moradia','Água, luz e internet','Telefone','Transporte','Alimentação','Marketing e divulgação','Embalagens','Pró-labore / retirada','Empréstimo / cartão','Outros'];
 const finCfg=()=>({impModo:'nenhum',impNome:'DAS (MEI)',impFixo:0,impPct:0,impBase:'entradas',impDia:20,impPagos:{},...(S.config.fin||{})});
 const finAtiva=(c,k)=>(!c.desde||c.desde<=k)&&(!c.ate||c.ate>=k);
+function finIni(){const n=Date.now();if(!finIni.c||n-finIni.t>800){finIni.c=recebMeses()[0];finIni.t=n}return finIni.c}
 function finMes(k){
   const {por}=recebItens(),l=por[k]||[],cfg=finCfg(),fins=arr('financas');
   const rec=somaC(l,'rec'),arec=somaC(l,'arec'),atr=somaC(l,'atr');
@@ -1497,7 +1508,7 @@ function finMes(k){
   const entradas=rec+arec+atr+outrasV;
   const vendas=arr('vendas').filter(v=>monthKey(v.data)===k);
   const vendido=sum(vendas,v=>num(v.total)),custo=sum(vendas,v=>sum(v.itens||[],i=>num(i.qtd)*custoItem(i)));
-  const imposto=cfg.impModo==='fixo'?num(cfg.impFixo):cfg.impModo==='pct'?round2(num(cfg.impPct)/100*(cfg.impBase==='vendas'?vendido:entradas)):0;
+  const imposto=k<finIni()?0:cfg.impModo==='fixo'?num(cfg.impFixo):cfg.impModo==='pct'?round2(num(cfg.impPct)/100*(cfg.impBase==='vendas'?vendido:entradas)):0;
   const fixas=fins.filter(x=>x.kind==='fixa'&&finAtiva(x,k));const fixasV=sum(fixas,x=>num(x.valor));
   const desp=fins.filter(x=>x.kind==='despesa'&&monthKey(x.data)===k);const despV=sum(desp,x=>num(x.valor));
   const saidas=custo+imposto+fixasV+despV,res=round2(entradas-saidas);
@@ -1560,6 +1571,43 @@ async function finLerFoto(file){
     render();
   }catch(e){console.warn(e);S.finLendo='';toast('Não consegui ler a foto. Tente com mais luz ou lance à mão.');render()}}
 const fotoGastoOk=f=>typeof f==='string'&&f.length<400000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
+const finModoSeg=m=>`<div class="seg fin-seg" style="margin:0 0 10px;grid-template-columns:1fr 1fr"><button class="${m==='mes'?'on':''}" data-a="finModo" data-v="mes">${ic('clock',15)} Ver mês</button><button class="${m==='ano'?'on':''}" data-a="finModo" data-v="ano">${ic('chart',15)} Ver ano</button></div>`;
+function finSoma(ks){const ds=ks.map(finMes),t={};['rec','arec','atr','outrasV','entradas','vendido','custo','imposto','fixasV','despV','saidas','res','aPagar'].forEach(c=>t[c]=round2(sum(ds,d=>d[c])));t.nVendas=sum(ds,d=>d.vendas.length);t.ds=ds;return t}
+function finEscolherMes(){
+  const meses=recebMeses(),m=curMonth(),sel=S.params.mes||m,anos=[...new Set(meses.map(k=>k.slice(0,4)))];
+  openSheet('Escolha o mês',`<p class="small muted" style="margin-top:0">Toque no mês que você quer analisar. O número é quanto sobrou (ou faltou) no mês.</p>
+   ${anos.map(a=>`<div class="mm-ano" style="margin-top:12px"><b>${a}</b><span>${brl0(sum(meses.filter(k=>k.startsWith(a)),k=>finMes(k).res))}</span></div>
+   <div class="fin-grade">${meses.filter(k=>k.startsWith(a)).map(k=>{const r=finMes(k),tem=r.entradas||r.saidas;return`<button class="${k===sel?'on':''} ${k===m?'hoje':''}" data-a="finEscolheMes" data-v="${k}"><span class="m">${mesNome(k,1)}${k===m?' · hoje':''}</span><b style="color:${k===sel?'#fff':tem?`var(--${r.res<0?'coral':'ok'})`:'var(--faint)'}">${tem?(r.res<0?'− ':'')+brl0(Math.abs(r.res)):'—'}</b></button>`}).join('')}</div>`).join('')}`,{noFooter:true});
+  setTimeout(()=>{const b=document.querySelector('.fin-grade button.on');if(b)b.scrollIntoView({block:'center'})},60)}
+function viewFinAno(meses){
+  const m=curMonth(),anoHoje=m.slice(0,4),anos=[...new Set(meses.map(k=>k.slice(0,4)))].filter(a=>a<=String(+anoHoje+1));
+  const ano=S.params.ano&&anos.includes(S.params.ano)?S.params.ano:anoHoje,ia=anos.indexOf(ano);
+  const ks=[];for(let i=1;i<=12;i++){const k=`${ano}-${pad(i)}`;if(ano===anoHoje&&k>m)break;ks.push(k)}
+  const t=finSoma(ks),ds=t.ds,mx=Math.max(1,...ds.map(d=>Math.max(d.entradas,d.saidas)));
+  const ate=ano===anoHoje?`janeiro até ${mesNome(m).toLowerCase()}`:'janeiro a dezembro'+(ano>anoHoje?' (previsto)':'');
+  const pctE=t.entradas?Math.min(100,t.saidas/t.entradas*100):100;
+  const ln=(l,v)=>`<div class="fin-ln sub"><span>${l}</span><b>${brl(v)}</b></div>`;
+  const melhor=ds.filter(d=>d.entradas||d.saidas).sort((a,b)=>b.res-a.res)[0];
+  return`${finModoSeg('ano')}${finColarCard()}
+  <div class="fin-mes"><button data-a="finAno" data-v="${anos[ia-1]||''}" ${ia>0?'':'disabled'} aria-label="Ano anterior">${ic('back',18)}</button><b>${ano}<small style="display:block;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:700;color:var(--muted)">${ate}</small></b><button data-a="finAno" data-v="${anos[ia+1]||''}" ${ia<anos.length-1?'':'disabled'} aria-label="Próximo ano" style="transform:scaleX(-1)">${ic('back',18)}</button></div>
+  <div class="fin-hero ${t.res<0?'neg':''}"><div class="l">${ano===anoHoje?'Resultado do ano até agora':ano<anoHoje?'Resultado do ano':'Resultado previsto do ano'}</div><div class="v">${t.res<0?'− ':''}${brl(Math.abs(t.res))}</div>
+   <div class="s">${t.res>=0?'Sobrou':'Faltou'} de ${ate} · entradas ${brl0(t.entradas)} − saídas ${brl0(t.saidas)}${t.entradas?` · gastos = ${Math.round(t.saidas/t.entradas*100)}% das entradas`:''}</div>
+   <div class="bar"><i style="width:${pctE}%;background:#f2a48c"></i><i style="width:${100-pctE}%;background:#8fe0b4"></i></div></div>
+  <div class="fin-1">
+   <div class="fin-box in"><div class="fin-top"><h4>${ic('download',15)} Entradas</h4><div class="v">${brl(t.entradas)}</div></div>${ln('Recebido',t.rec)}${t.arec?ln('A receber',t.arec):''}${t.atr?ln('Atrasado',t.atr):''}${t.outrasV?ln('Outras entradas',t.outrasV):''}</div>
+   <div class="fin-box out"><div class="fin-top"><h4>${ic('upload',15)} Saídas</h4><div class="v">${brl(t.saidas)}</div></div>${ln('Custo dos produtos',t.custo)}${ln('Impostos',t.imposto)}${ln('Contas fixas',t.fixasV)}${t.despV?ln('Despesas',t.despV):''}</div>
+  </div>
+  <div class="fin-2">
+   <div class="stat"><div class="l">Vendido no ano</div><div class="v">${brl0(t.vendido)}</div><div class="tiny muted">${t.nVendas} venda${t.nVendas===1?'':'s'}${t.vendido?` · lucro bruto ${brl0(t.vendido-t.custo)}`:''}</div></div>
+   <div class="stat"><div class="l">Média por mês</div><div class="v" style="color:var(--${t.res<0?'coral':'ok'})">${ks.length?(t.res<0?'− ':'')+brl0(Math.abs(t.res/ks.length)):'—'}</div><div class="tiny muted">${melhor?`melhor mês: ${mesNome(melhor.k).toLowerCase()}`:'sobra média'}</div></div>
+  </div>
+  <div class="card"><h3>${ic('chart',17)} Mês a mês de ${ano}<span class="sp"></span><span class="small muted">toque para abrir</span></h3>
+   <div class="fin-graf"><div class="cols">${ds.map(d=>`<div class="col ${d.k===m?'hoje':''}" data-a="finEscolheMes" data-v="${d.k}"><div class="bars"><i style="height:${d.entradas/mx*100}%;background:var(--ok)"></i><i style="height:${d.saidas/mx*100}%;background:var(--coral)"></i></div><span class="r" style="color:var(--${d.res<0?'coral':'ok'})">${d.entradas||d.saidas?(d.res<0?'−':'')+nfK(Math.abs(d.res)):'—'}</span><span class="m">${mesNome(d.k,1)}</span></div>`).join('')}</div></div>
+   <div class="fin-tab"><div class="h"><span>Mês</span><span>Entradas</span><span>Saídas</span><span>Sobra</span></div>
+    ${ds.map(d=>`<div class="r" data-a="finEscolheMes" data-v="${d.k}"><span class="mn">${mesNome(d.k)}</span><span>${brl0(d.entradas)}</span><span>${brl0(d.saidas)}</span><b style="color:var(--${d.res<0?'coral':'ok'})">${d.res<0?'−':''}${brl0(Math.abs(d.res))}</b></div>`).join('')}
+    <div class="r soma"><span class="mn">Total</span><span>${brl0(t.entradas)}</span><span>${brl0(t.saidas)}</span><b style="color:var(--${t.res<0?'coral':'ok'})">${t.res<0?'−':''}${brl0(Math.abs(t.res))}</b></div></div></div>
+  <p class="tiny muted" style="margin:10px 2px 0">Toque num mês do gráfico ou da tabela para ver as contas daquele mês.</p>`;
+}
 function viewFinanceiro(){
   if(!DEMO&&Store.uid&&Date.now()-(Store.lastLoad||0)>60000){Store.lastLoad=Date.now();setTimeout(()=>Store.load(true),0)}
   const meses=recebMeses(),m=curMonth(),k=S.params.mes&&meses.includes(S.params.mes)?S.params.mes:m,ix=meses.indexOf(k),r=finMes(k),cfg=r.cfg;
@@ -1570,8 +1618,9 @@ function viewFinanceiro(){
   const contas=[...(r.imposto?[{t:cfg.impNome||'Imposto',s:cfg.impModo==='pct'?`${nf(cfg.impPct)}% sobre ${cfg.impBase==='vendas'?'as vendas':'as entradas'} · vence dia ${cfg.impDia||20}`:`Imposto · vence dia ${cfg.impDia||20}`,v:r.imposto,pago:r.pagoImp,a:'finPagaImp',id:'',ed:'formFinImposto'}]:[]),
     ...r.fixas.map(x=>({t:x.nome,s:`Conta fixa${x.categoria?' · '+x.categoria:''}${x.dia?' · vence dia '+x.dia:''}`,v:num(x.valor),pago:!!(x.pagos||{})[k],a:'finPagaFixa',id:x.id,ed:'formFinFixa'})),
     ...r.desp.map(x=>({t:x.nome,s:`Despesa${x.categoria?' · '+x.categoria:''} · ${fmtDate(x.data)}${x.foto?' · com foto':''}`,v:num(x.valor),pago:!!x.pago,a:'finPagaDesp',id:x.id,ed:'formFinDesp'}))];
-  return`
-  <div class="fin-mes"><button data-a="finMes" data-v="${meses[ix-1]||''}" ${ix>0?'':'disabled'} aria-label="Mês anterior">${ic('back',18)}</button><b>${mesNome(k)} ${k.slice(0,4)}</b><button data-a="finMes" data-v="${meses[ix+1]||''}" ${ix<meses.length-1?'':'disabled'} aria-label="Próximo mês" style="transform:scaleX(-1)">${ic('back',18)}</button></div>
+  if(S.ui.finModo==='ano')return viewFinAno(meses);
+  return`${finModoSeg('mes')}
+  <div class="fin-mes"><button data-a="finMes" data-v="${meses[ix-1]||''}" ${ix>0?'':'disabled'} aria-label="Mês anterior">${ic('back',18)}</button><b class="fin-tit" data-a="finEscolher" role="button">${mesNome(k)} ${k.slice(0,4)} <span>${ic('chev',16)}</span></b><button data-a="finMes" data-v="${meses[ix+1]||''}" ${ix<meses.length-1?'':'disabled'} aria-label="Próximo mês" style="transform:scaleX(-1)">${ic('back',18)}</button></div>
   ${finColarCard()}
   <div class="fin-hero ${r.res<0?'neg':''}"><div class="l">${k<m?'Resultado do mês':k===m?'Resultado previsto deste mês':'Resultado previsto'}</div><div class="v">${r.res<0?'− ':''}${brl(Math.abs(r.res))}</div>
    <div class="s">${r.res>=0?'Sobra':'Falta'} depois de pagar tudo · entradas ${brl0(r.entradas)} − saídas ${brl0(r.saidas)}${r.entradas?` · gastos = ${Math.round(r.saidas/r.entradas*100)}% das entradas`:''}</div>
@@ -2572,6 +2621,10 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 const A={
   receb:el=>{const tipo=el.dataset.v;if(el.dataset.troca&&S.route==='receb'){S.params={tipo};render();window.scrollTo(0,0);return}go('receb',{tipo})},
   recebMes:el=>{S.params={...S.params,mes:el.dataset.v,rolar:1};render()},
+  finModo:el=>{const v=el.dataset.v;if(v==='mes'){if(S.ui.finModo==='mes'){finEscolherMes();return}S.ui.finModo='mes';render();window.scrollTo(0,0);setTimeout(finEscolherMes,120);return}S.ui.finModo='ano';render();window.scrollTo(0,0)},
+  finEscolher:()=>finEscolherMes(),
+  finEscolheMes:el=>{if(typeof closeSheet==='function')closeSheet();S.ui.finModo='mes';S.params={...S.params,mes:el.dataset.v};render();window.scrollTo(0,0)},
+  finAno:el=>{if(!el.dataset.v)return;S.params={...S.params,ano:el.dataset.v};render()},
   finColar:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}
     if(t&&t.trim()){const a=$('#finTxt');if(a)a.value=t;finLerTexto(t)}else{const a=$('#finTxt');if(a)a.focus();toast('Toque e segure na caixa, escolha Colar e depois Lançar.')}},
   finLer:()=>{const a=$('#finTxt');finLerTexto(a?a.value:'')},
