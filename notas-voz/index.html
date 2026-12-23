@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Notas de voz</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b4f54">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Notas de voz">
+<style>
+:root{--deep:#0b4f54;--ink:#10282b;--muted:#5c6967;--paper:#fffdf8;--line:#d9e5e2;--coral:#bf5530;--ok:#2c7a4b;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif}
+button,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:600;cursor:pointer;background:#e2efec;color:var(--deep)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #e9b44c;outline-offset:2px}
+[hidden]{display:none!important}
+main{max-width:620px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;color:#fff;margin-bottom:12px;min-height:44px}
+h1{font-size:22px;margin:0}
+header button{background:#ffffff26;color:#fff}
+.bloco{background:var(--paper);border-radius:18px;overflow:hidden}
+.furos{height:22px;background:radial-gradient(circle at 12px 12px,var(--deep) 5px,transparent 5.5px) 0 0/24px 22px #e2efec}
+.info{display:flex;justify-content:space-between;gap:8px;padding:10px 18px 0;font-size:14px;color:var(--muted)}
+textarea{display:block;width:100%;height:max(192px,31vh);border:0;outline:0;resize:none;padding:6px 18px 0;font-size:18px;line-height:32px;
+ background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px) 0 6px local}
+#parcial{padding:8px 18px 0;color:var(--coral);min-height:56px;margin:0}
+.acoes{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px 16px 16px}
+#mic{width:84px;height:84px;padding:0;background:var(--deep);color:#fff;display:grid;place-items:center}
+#mic svg{width:36px;height:36px}
+#mic.on{background:var(--coral);animation:p 1.4s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 #bf553080}100%{box-shadow:0 0 0 20px #bf553000}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none}}
+#copiar{min-height:52px;background:var(--ok);color:#fff;padding:0 10px}
+#nova{min-height:52px;padding:0 10px}
+#aviso{color:#fff;margin:12px 2px;min-height:24px}
+#aviso button{margin-left:8px;min-height:36px}
+.opc{display:flex;gap:10px;align-items:center;color:#fff;min-height:44px}
+.opc input{width:22px;height:22px;accent-color:#e9b44c}
+h2{font-size:18px;color:#fff;margin:0}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 10px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--paper);border-radius:14px;padding:12px 14px}
+li p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+li small{font-size:14px;color:var(--muted)}li small.ok{color:var(--ok)}
+li div{display:flex;gap:8px;flex-wrap:wrap}li button{padding:0 16px}li .x{background:none;color:#9c3f1d;margin-left:auto}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Notas de voz</h1><button id="instalar" hidden>Pôr na tela inicial</button></header>
+<section class="bloco">
+ <div class="furos"></div>
+ <div class="info"><span id="data"></span><span id="estado"></span></div>
+ <textarea id="texto" aria-label="Texto da nota" placeholder="Toque no microfone e fale"></textarea>
+ <p id="parcial" aria-live="polite"></p>
+ <div class="acoes">
+  <button id="nova">Nova nota</button>
+  <button id="mic" aria-label="Gravar"></button>
+  <button id="copiar">Copiar</button>
+ </div>
+</section>
+<div id="aviso" role="status"></div>
+<label class="opc"><input type="checkbox" id="auto"> Começar a gravar ao abrir</label>
+<section id="anteriores" hidden>
+ <div class="topo"><h2>Anteriores</h2><button id="todas"></button></div>
+ <ul id="lista"></ul>
+</section>
+</main>
+<script>
+{
+// Quando souber o endereço do Vendiaê, coloque aqui (com https://) e aparece o botão "Abrir Vendiaê" depois de copiar.
+const VENDIAE_URL = "";
+const $ = i => document.getElementById(i), CH = "notas-voz-v1", OP = "notas-voz-auto";
+const ICO = {mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
+const ler = (k, p) => { try { return JSON.parse(localStorage.getItem(k)) ?? p } catch { return p } };
+let notas = ler(CH, []), atual = null, falhouSalvar = false;
+const gravar = () => { try { localStorage.setItem(CH, JSON.stringify(notas)); falhouSalvar = false } catch { if (!falhouSalvar) avisar("Não consegui salvar neste aparelho. Copie a nota antes de sair."); falhouSalvar = true } };
+const quando = t => new Date(t).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}).replace(",", "");
+let relogio;
+function avisar(t, rotulo, acao) {
+  clearTimeout(relogio); $("aviso").textContent = t;
+  if (rotulo) { const b = document.createElement("button"); b.textContent = rotulo; b.onclick = acao; $("aviso").append(b) }
+  relogio = setTimeout(() => $("aviso").textContent = "", rotulo ? 12000 : 7000);
+}
+function salvarAtual() { // chamado a cada mudança do texto
+  const t = $("texto").value;
+  if (!atual) { if (!t.trim()) return; atual = {id: Date.now(), em: Date.now(), texto: "", copiada: false}; notas.unshift(atual) }
+  if (atual.texto !== t) { atual.texto = t; atual.copiada = false }
+  if (!t.trim()) { notas = notas.filter(n => n !== atual); atual = null }
+  gravar(); desenhar();
+}
+function desenhar() {
+  $("data").textContent = quando(atual ? atual.em : Date.now());
+  $("estado").textContent = !atual ? "" : atual.copiada ? "Copiada ✓" : "Salva";
+  $("copiar").disabled = $("nova").disabled = !atual;
+  const outras = notas.filter(n => n !== atual), falta = notas.filter(n => !n.copiada);
+  $("anteriores").hidden = !outras.length;
+  $("todas").hidden = falta.length < 2; $("todas").textContent = `Copiar ${falta.length} pendentes`;
+  $("lista").replaceChildren(...outras.map(n => {
+    const li = document.createElement("li"), s = document.createElement("small"), p = document.createElement("p"), d = document.createElement("div");
+    s.textContent = quando(n.em) + (n.copiada ? " · Copiada ✓" : ""); s.className = n.copiada ? "ok" : "";
+    p.textContent = n.texto;
+    for (const [r, f, c] of [["Copiar", () => copiar([n])], ["Abrir", () => abrir(n)], ["Apagar", () => apagar(n), "x"]]) {
+      const b = document.createElement("button"); b.textContent = r; b.onclick = f; if (c) b.className = c; d.append(b);
+    }
+    li.append(s, p, d); return li;
+  }));
+}
+function abrir(n) { parar(true); atual = n; $("texto").value = n ? n.texto : ""; desenhar(); scrollTo({top: 0}) }
+function apagar(n) {
+  const i = notas.indexOf(n); notas.splice(i, 1); gravar(); desenhar();
+  avisar("Nota apagada.", "Desfazer", () => { notas.splice(i, 0, n); gravar(); desenhar(); $("aviso").textContent = "" });
+}
+async function copiar(ns) {
+  const t = ns.length === 1 ? ns[0].texto.trim() : [...ns].reverse().map(n => quando(n.em) + "\n" + n.texto.trim()).join("\n\n");
+  try { await navigator.clipboard.writeText(t) }
+  catch {
+    const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.append(a); a.select();
+    const ok = document.execCommand("copy"); a.remove();
+    if (!ok) return avisar("Não deu para copiar. Segure o dedo no texto e escolha Copiar.");
+  }
+  ns.forEach(n => n.copiada = true); gravar(); desenhar();
+  VENDIAE_URL ? avisar("Copiado!", "Abrir Vendiaê", () => open(VENDIAE_URL, "_blank")) : avisar("Copiado! Agora é só colar no Vendiaê.");
+}
+
+// ---- voz ----
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, gravando = false, vazias = 0;
+function juntar(fala) {
+  fala = fala.trim(); if (!fala) return;
+  let t = $("texto").value;
+  for (const parte of fala.split(/(\s*\b(?:nova|próxima) linha\b\s*)/i)) {
+    if (/^\s*(nova|próxima) linha\s*$/i.test(parte)) { if (t && !t.endsWith("\n")) t += "\n"; continue }
+    if (!parte) continue;
+    const inicio = !t || t.endsWith("\n");
+    t += (inicio || /\s$/.test(t) ? "" : " ") + (inicio ? parte[0].toUpperCase() + parte.slice(1) : parte);
+  }
+  $("texto").value = t; $("texto").scrollTop = 1e6; salvarAtual();
+}
+function botao() {
+  $("mic").classList.toggle("on", gravando); $("mic").innerHTML = gravando ? ICO.stop : ICO.mic;
+  $("mic").setAttribute("aria-label", gravando ? "Parar" : "Gravar");
+  $("parcial").textContent = gravando ? "Ouvindo…" : ""; $("texto").placeholder = gravando ? "Pode falar" : "Toque no microfone e fale";
+}
+const ERROS = {"not-allowed": "O microfone está bloqueado. Libere em Configurações do site › Microfone.", "service-not-allowed": "Este navegador não transcreve voz. Use o microfone do teclado.",
+  "network": "Sem internet para transcrever. Tente de novo ou use o microfone do teclado.", "audio-capture": "Não encontrei o microfone.", "language-not-supported": "Este navegador não transcreve em português. Use o microfone do teclado."};
+function sessao() { // uma frase por sessão: no Android, o modo contínuo repete palavras
+  const r = rec = new SR(); let pend = "";
+  r.lang = "pt-BR"; r.interimResults = true; r.continuous = false;
+  r.onresult = e => {
+    if (r.descartada) return;
+    const x = e.results[e.results.length - 1], t = x[0].transcript;
+    if (x.isFinal) { pend = ""; vazias = 0; juntar(t); if (gravando) $("parcial").textContent = "Ouvindo…" }
+    else { pend = t; $("parcial").textContent = t }
+  };
+  r.onerror = e => { if (ERROS[e.error] && !r.descartada) { gravando = false; avisar(ERROS[e.error]) } };
+  r.onend = () => {
+    if (r.descartada) return;
+    if (pend) { juntar(pend); vazias = 0; pend = "" } else vazias++;
+    if (gravando && vazias < 4) setTimeout(() => { if (gravando && rec === r) sessao() }, 150);
+    else { gravando = false; botao() }
+  };
+  try { r.start() } catch { gravando = false; botao() }
+}
+function comecar() {
+  if (!SR) { $("texto").focus(); return avisar("Este navegador não transcreve voz. Use o microfone do teclado ou abra no Chrome.") }
+  if (gravando) return;
+  gravando = true; vazias = 0; $("aviso").textContent = ""; botao(); sessao();
+}
+function parar(descartar) {
+  gravando = false;
+  if (rec) { if (descartar) { rec.descartada = true; rec.abort() } else rec.stop() }
+  botao();
+}
+$("mic").onclick = () => gravando ? parar() : comecar();
+$("texto").oninput = salvarAtual;
+$("nova").onclick = () => abrir(null);
+$("copiar").onclick = () => atual && copiar([atual]);
+$("todas").onclick = () => copiar(notas.filter(n => !n.copiada));
+document.addEventListener("visibilitychange", () => { if (document.hidden && gravando) parar() });
+
+// ---- abrir já gravando (só depois que o microfone foi liberado uma vez) ----
+$("auto").checked = ler(OP, true);
+$("auto").onchange = e => { try { localStorage.setItem(OP, e.target.checked) } catch {} };
+if (SR && $("auto").checked) navigator.permissions?.query({name: "microphone"}).then(p => { if (p.state === "granted" && !document.hidden) comecar() }).catch(() => {});
+
+// ---- instalar ----
+let convite; const dentro = matchMedia("(display-mode: standalone)").matches || navigator.standalone, ios = /iphone|ipad/i.test(navigator.userAgent);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); convite = e; $("instalar").hidden = false });
+addEventListener("appinstalled", () => $("instalar").hidden = true);
+if (ios && !dentro) $("instalar").hidden = false;
+$("instalar").onclick = () => convite ? convite.prompt() : avisar("No Safari: toque em Compartilhar e depois em Adicionar à Tela de Início.");
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+botao(); desenhar();
+}
+</script>
+</body>
+</html>
