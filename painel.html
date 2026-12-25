@@ -33,8 +33,8 @@ textarea{width:100%;min-height:110px;margin-top:14px;font:13px/1.4 ui-monospace,
 <header><svg viewBox="16 10 88 100" role="img" aria-label="NEXO"><path d="M30 24 90 96" fill="none" stroke="#C6A16A" stroke-width="6" stroke-linecap="round"/><path d="M30 96V24M90 96V24" fill="none" stroke="#1F0E08" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="96" r="9" fill="#C6A16A"/><circle cx="90" cy="24" r="9" fill="#C6A16A"/></svg></header>
 <h1>O sistema <em>mudou de endereço.</em></h1>
 <p class="lead">Tudo agora fica em um lugar só: clientes, contratos, trabalhos, equipe, conselho, preços e agenda.</p>
-<section><h2>Abrir o sistema</h2><p>Ele é privado: entre com a sua conta do Claude.</p><a class="b c" href="https://claude.ai/artifact/X4Sxgp5TwkjyhpS1nczno9" rel="noopener noreferrer">Abrir o NEXO Sistema</a></section>
-<section><h2>Levar os dados antigos</h2><p id="tx">Só precisa fazer uma vez. Copie aqui e, no sistema novo, toque em Dados, cole e toque em Trazer para esta página.</p>
+<section><h2>Abrir o sistema</h2><p>Ele abre com a sua senha.</p><a class="b c" href="https://isabeladelimaalmeida4-cyber.github.io/NEXO/sistema/" rel="noopener noreferrer">Abrir o NEXO Sistema</a></section>
+<section id="lev" hidden><h2>Levar os dados antigos</h2><p id="tx">Só precisa fazer uma vez. Copie aqui e, no sistema novo, toque em Dados, cole e toque em Trazer para esta página.</p>
 <button class="b" id="cop" type="button">Copiar meus dados</button>
 <p id="st" role="status" hidden></p><textarea id="sai" readonly hidden aria-label="Cópia dos dados"></textarea></section>
 </main>
@@ -56,6 +56,9 @@ textarea{width:100%;min-height:110px;margin-top:14px;font:13px/1.4 ui-monospace,
     if (t) { Object.keys(t.salvos || {}).forEach(function (i) { r.precificacao.push({ id: "orc." + i, dados: t.salvos[i] }); }); if (t.tabela) r.precificacao.push({ id: "config.tabela", dados: t.tabela }); }
     return r;
   }
+  /* este aparelho já tem a senha: vai direto, sem perguntar de novo */
+  if (N && N.ativo()) { location.replace("https://isabeladelimaalmeida4-cyber.github.io/NEXO/sistema/#k=" + N.link().split("#k=")[1]); return; }
+  (function () { var l = doAparelho(); $("lev").hidden = !APPS.some(function (a) { return l[a].length; }); })();
   function diga(t) { $("st").hidden = false; $("st").textContent = t; }
   function daNuvem() {
     if (!N || !N.ativo()) return Promise.resolve(null);
