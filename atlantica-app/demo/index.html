@@ -118,6 +118,12 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .fin-conta .ck.on{background:var(--ok);border-color:var(--ok)}
 .fin-conta .t{font-weight:700;font-size:14.5px}.fin-conta .s{font-size:12px;color:var(--muted)}.fin-conta .val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fin-conta.pago .t,.fin-conta.pago .val{color:var(--muted);text-decoration:line-through}
+.fin-mic{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;background:var(--deep);color:#fff;padding:12px 14px;margin:2px 0 10px;cursor:pointer;text-align:left}
+.fin-mic .bola{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.fin-mic .tx{display:flex;flex-direction:column;min-width:0}.fin-mic b{font-size:16px}.fin-mic small{font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-mic.on{background:#b2412a}.fin-mic.on .bola{animation:pulsoMic 1.2s ease-in-out infinite}
+@keyframes pulsoMic{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}50%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){.fin-mic.on .bola{animation:none}}
 .fin-colar textarea{min-height:56px;resize:vertical}.fin-colar-b{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;margin-top:8px}.fin-colar-b .btn{justify-content:center}
 .fin-res{background:var(--sea-bg);border-radius:14px;padding:10px 12px;margin-top:10px}
 .fin-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(0,0,0,.06);cursor:pointer}.fin-r:first-of-type{border-top:0}.fin-r .t{font-size:13.5px;font-weight:700}.fin-r b{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -404,7 +410,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261223121227';
+const APP_VER='20261225231328';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -424,7 +430,7 @@ trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 
 factory:'<path d="M3 20V10l5 3v-3l5 3V6h3l1 6 4-2v10z"/>',
 network:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 5.8 16.8M12 11.5l6.2 5.3"/>',
 gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
-download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',upload:'<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',upload:'<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
 ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
 search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
 alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.4"/>',
@@ -904,7 +910,7 @@ function back(){const p=S.stack.pop();if(p){S.route=p.route;S.params=p.params}el
 /* ============ render ============ */
 let rq=null;
 function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=null;render()})}
-function render(){
+function render(){if(window.FALA&&FALA.on&&S.route!=='financeiro')falaParar(true);
   const app=$('#app');
   const ae=document.activeElement;let fid=null,ss=null,se=null;
   {const ow=document.getElementById('orgWrap');if(ow)S.orgScroll=ow.scrollLeft}
@@ -1515,6 +1521,25 @@ function finMes(k){
   const pagoImp=!!(cfg.impPagos||{})[k];
   const aPagar=(imposto&&!pagoImp?imposto:0)+sum(fixas.filter(x=>!(x.pagos||{})[k]),x=>num(x.valor))+sum(desp.filter(x=>!x.pago),x=>num(x.valor));
   return{k,rec,arec,atr,outras,outrasV,entradas,vendas,vendido,custo,imposto,pagoImp,fixas,fixasV,desp,despV,saidas,res,aPagar,cfg}}
+/* ===== falar direto no app (transcrição do navegador, pt-BR) ===== */
+var FALA={SR:window.SpeechRecognition||window.webkitSpeechRecognition,on:false,rec:null,vazias:0,
+  ERROS:{'not-allowed':'O microfone está bloqueado. Libere em Configurações do site › Microfone.','service-not-allowed':'Este navegador não transcreve voz. Use o microfone do teclado na caixa de texto.',
+    'network':'Sem internet para transcrever. Tente de novo ou use o microfone do teclado.','audio-capture':'Não encontrei o microfone.','language-not-supported':'Este navegador não transcreve em português. Use o microfone do teclado.'}};
+function falaUi(){const b=$('#finMic');if(!b)return;b.classList.toggle('on',FALA.on);b.querySelector('.bola').innerHTML=ic(FALA.on?'stop':'mic',22);
+  b.querySelector('b').textContent=FALA.on?'Ouvindo… toque para lançar':'Toque e fale';const p=$('#finParcial');if(p)p.textContent=FALA.on?'Fale o gasto e o valor':'Ex.: "comprei uma coxinha de 8 reais"'}
+function falaJuntar(t){t=String(t||'').trim();if(!t)return;const a=$('#finTxt');if(!a)return;
+  a.value=(a.value.trim()?a.value.replace(/\s+$/,'')+'\n':'')+t[0].toUpperCase()+t.slice(1);S.finTxt=a.value;a.scrollTop=1e6}
+function falaSessao(){ // uma frase por sessão: no Android o modo contínuo repete palavras
+  const r=FALA.rec=new FALA.SR();let pend='';r.lang='pt-BR';r.interimResults=true;r.continuous=false;
+  r.onresult=e=>{if(r.desc)return;const x=e.results[e.results.length-1],t=x[0].transcript;const p=$('#finParcial');
+    if(x.isFinal){pend='';FALA.vazias=0;falaJuntar(t);if(p)p.textContent='Pode falar o próximo ou toque para lançar'}else{pend=t;if(p)p.textContent=t}};
+  r.onerror=e=>{if(r.desc)return;if(FALA.ERROS[e.error]){FALA.on=false;falaUi();toast(FALA.ERROS[e.error])}};
+  r.onend=()=>{if(r.desc)return;if(pend){falaJuntar(pend);pend='';FALA.vazias=0}else FALA.vazias++;
+    if(FALA.on&&FALA.vazias<3)setTimeout(()=>{if(FALA.on&&FALA.rec===r)falaSessao()},150);
+    else if(FALA.on){FALA.on=false;falaUi();falaLancar()}};
+  try{r.start()}catch(e){FALA.on=false;falaUi()}}
+function falaLancar(){const a=$('#finTxt');const t=a?a.value:'';if(t.trim())finLerTexto(t)}
+function falaParar(descartar){FALA.on=false;const r=FALA.rec;if(r){if(descartar){r.desc=true;try{r.abort()}catch(e){}}else{r.desc=true;try{r.stop()}catch(e){}}}falaUi()}
 /* ===== anotar por voz (texto colado) ou foto ===== */
 function finColarCard(){
   const L=S.finLanc;
@@ -1523,12 +1548,13 @@ function finColarCard(){
     ${L.itens.map(x=>x.salvo?`<div class="fin-r" data-a="${x.kind==='entrada'?'formFinEnt':x.kind==='fixa'?'formFinFixa':'formFinDesp'}" data-id="${x.id}"><div class="grow" style="min-width:0"><div class="t">${desc(x)}</div>${x.chute?'<div class="tiny" style="color:var(--coral)">Confira o valor: não ouvi "reais".</div>':''}</div><b style="color:var(--${x.kind==='entrada'?'ok':'coral'})">${x.kind==='entrada'?'+':'−'} ${brl(x.valor)}</b>${ic('edit',15)}</div>`
       :`<div class="fin-r falta"><div class="grow" style="min-width:0"><div class="t">${esc(x.nome||x.texto)}</div><div class="tiny">Não achei o valor.</div></div><button class="btn sm" data-a="finCompletar" data-i="${L.itens.indexOf(x)}">Completar</button></div>`).join('')}
     <div class="row" style="margin-top:8px;gap:8px">${L.salvos.length?`<button class="btn sm" data-a="finDesfazer">Desfazer</button>`:''}<span class="tiny muted" style="flex:1">Toque num item para corrigir.</span><button class="link" data-a="finLimpar">ok</button></div></div>`:'';
-  return`<div class="card fin-colar" id="fincolar"><h3>${ic('wa',17)} Anotar por voz ou foto</h3>
+  return`<div class="card fin-colar" id="fincolar"><h3>${ic('mic',17)} Anotar por voz ou foto</h3>
+   ${FALA.SR?`<button class="fin-mic ${FALA.on?'on':''}" id="finMic" data-a="finFalar"><span class="bola">${ic(FALA.on?'stop':'mic',22)}</span><span class="tx"><b>${FALA.on?'Ouvindo… toque para lançar':'Toque e fale'}</b><small id="finParcial">${FALA.on?'Fale o gasto e o valor':'Ex.: "comprei uma coxinha de 8 reais"'}</small></span></button>`:''}
    <textarea class="inp" id="finTxt" rows="2" placeholder="Cole aqui a nota de voz. Ex.: comprei uma coxinha de 8 reais">${esc(S.finTxt||'')}</textarea>
    <div class="fin-colar-b"><button class="btn" data-a="finColar">${ic('copy',16)} Colar</button><label class="btn">${ic('camera',16)} Foto<input type="file" accept="image/*" id="finFoto" class="hide"></label><button class="btn pri" data-a="finLer">${ic('check',16)} Lançar</button></div>
    ${S.finLendo?`<div class="tiny muted" style="margin-top:6px">${esc(S.finLendo)}</div>`:''}
    ${res}
-   ${L?'':`<div class="tiny muted" style="margin-top:6px">Pode ser mais de um por linha. Fale o que foi e o valor: "paguei a luz 150 reais dia 10", "recebi 200 de bônus", "internet 99,90 todo mês". Na foto vale cupom, nota ou comprovante de Pix.</div>`}</div>`}
+   ${L?'':`<div class="tiny muted" style="margin-top:6px">${FALA.SR?'Cada frase que você falar vira um lançamento. ':'Pode ser mais de um por linha. '}Fale o que foi e o valor: "paguei a luz 150 reais dia 10", "recebi 200 de bônus", "internet 99,90 todo mês". Na foto vale cupom, nota ou comprovante de Pix.</div>`}</div>`}
 function finSalvarItens(itens,extra={}){
   const out=[];
   itens.forEach(x=>{
@@ -2625,6 +2651,9 @@ const A={
   finEscolher:()=>finEscolherMes(),
   finEscolheMes:el=>{if(typeof closeSheet==='function')closeSheet();S.ui.finModo='mes';S.params={...S.params,mes:el.dataset.v};render();window.scrollTo(0,0)},
   finAno:el=>{if(!el.dataset.v)return;S.params={...S.params,ano:el.dataset.v};render()},
+  finFalar:()=>{if(!FALA.SR){const a=$('#finTxt');if(a)a.focus();return toast('Este navegador não transcreve voz: use o microfone do teclado.')}
+    if(FALA.on){falaParar();setTimeout(falaLancar,350);return}
+    S.finLanc=null;const a=$('#finTxt');if(a){a.value='';S.finTxt=''}FALA.on=true;FALA.vazias=0;falaUi();falaSessao()},
   finColar:async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}
     if(t&&t.trim()){const a=$('#finTxt');if(a)a.value=t;finLerTexto(t)}else{const a=$('#finTxt');if(a)a.focus();toast('Toque e segure na caixa, escolha Colar e depois Lançar.')}},
   finLer:()=>{const a=$('#finTxt');finLerTexto(a?a.value:'')},
@@ -2775,6 +2804,7 @@ document.addEventListener('input',ev=>{
   if(el.id==='f_tel'&&S._cartTxt){const a=$('#cartWaA');if(a)a.href=waLink(el.value,S._cartTxt);return}
   if(el.dataset.prev){const pv=document.getElementById(el.dataset.prev);const c=S.config;const ex={empresa:'Padaria Sol',cidade:'Campo Grande',uf:'MS',atividade:'padaria e confeitaria',seunome:($('#cVend')||{}).value||'Você',negocio:($('#cNeg')||{}).value||c.negocio,cliente:'Ana',valor:brl(120),vencimento:fmtDate(today())};if(pv)pv.textContent=fill(el.value,ex)}
 });
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&typeof FALA!=='undefined'&&FALA.on)falaParar(true)});
 document.addEventListener('paste',ev=>{if(ev.target&&ev.target.id==='finTxt')setTimeout(()=>{const a=$('#finTxt');if(a&&a.value.trim())finLerTexto(a.value)},60)});
 document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='finTxt')S.finTxt=ev.target.value});
 document.addEventListener('change',ev=>{
