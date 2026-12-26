@@ -105,7 +105,7 @@ nav::-webkit-scrollbar{display:none}
     <p id="janela-texto"></p>
     <div class="bloco" id="bloco-copia">
       <span class="rotulo">Cópia de segurança</span>
-      <p id="copia-texto">Gera um arquivo com tudo de todas as áreas: clientes, contratos, trabalhos, equipe, conselho, orçamentos, agenda e financeiro.</p>
+      <p id="copia-texto">Gera um arquivo com tudo de todas as áreas: clientes, contratos, trabalhos, equipe, conselho, orçamentos, agenda e financeiro. Os contratos digitalizados não entram: baixe cada um na ficha do cliente.</p>
       <div class="botoes"><button class="btn cheio" id="btn-copia" type="button">Baixar cópia de tudo</button><button class="btn" id="btn-copiar" type="button">Copiar como texto</button></div>
       <textarea id="copia-saida" hidden readonly aria-label="Cópia em texto"></textarea>
     </div>
@@ -1063,6 +1063,12 @@ button:disabled{opacity:.55;cursor:default}
 .sheet .end{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:center}
 .err{color:var(--ink);font-weight:500;font-size:13.5px;margin-right:auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.chipb{appearance:none;border:1px solid var(--edge);background:var(--card);color:var(--text);border-radius:999px;padding:4px 11px;font-size:12.5px;min-height:32px;cursor:pointer}.chipb[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.anx{background:var(--paper);border:1px dashed var(--champ);border-radius:14px;padding:16px 18px;margin-top:14px}
+.anx .botoes{display:flex;flex-wrap:wrap;gap:8px}.anx .btn{font-size:14px;padding:11px 18px;min-height:44px}
+.anx .obs{margin-top:10px}.anx .alist{margin-top:0;border-top:0}.anx .alist+.botoes{margin-top:14px}.anx .aitem p{margin:0;font-weight:500}
+.anx .acts .btn{padding:9px 14px}
+.foto{display:block;max-width:100%;height:auto;margin:18px auto 0;border:1px solid var(--edge);border-radius:10px;background:#fff}
+@media (max-width:560px){.anx .aitem{grid-template-columns:1fr}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--late-bg);color:var(--late-fg);border-radius:999px;padding:10px 20px;font-size:13.5px;max-width:calc(100% - 32px);text-align:center}
 
 @media (max-width:1020px){
@@ -1132,6 +1138,8 @@ button:disabled{opacity:.55;cursor:default}
       <button class="btn" id="restaurar" type="button">Restaurar cópia</button>
       <button class="btn" id="copiar-link" type="button" hidden>Copiar link de acesso</button>
       <input id="arquivo" type="file" accept="application/json,.json" hidden>
+      <input id="anx-arq" type="file" accept="application/pdf,image/*" multiple hidden>
+      <input id="anx-foto" type="file" accept="image/*" capture="environment" hidden>
     </div>
   </section>
 
@@ -1183,7 +1191,8 @@ button:disabled{opacity:.55;cursor:default}
   ];
 
   var S = { clientes: [], filtro: "ativos", busca: "", sel: null, aberto: false, pronto: false, leitura: false,
-            nuvem: false, link: false, semRede: false, codigoRuim: false, erro: "", confirmar: null, confA: null, rasc: { data: "", tipo: TIPOS[0], desc: "" } };
+            nuvem: false, link: false, semRede: false, codigoRuim: false, erro: "", confirmar: null, confA: null, rasc: { data: "", tipo: TIPOS[0], desc: "" },
+            anexos: null, enviando: null, confAnx: null };
   var store = null, modoArquivo = "restaurar";
 
   /* ---------- utilidades ---------- */
@@ -1468,6 +1477,7 @@ button:disabled{opacity:.55;cursor:default}
       barra(k.meses ? k.mes / k.meses : 0, "tempo")]));
     var acts = h("div", { class: "acts" });
     add(acts, h("span", { class: "pill c", text: plural(k.nAssist, "assistência", "assistências") }));
+    if (anexosDe(c.id).length) add(acts, h("span", { class: "pill a", text: "Contrato anexado" }));
     if (!S.leitura) {
       if (S.confirmar === c.id) {
         add(acts, [h("span", { class: "sp v", text: "Excluir este cliente?" }),
@@ -1487,7 +1497,7 @@ button:disabled{opacity:.55;cursor:default}
   }
 
   /* ---------- ficha do cliente (direita) ---------- */
-  function abrir(id) { S.sel = id; S.aberto = true; S.confA = null; S.rasc = { data: "", tipo: TIPOS[0], desc: "" }; $("painel").scrollTop = 0; pintar(); }
+  function abrir(id) { S.sel = id; S.aberto = true; S.confA = null; S.confAnx = null; S.rasc = { data: "", tipo: TIPOS[0], desc: "" }; $("painel").scrollTop = 0; pintar(); }
   function fechar() { S.aberto = false; pintar(); }
   function pintarPainel(vis) {
     var P = $("painel"), rolagem = P.scrollTop;
@@ -1523,6 +1533,8 @@ button:disabled{opacity:.55;cursor:default}
           : (k.faltam === 1 ? "Falta 1 mês" : "Faltam " + k.faltam + " meses") + " depois deste. Vai até " + data(k.fim) })),
       h("div", null, h("span", { class: "k", text: "Assistências" }), h("div", { class: "frac", text: String(k.nAssist) }),
         h("div", { class: "t", style: "margin-top:13px", text: !k.blocos.length ? "Sem limite de alterações combinado" : k.usadas + " de " + k.blocos.length + " alterações inclusas usadas" + (k.extras ? " e " + k.extras + " além do combinado" : "") }))));
+
+    if (S.link) add(P, blocoAnexos(c));
 
     /* faturas */
     var fb = h("div", { class: "bloco" }, h("div", { class: "cab" }, h("h3", { text: "Faturas" }),
@@ -1606,6 +1618,102 @@ button:disabled{opacity:.55;cursor:default}
   }
   function par(rotulo, valor) { return h("div", null, h("span", { class: "k", text: rotulo }), h("div", { class: "v", text: valor })); }
 
+  /* ---------- contrato assinado: arquivos digitalizados ---------- */
+  var TIPOS_ARQ = { "application/pdf": 1, "image/jpeg": 1, "image/png": 1, "image/webp": 1 }, MAX_ARQ = 8 * 1024 * 1024, alvo = null;
+  function anexosDe(id) { return (S.anexos || []).filter(function (a) { return a.contrato === id; }); }
+  function tamanho(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1).replace(".", ",") + " MB"; }
+  function lerAnexos() {
+    var N = window.NexoNuvem; if (!N || !N.anexos || !S.link) return Promise.resolve();
+    return N.anexos().then(function (l) { if (JSON.stringify(l) === JSON.stringify(S.anexos)) return; S.anexos = l; pintar(); }, function () {});
+  }
+  function escolher(id, camera) { alvo = id; $(camera ? "anx-foto" : "anx-arq").click(); }
+  function blocoAnexos(c) {
+    var l = anexosDe(c.id), env = S.enviando && S.enviando.id === c.id ? S.enviando : null, cx = h("div", { class: "anx" });
+    var b = h("div", { class: "bloco", id: "bloco-anexos" }, h("div", { class: "cab" }, h("h3", { text: "Contrato assinado" }),
+      h("p", { text: S.anexos ? (l.length ? plural(l.length, "arquivo guardado", "arquivos guardados") : "Nenhum arquivo ainda.") : "Carregando" })), cx);
+    if (l.length) add(cx, h("div", { class: "alist" }, l.map(function (a) {
+      return h("div", { class: "aitem" }, h("div", null, h("p", { text: a.nome }), h("span", { class: "d", text: "Anexado em " + data(iso(new Date(a.em))) + ", " + tamanho(a.tamanho) })),
+        S.confAnx === a.id
+          ? h("div", { class: "acts" }, h("button", { class: "btn dark", type: "button", text: "Sim, excluir", onclick: function () { tirarAnexo(a); } }), h("button", { class: "btn", type: "button", text: "Não", onclick: function () { S.confAnx = null; pintar(); } }))
+          : h("div", { class: "acts" }, h("button", { class: "btn", type: "button", text: a.tipo === "application/pdf" ? "Baixar" : "Ver", "aria-label": (a.tipo === "application/pdf" ? "Baixar " : "Ver ") + a.nome, onclick: function () { abrirAnexo(a, this); } }),
+              S.leitura ? null : h("button", { class: "btn quiet", type: "button", text: "Excluir", "aria-label": "Excluir " + a.nome, onclick: function () { S.confAnx = a.id; pintar(); } })));
+    })));
+    if (!S.leitura) add(cx, [h("div", { class: "botoes" },
+      h("button", { class: "btn dark", type: "button", disabled: !!S.enviando, text: env ? env.txt : l.length ? "Anexar outro arquivo" : "Anexar contrato", onclick: function () { escolher(c.id, false); } }),
+      env ? null : h("button", { class: "btn", type: "button", disabled: !!S.enviando, text: "Tirar foto", onclick: function () { escolher(c.id, true); } })),
+      h("p", { class: "obs", text: env ? "Não feche esta tela até terminar." : "PDF ou foto, até 8 MB cada. Dá para escolher várias páginas de uma vez." })]);
+    return b;
+  }
+  function base64De(blob) {
+    return new Promise(function (ok, nao) { var l = new FileReader(); l.onload = function () { ok(String(l.result).replace(/^[^,]*,/, "")); }; l.onerror = nao; l.readAsDataURL(blob); });
+  }
+  /* foto grande encolhe antes de subir, ainda legível para ler e imprimir */
+  function preparar(f) {
+    var pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+    if (pdf) return f.size > MAX_ARQ ? Promise.reject({ code: "grande" }) : base64De(f).then(function (b) { return { tipo: "application/pdf", b: b }; });
+    if (f.type && f.type.indexOf("image/") !== 0) return Promise.reject({ code: "tipo" });
+    return createImageBitmap(f).then(function (im) {
+      var e = Math.min(1, 2400 / Math.max(im.width, im.height)), cv = document.createElement("canvas"), x;
+      cv.width = Math.round(im.width * e); cv.height = Math.round(im.height * e); x = cv.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height); if (im.close) im.close();
+      return new Promise(function (ok) { cv.toBlob(ok, "image/jpeg", .86); });
+    }, function () {
+      if (!TIPOS_ARQ[f.type]) throw { code: "tipo" };
+      if (f.size > MAX_ARQ) throw { code: "grande" };
+      return f;
+    }).then(function (bl) { if (!bl) throw { code: "tipo" }; return base64De(bl).then(function (b) { return { tipo: bl.type, b: b }; }); });
+  }
+  function enviarArquivos(id, arqs) {
+    var N = window.NexoNuvem, feitos = 0, erros = [];
+    if (!N || !id || !arqs.length || S.enviando) return;
+    function passo(t) { S.enviando = { id: id, txt: t }; pintar(); }
+    arqs.reduce(function (p, f, i) {
+      return p.then(function () {
+        passo(arqs.length > 1 ? "Enviando " + (i + 1) + " de " + arqs.length + "…" : "Enviando…");
+        return preparar(f).then(function (r) {
+          var nome = String(f.name || "").trim();
+          if (!nome || /^image\.\w+$/i.test(nome) || /^\d+\.\w+$/.test(nome)) nome = "Contrato, foto de " + data(hoje()) + (arqs.length > 1 ? ", página " + (i + 1) : "");
+          if (r.tipo === "image/jpeg") nome = nome.replace(/\.(heic|heif|png|webp|jpeg|jpg|bmp)$/i, "") + ".jpg";
+          return N.anexar(id, nome.slice(-150), r.tipo, r.b);
+        }).then(function () { feitos++; }, function (e) { erros.push(e && e.code); });
+      });
+    }, Promise.resolve()).then(function () {
+      S.enviando = null; pintar();
+      return lerAnexos();
+    }).then(function () {
+      var e = erros[0];
+      toast(!erros.length ? (feitos === 1 ? "Contrato anexado." : feitos + " arquivos anexados.")
+        : (feitos ? plural(feitos, "arquivo anexado", "arquivos anexados") + ", mas " + plural(erros.length, "falhou", "falharam") + ". " : "")
+          + (e === "grande" ? "O arquivo passa de 8 MB. Digitalize em qualidade menor." : e === "tipo" || e === "invalido" ? "Use PDF ou foto (JPG ou PNG)."
+            : e === "cheio" ? "O espaço para arquivos acabou. Exclua os que não precisa." : "Sem conexão com a nuvem. Tente anexar de novo."));
+    });
+  }
+  function baixarBlob(r) {
+    var bin = atob(r.base64), n = bin.length, u = new Uint8Array(n); while (n--) u[n] = bin.charCodeAt(n);
+    var D = document; try { D = parent.document; } catch (e) {}  // pela janela de fora: aqui dentro todo download é tratado como texto
+    var a = D.createElement("a"); a.href = URL.createObjectURL(new Blob([u], { type: r.tipo })); a.download = r.nome;
+    D.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+  function abrirAnexo(a, bt) {
+    var antes = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
+    window.NexoNuvem.lerAnexo(a.id).then(function (r) {
+      bt.disabled = false; bt.textContent = antes;
+      if (a.tipo === "application/pdf") { baixarBlob(r); toast("Contrato baixado neste aparelho."); return; }
+      function sair() { ov.remove(); document.removeEventListener("keydown", esc); }
+      function esc(ev) { if (ev.key === "Escape") sair(); }
+      var fechar_ = h("button", { class: "btn dark", type: "button", text: "Fechar", onclick: sair });
+      var ov = h("div", { class: "ov", role: "dialog", "aria-modal": "true", "aria-label": a.nome }, h("div", { class: "sheet", style: "width:min(980px,100%)" },
+        h("span", { class: "label", text: "Contrato assinado" }), h("h2", { text: a.nome, style: "overflow-wrap:anywhere" }),
+        h("div", { class: "end" }, h("button", { class: "btn", type: "button", text: "Baixar", onclick: function () { baixarBlob(r); } }), fechar_),
+        h("img", { class: "foto", alt: "Página digitalizada do contrato", src: "data:" + r.tipo + ";base64," + r.base64 })));
+      document.body.appendChild(ov); document.addEventListener("keydown", esc); fechar_.focus();
+    }, function (e) { bt.disabled = false; bt.textContent = antes; if (e && e.code === "sumiu") { toast("Este arquivo já foi excluído."); lerAnexos(); } else toast("Sem conexão com a nuvem. Tente de novo."); });
+  }
+  function tirarAnexo(a) {
+    S.confAnx = null; S.anexos = S.anexos.filter(function (x) { return x.id !== a.id; }); pintar();
+    window.NexoNuvem.excluirAnexo(a.id).then(function () { toast("Arquivo excluído."); }, function () { toast("Sem conexão com a nuvem. O arquivo não foi excluído."); lerAnexos(); });
+  }
+
   /* barras empilhadas: quantos pedidos em cada mês do contrato */
   function grafico(el, c, k) {
     var W = Math.max(260, Math.round(el.clientWidth || 600)), H = 190, mL = 24, mR = 6, mT = 20, mB = 38;
@@ -1686,7 +1794,8 @@ button:disabled{opacity:.55;cursor:default}
     S.clientes = S.clientes.filter(function (c) { return c.id !== id; });
     S.confirmar = null; if (S.sel === id) { S.sel = null; S.aberto = false; }
     pintar();
-    store.del(id).then(function () { toast("Cliente excluído."); }, function (e) { if (!S.nuvem) { S.clientes = antes; pintar(); } falha(e); });
+    var arqs = anexosDe(id);
+    store.del(id).then(function () { toast("Cliente excluído."); arqs.forEach(function (a) { window.NexoNuvem.excluirAnexo(a.id).then(lerAnexos, function () {}); }); }, function (e) { if (!S.nuvem) { S.clientes = antes; pintar(); } falha(e); });
   }
 
   /* ---------- formulário ---------- */
@@ -1991,6 +2100,8 @@ button:disabled{opacity:.55;cursor:default}
       });
     }
     S.nuvem = true; S.link = true;
+    lerAnexos(); setInterval(function () { if (!document.hidden && !S.enviando) lerAnexos(); }, 60000);
+    window.addEventListener("focus", function () { if (!S.enviando) lerAnexos(); });
     try { var guardado = JSON.parse(localStorage.getItem(CACHE) || "null"); if (Array.isArray(guardado) && jaLigado()) { S.clientes = guardado.map(normal); S.pronto = true; pintar(); } } catch (e) {}
     puxar();
     setInterval(function () { var fora = false; try { fora = frameElement && !frameElement.classList.contains("ativo"); } catch (e) {} if (!document.hidden && !fora) puxar(); }, 20000);
@@ -2021,6 +2132,7 @@ button:disabled{opacity:.55;cursor:default}
   $("copiar-link").addEventListener("click", function () { if (window.NexoNuvem) window.NexoNuvem.copiarLink(); });
   $("restaurar").addEventListener("click", function () { modoArquivo = "restaurar"; $("arquivo").click(); });
   $("trazer").addEventListener("click", trazer);
+  ["anx-arq", "anx-foto"].forEach(function (i) { $(i).addEventListener("change", function () { var l = Array.prototype.slice.call(this.files || []); this.value = ""; enviarArquivos(alvo, l); }); });
   $("arquivo").addEventListener("change", function (ev) {
     var f = ev.target.files && ev.target.files[0]; ev.target.value = "";
     if (!f) return;
@@ -5225,9 +5337,9 @@ load();
   var senha = "", cacheP = null, cacheEm = 0;
   try { senha = localStorage.getItem(GUARDA) || ""; } catch (e) {}
   function pausa(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function chamar(funcao, corpo, cod) {
+  function chamar(funcao, corpo, cod, espera) {
     corpo.p_codigo = cod == null ? senha : cod;
-    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 25000);
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, espera || 25000);
     return fetch(BANCO + "/rest/v1/rpc/" + funcao, { method: "POST", headers: { "Content-Type": "application/json", apikey: CHAVE }, body: JSON.stringify(corpo), signal: ctl.signal, referrerPolicy: "no-referrer" })
       .then(function (r) { clearTimeout(t); if (!r.ok) throw { code: "rede", status: r.status }; return r.json(); }, function () { clearTimeout(t); throw { code: "rede" }; })
       .then(function (j) { if (!j || typeof j !== "object") throw { code: "rede" }; if (j.erro) { if (j.erro === "codigo" && cod == null) sairDaqui(); throw { code: j.erro }; } return j; });
@@ -5268,6 +5380,11 @@ load();
         return lote();
       });
     },
+    /* contratos digitalizados: ficam numa tabela à parte e só vêm quando alguém abre */
+    anexos: function () { return chamar("nexo_anexo_listar", {}).then(function (j) { return Array.isArray(j.anexos) ? j.anexos : []; }); },
+    anexar: function (contrato, nome, tipo, base64) { return chamar("nexo_anexo_gravar", { p_contrato: contrato, p_nome: nome, p_tipo: tipo, p_base64: base64 }, null, 180000); },
+    lerAnexo: function (id) { return chamar("nexo_anexo_ler", { p_id: id }, null, 180000); },
+    excluirAnexo: function (id) { return chamar("nexo_anexo_excluir", { p_id: id }); },
     link: function () { return location.origin + location.pathname; },
     copiarLink: function () {}, pedir: function () { return Promise.resolve(true); }, esquecer: sairDaqui
   };
