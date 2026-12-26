@@ -337,6 +337,10 @@ a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
   <div class="chips filtros" id="rtipo" style="margin-top:10px"></div>
 </section>
 <section class="section">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><span class="label">Trabalhos</span><h2 id="and-tit"></h2></div><button class="btn" id="and-todos" type="button">Ver todos</button></div>
+  <div id="andamento" class="itens" aria-live="polite"></div>
+</section>
+<section class="section">
   <span class="label" id="sec-label"></span><h2 id="sec-title"></h2><p class="lead" id="sec-lead" hidden></p>
   <div id="agora" class="itens" aria-live="polite"></div>
 </section>
@@ -480,8 +484,19 @@ function anoResumo(){var x=new Date(),a=x.getFullYear(),b=x.getMonth()>=9?a+1:a,
   function c(r,v,t,fn,extra){return h("button",{class:"tab",type:"button",onclick:fn},h("span",{class:"label",text:r}),h("span",{class:"n din",text:PRONTO?v:"–"}),extra||null,h("span",{class:"t",text:t}))}
   add(limpar($("ano")),[c("Arrecadado em "+a,reais(somaAno(a)),md?p+"% da meta de "+reais(md.alvo):"Toque para ver mês a mês",function(){abrirArea("metas",{arr:a})},md?fio(p,"Meta do ano"):null),
     c("Metas para "+b,ms.length?plural(ms.length,"meta","metas"):"Definir",ms.length?(mb?"Arrecadar "+reais(mb.alvo):"")+(mb&&ok?" · ":"")+(ok?plural(ok,"alcançada","alcançadas"):"")||"Toque para acompanhar":"Diga onde quer chegar",function(){abrirArea("metas",{met:b})})])}
+/* em andamento = tudo que ainda não terminou; os que esperam resposta dela ficam numa linha só, para não repetir a lista de baixo */
+var FIM=["Prévia pronta","Pronto","No ar","Postado","Reprovado","Pausado"],RESP=["Esperando opinião","A confirmar"];
+function andamento(){var l=T.itens.filter(function(t){return t.nome&&FIM.indexOf(t.situacao)<0}),e=l.filter(function(t){return RESP.indexOf(t.situacao)>=0}),f=l.filter(function(t){return RESP.indexOf(t.situacao)<0}),b=limpar($("andamento"));
+  f.sort(function(a,c){return(a.situacao==="A fazer")-(c.situacao==="A fazer")||String(c.data||"").localeCompare(String(a.data||""))||String(a.nome).localeCompare(String(c.nome))});
+  add(limpar($("and-tit")),PRONTO&&f.length?[plural(f.length,"trabalho ","trabalhos "),h("em",{text:"em andamento."})]:["Trabalhos ",h("em",{text:"em andamento."})]);
+  if(!PRONTO||!f.length)add(b,vazio("Nada em produção agora.","Quando você guardar um trabalho novo, ele aparece aqui até ficar pronto."));
+  (S.and?f:f.slice(0,6)).forEach(function(t){add(b,h("div",{class:"item"},h("div",null,h("button",{class:"nomeb",style:"font-size:17px",type:"button",text:t.nome,onclick:function(){abrirArea("trabalhos",{id:t.id})}}),h("div",{class:"mini",text:[t.cliente,t.tipo,t.data?"desde "+data(t.data):""].filter(Boolean).join(" · ")})),
+    h("div",{class:"acts"},pilula(t.situacao||"Sem situação",t.situacao==="A fazer"?"c":"b"),t.situacao==="A fazer"?botao("Começar",function(){var x=copia(t);x.situacao="Em produção";T.gravar(x).then(function(){toast("Em produção.")},function(){})}):null,botao("Ficou pronto",function(){var x=copia(t);x.situacao="Pronto";T.gravar(x).then(function(){toast("Marcado como pronto.")},function(){})}))))});
+  if(f.length>6)add(b,h("div",{style:"padding:12px 0"},botao(S.and?"Mostrar menos":"Mostrar os "+f.length,function(){S.and=!S.and;pintar()})));
+  if(e.length)add(b,h("div",{class:"item"},h("div",{class:"mini",text:plural(e.length,"trabalho espera","trabalhos esperam")+" a sua resposta."}),h("div",{class:"acts"},botao("Ver e responder",function(){abrirArea("trabalhos",{ver:"espera"})}))))}
+$("and-todos").addEventListener("click",function(){abrirArea("trabalhos",{ver:"todos"})});
 function pintar(){
-  anoResumo();
+  anoResumo();andamento();
   add(limpar($("rtipo")),Object.keys(ALVO).map(function(x){return h("button",{type:"button",class:"chipb","aria-pressed":String(S.tipo===x),text:x,onclick:function(){S.tipo=x;pintar();$("rt").focus()}})}));
   var h0=hoje(),cl=C.itens.filter(function(c){return c.nome&&!c.exemplo}),f=faturas(),ab=A.itens.filter(function(t){return t.situacao!=="Entregue"});
   faixa($("band"),[["A receber no mês",reais(f.mes),"faturas em aberto neste mês"],["Clientes",String(cl.filter(function(c){return c.etapa==="fechado"}).length),"fechados · "+cl.filter(function(c){return c.etapa==="interesse"}).length+" em conversa"],["Tarefas abertas",String(ab.length),"da equipe toda"]]);
