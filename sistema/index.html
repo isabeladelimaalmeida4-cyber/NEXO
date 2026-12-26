@@ -58,9 +58,10 @@ nav::-webkit-scrollbar{display:none}
   .aba.mais{display:flex}
   .aba.mais[aria-current="true"],nav.aberto .aba.mais{color:var(--marfim)}
   .aba.mais[aria-current="true"] svg,nav.aberto .aba.mais svg{stroke:var(--champ)}
-  nav.aberto{height:auto;display:grid;grid-template-columns:repeat(30,1fr);row-gap:4px;padding-top:12px;box-shadow:0 -14px 34px -14px rgba(31,14,8,.6);border-radius:18px 18px 0 0}
-  nav.aberto .aba{width:100%;grid-column:span 6}
-  nav.aberto .aba.extra,nav.aberto .aba.dados{order:-1;grid-column:span 5}
+  nav.aberto{height:auto;display:grid;grid-template-columns:repeat(60,1fr);row-gap:4px;padding-top:12px;box-shadow:0 -14px 34px -14px rgba(31,14,8,.6);border-radius:18px 18px 0 0}
+  nav.aberto .aba{width:100%;grid-column:span 12}
+  nav.aberto .aba.extra,nav.aberto .aba.dados{order:-1;grid-column:span 15}
+  nav.aberto .aba.dados{grid-column:span 30}
 }
 @media (max-width:760px){
   body{flex-direction:column-reverse}
@@ -105,7 +106,7 @@ nav::-webkit-scrollbar{display:none}
     <p id="janela-texto"></p>
     <div class="bloco" id="bloco-copia">
       <span class="rotulo">Cópia de segurança</span>
-      <p id="copia-texto">Gera um arquivo com tudo de todas as áreas: clientes, contratos, trabalhos, equipe, conselho, orçamentos, agenda e financeiro. Os contratos digitalizados não entram: baixe cada um na ficha do cliente.</p>
+      <p id="copia-texto">Gera um arquivo com tudo de todas as áreas: clientes, contratos, trabalhos, equipe, conselho, orçamentos, metas, agenda e financeiro. Os contratos digitalizados não entram: baixe cada um na ficha do cliente.</p>
       <div class="botoes"><button class="btn cheio" id="btn-copia" type="button">Baixar cópia de tudo</button><button class="btn" id="btn-copiar" type="button">Copiar como texto</button></div>
       <textarea id="copia-saida" hidden readonly aria-label="Cópia em texto"></textarea>
     </div>
@@ -323,10 +324,13 @@ a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
   .item .acts{justify-content:flex-start}
   .ov{padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px}
 }
+.fio{height:9px;border-radius:9px;background:var(--soft);overflow:hidden}.fio i{display:block;height:100%;border-radius:9px;background:var(--champ)}
+.tab .n.din{font-size:30px}@media (max-width:760px){.tab .n.din{font-size:22px}#ano .tab .t{display:block;font-size:12px}#ano .tab .label{letter-spacing:.06em}}
 </style></head><body><div class="wrap">
 <header class="head"><span class="label">Início</span><img alt="NEXO, operações que transformam" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22238%22 height=%2270%22 viewBox=%2288 84 238 70%22%3E%3Cpath fill=%22none%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22miter%22 stroke=%22%23C6A16A%22 d=%22M 30 24 L 90 96 %22 transform=%22matrix(0.6, 0, 0, 0.6, 80.53, 84)%22/%3E%3Cpath fill=%22none%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22miter%22 stroke=%22%231F0E08%22 d=%22M 30 96 L 30 24 %22 transform=%22matrix(0.6, 0, 0, 0.6, 80.53, 84)%22/%3E%3Cpath fill=%22none%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22miter%22 stroke=%22%231F0E08%22 d=%22M 90 96 L 90 24 %22 transform=%22matrix(0.6, 0, 0, 0.6, 80.53, 84)%22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%23C6A16A%22 d=%22M 103.93 141.6 C 103.93 144.58 101.51 147 98.53 147 C 95.54 147 93.12 144.58 93.12 141.6 C 93.12 138.62 95.54 136.2 98.53 136.2 C 101.51 136.2 103.93 138.62 103.93 141.6 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%23C6A16A%22 d=%22M 139.93 98.4 C 139.93 101.38 137.51 103.8 134.53 103.8 C 131.54 103.8 129.12 101.38 129.12 98.4 C 129.12 95.42 131.54 93 134.53 93 C 137.51 93 139.93 95.42 139.93 98.4 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%231F0E08%22 d=%22M 202.04 106.55 L 202.04 107.46 C 201.05 107.56 200.3 107.78 199.78 108.13 C 199.26 108.48 198.91 109.04 198.75 109.79 C 198.58 110.54 198.49 111.61 198.49 112.98 L 198.49 139.25 C 198.22 139.22 197.92 139.2 197.6 139.2 C 197.27 139.2 196.93 139.22 196.56 139.25 L 176.83 112.43 L 176.83 132.3 C 176.83 133.78 176.92 134.92 177.11 135.73 C 177.29 136.54 177.7 137.13 178.32 137.48 C 178.95 137.83 179.91 138.07 181.2 138.19 L 181.2 139.11 C 180.62 139.05 179.86 139.01 178.95 139 C 178.02 138.98 177.15 138.98 176.32 138.98 C 175.59 138.98 174.84 138.98 174.09 139 C 173.34 139.01 172.72 139.05 172.23 139.11 L 172.23 138.19 C 173.24 138.07 174 137.84 174.5 137.5 C 175.01 137.16 175.35 136.61 175.52 135.85 C 175.69 135.08 175.77 134.02 175.77 132.67 L 175.77 111.42 C 175.77 110.29 175.69 109.45 175.52 108.91 C 175.35 108.38 175.01 108.01 174.5 107.81 C 174 107.61 173.24 107.5 172.23 107.46 L 172.23 106.55 C 172.72 106.57 173.34 106.61 174.09 106.64 C 174.84 106.67 175.59 106.68 176.32 106.68 C 177.03 106.68 177.72 106.67 178.39 106.64 C 179.07 106.61 179.66 106.57 180.19 106.55 L 197.44 129.5 L 197.44 113.35 C 197.44 111.85 197.34 110.7 197.16 109.9 C 196.98 109.11 196.58 108.52 195.96 108.16 C 195.35 107.79 194.38 107.56 193.07 107.46 L 193.07 106.55 C 193.65 106.57 194.41 106.61 195.34 106.64 C 196.28 106.67 197.14 106.68 197.94 106.68 C 198.71 106.68 199.47 106.67 200.22 106.64 C 200.97 106.61 201.57 106.57 202.04 106.55 Z M 202.04 106.55 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%231F0E08%22 d=%22M 236.54 106.55 C 236.41 107.8 236.33 109.02 236.28 110.2 C 236.24 111.38 236.21 112.28 236.21 112.89 C 236.21 113.48 236.23 114.04 236.26 114.57 C 236.29 115.11 236.32 115.56 236.35 115.93 L 235.29 115.93 C 235.05 113.81 234.65 112.15 234.1 110.94 C 233.55 109.73 232.8 108.87 231.87 108.36 C 230.93 107.86 229.71 107.6 228.21 107.6 L 225.68 107.6 C 224.76 107.6 224.05 107.68 223.56 107.83 C 223.07 107.99 222.74 108.31 222.57 108.8 C 222.41 109.29 222.32 110.04 222.32 111.05 L 222.32 122.28 L 224.35 122.28 C 225.3 122.28 226.07 122.08 226.67 121.68 C 227.27 121.28 227.75 120.77 228.12 120.14 C 228.48 119.51 228.77 118.85 228.97 118.16 C 229.17 117.47 229.31 116.82 229.41 116.2 L 230.46 116.2 C 230.34 117.95 230.29 119.29 230.3 120.21 C 230.32 121.13 230.32 121.97 230.32 122.74 C 230.32 123.5 230.34 124.35 230.37 125.27 C 230.4 126.19 230.48 127.52 230.6 129.27 L 229.54 129.27 C 229.39 128.23 229.15 127.24 228.83 126.3 C 228.51 125.37 228 124.62 227.31 124.05 C 226.62 123.48 225.63 123.2 224.35 123.2 L 222.32 123.2 L 222.32 134.61 C 222.32 135.59 222.41 136.33 222.57 136.84 C 222.74 137.34 223.07 137.67 223.56 137.82 C 224.05 137.98 224.76 138.05 225.68 138.05 L 228.3 138.05 C 229.87 138.05 231.18 137.76 232.23 137.18 C 233.29 136.6 234.14 135.64 234.79 134.3 C 235.43 132.97 235.91 131.14 236.21 128.81 L 237.27 128.81 C 237.18 129.76 237.13 130.99 237.13 132.49 C 237.13 133.13 237.16 134.07 237.2 135.3 C 237.25 136.52 237.33 137.79 237.46 139.11 C 235.89 139.05 234.13 139.01 232.16 139 C 230.2 138.98 228.46 138.98 226.92 138.98 L 224.16 138.98 C 223 138.98 221.75 138.98 220.41 139 C 219.08 139.01 217.73 139.03 216.36 139.04 C 215 139.06 213.7 139.08 212.48 139.11 L 212.48 138.19 C 213.49 138.13 214.25 138.01 214.75 137.82 C 215.26 137.64 215.6 137.27 215.77 136.72 C 215.94 136.17 216.02 135.34 216.02 134.24 L 216.02 111.42 C 216.02 110.29 215.94 109.45 215.77 108.91 C 215.6 108.38 215.26 108.01 214.75 107.81 C 214.25 107.61 213.49 107.5 212.48 107.46 L 212.48 106.55 C 213.7 106.57 215 106.6 216.36 106.61 C 217.73 106.63 219.08 106.64 220.41 106.66 C 221.75 106.68 223 106.68 224.16 106.68 L 226.92 106.68 C 228.33 106.68 229.93 106.68 231.73 106.66 C 233.52 106.64 235.12 106.61 236.54 106.55 Z M 236.54 106.55 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%231F0E08%22 d=%22M 259.86 106.55 L 259.86 107.51 C 258.42 107.51 257.51 107.65 257.14 107.93 C 256.78 108.2 256.81 108.68 257.23 109.35 L 264.18 119.61 L 267.95 114.36 C 269.09 112.8 269.76 111.52 269.98 110.52 C 270.19 109.53 270.01 108.79 269.43 108.29 C 268.84 107.8 267.92 107.53 266.66 107.46 L 266.66 106.55 C 267.25 106.57 267.88 106.6 268.55 106.61 C 269.23 106.63 269.89 106.64 270.53 106.66 C 271.18 106.68 271.76 106.68 272.28 106.68 C 273.14 106.68 273.92 106.67 274.62 106.64 C 275.33 106.61 275.93 106.57 276.42 106.55 L 276.42 107.46 C 275.44 107.71 274.47 108.25 273.52 109.07 C 272.57 109.9 271.66 110.9 270.8 112.07 L 264.73 120.44 L 275.13 135.85 C 275.71 136.74 276.2 137.33 276.58 137.62 C 276.96 137.91 277.48 138.09 278.12 138.15 L 278.12 139.11 C 277.57 139.08 276.78 139.04 275.75 139 C 274.72 138.95 273.67 138.93 272.6 138.93 C 271.25 138.93 269.9 138.95 268.55 139 C 267.2 139.04 266.19 139.08 265.52 139.11 L 265.52 138.15 C 266.93 138.15 267.85 138.04 268.28 137.82 C 268.4 137.79 268.49 137.72 268.55 137.59 C 268.68 137.38 268.58 137.04 268.28 136.58 L 260.5 125.04 L 256.36 130.83 C 255.2 132.46 254.55 133.81 254.43 134.88 C 254.31 135.95 254.61 136.76 255.33 137.3 C 256.05 137.83 257.07 138.13 258.39 138.19 L 258.39 139.11 C 257.96 139.08 257.43 139.06 256.8 139.04 C 256.17 139.03 255.53 139.01 254.87 139 C 254.21 138.98 253.57 138.98 252.96 138.98 L 251.48 138.98 C 250.63 138.98 249.84 138.98 249.14 139 C 248.43 139.01 247.84 139.05 247.35 139.11 L 247.35 138.19 C 248.39 137.92 249.41 137.35 250.43 136.49 C 251.44 135.63 252.47 134.48 253.51 133.04 L 259.9 124.12 L 250.29 109.81 C 249.68 108.92 249.2 108.32 248.84 108.02 C 248.49 107.71 247.98 107.54 247.3 107.51 L 247.3 106.55 C 247.85 106.57 248.66 106.61 249.74 106.66 C 250.81 106.71 251.9 106.73 253 106.73 C 254.32 106.73 255.59 106.71 256.82 106.66 C 258.05 106.61 259.06 106.57 259.86 106.55 Z M 259.86 106.55 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%231F0E08%22 d=%22M 301.67 105.9 C 304.8 105.9 307.54 106.56 309.91 107.88 C 312.27 109.2 314.1 111.09 315.4 113.56 C 316.71 116.03 317.36 119.03 317.36 122.55 C 317.36 125.99 316.69 128.99 315.36 131.57 C 314.02 134.14 312.17 136.15 309.79 137.59 C 307.41 139.04 304.69 139.76 301.62 139.76 C 298.5 139.76 295.75 139.1 293.39 137.78 C 291.03 136.46 289.2 134.56 287.89 132.07 C 286.59 129.59 285.94 126.6 285.94 123.11 C 285.94 119.67 286.61 116.66 287.96 114.09 C 289.31 111.51 291.17 109.5 293.53 108.06 C 295.89 106.62 298.61 105.9 301.67 105.9 Z M 301.49 106.73 C 299.68 106.73 298.11 107.42 296.77 108.8 C 295.44 110.18 294.4 112.08 293.67 114.5 C 292.93 116.93 292.56 119.73 292.56 122.92 C 292.56 126.17 292.98 129 293.8 131.41 C 294.63 133.82 295.75 135.67 297.16 136.97 C 298.57 138.28 300.12 138.93 301.81 138.93 C 303.62 138.93 305.19 138.24 306.52 136.86 C 307.86 135.48 308.89 133.57 309.63 131.13 C 310.37 128.7 310.73 125.89 310.73 122.74 C 310.73 119.46 310.32 116.62 309.49 114.23 C 308.66 111.84 307.55 109.99 306.16 108.68 C 304.76 107.38 303.21 106.73 301.49 106.73 Z M 301.49 106.73 %22/%3E%3C/svg%3E"></header>
 <section class="hero"><span class="label">SAUDACAO</span><h1>O seu dia <em>na NEXO.</em></h1></section>
 <div class="band" id="band" style="margin-top:24px"></div>
+<div class="tabs" id="ano" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px"></div>
 <section class="section" style="margin-top:28px">
   <span class="label">Registro rápido</span>
   <form class="bar" id="rap" style="margin-top:10px"><input class="search" id="rt" type="text" placeholder="Escreva e escolha onde guardar" aria-label="Registro rápido" autocomplete="off"><button class="cta" type="submit" id="rb">Guardar</button></form>
@@ -453,11 +457,31 @@ function faixa(el,l){limpar(el);l.forEach(function(x){add(el,h("div",null,h("spa
 function titulo(rot,a,b,lead){$("sec-label").textContent=rot;add(limpar($("sec-title")),[a,h("em",{text:b})]);$("sec-lead").textContent=lead||""}
 
 
-var C=Loja("clientes"),K=Loja("acompanhamento"),T=Loja("trabalhos"),Q=Loja("equipe"),A=Loja("tarefas"),D=Loja("decisoes"),N0=Loja("novidades"),S={tipo:"Tarefa",todos:false};
+var C=Loja("clientes"),K=Loja("acompanhamento"),T=Loja("trabalhos"),Q=Loja("equipe"),A=Loja("tarefas"),D=Loja("decisoes"),N0=Loja("novidades"),M=Loja("metas"),P=Loja("painel"),S={tipo:"Tarefa",todos:false};
 var ALVO={Tarefa:function(n){return A.gravar({titulo:n,situacao:"A fazer",pedidoEm:hoje(),quem:[]})},Cliente:function(n){return C.gravar({nome:n,etapa:"interesse"})},"Decisão":function(n){return D.gravar({titulo:n})},Trabalho:function(n){return T.gravar({nome:n,situacao:"A fazer",data:hoje()})}};
 (function(){var x=new Date(),g=x.getHours()<12?"Bom dia, Isabela":x.getHours()<18?"Boa tarde, Isabela":"Boa noite, Isabela";var e=document.querySelector(".hero .label");e.textContent=g+" · "+x.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})})();
-function faturas(){var F=parent.NexoSistema&&parent.NexoSistema.calc,h0=hoje(),r={mes:0,atraso:[]};if(!F)return r;K.itens.forEach(function(c){if(c.exemplo||!c.nome)return;try{var k=F(copia(c),h0);k.fat.forEach(function(f){if(!f.paga&&f.venc.slice(0,7)===h0.slice(0,7))r.mes+=f.valor});if(k.atras)r.atraso.push([c,k.atras])}catch(e){}});return r}
+function faturas(){var F=parent.NexoSistema&&parent.NexoSistema.calc,h0=hoje(),r={mes:0,atraso:[]};if(!F){if(!S.esp){S.esp=1;setTimeout(function(){S.esp=0;pintar()},900)}return r}K.itens.forEach(function(c){if(c.exemplo||!c.nome)return;try{var k=F(copia(c),h0);k.fat.forEach(function(f){if(!f.paga&&f.venc.slice(0,7)===h0.slice(0,7))r.mes+=f.valor});if(k.atras)r.atraso.push([c,k.atras])}catch(e){}});return r}
+
+/* ---------- arrecadado no ano: faturas pagas, valores avulsos e entradas da NEXO em Negócios ---------- */
+function recebidos(){var l=[];
+  K.itens.forEach(function(c){if(c.exemplo||!c.nome)return;var pg=c.pagas||{};Object.keys(pg).forEach(function(n){if(!pg[n])return;
+    var v=+n===1&&c.entrada!=null&&c.entrada!==""?Number(c.entrada)||0:Number(c.valorFatura)||0,d=/^\d{4}-\d{2}-\d{2}/.test(pg[n])?String(pg[n]).slice(0,10):c.primeiroVenc||c.inicio||"";
+    if(v>0&&d)l.push({d:d,v:v,nome:c.nome,txt:"Fatura "+n,de:"Contrato",id:c.id})})});
+  M.itens.forEach(function(r){if(r.tipo==="recebido"&&Number(r.valor)>0&&r.data)l.push({d:r.data,v:Number(r.valor),nome:r.titulo,txt:r.obs||"",de:"Avulso",id:r.id})});
+  P.itens.forEach(function(x){(Array.isArray(x.entries)?x.entries:[]).forEach(function(e){if(e.type==="in"&&e.status!=="pend"&&e.biz==="nexo"&&Number(e.value)>0&&e.date)l.push({d:e.date,v:Number(e.value),nome:e.desc||e.cat||"Entrada",txt:e.cat||"",de:"Negócios",id:e.id})})});
+  return l.sort(function(a,b){return b.d.localeCompare(a.d)})}
+function somaAno(a){return recebidos().filter(function(r){return r.d.slice(0,4)===String(a)}).reduce(function(t,r){return t+r.v},0)}
+function novosContratos(a){return K.itens.filter(function(c){return c.nome&&!c.exemplo&&String(c.inicio||"").slice(0,4)===String(a)}).length}
+function metasDe(a){return M.itens.filter(function(m){return m.tipo==="meta"&&String(m.ano)===String(a)})}
+function medida(m){var alvo=Number(m.alvo)||0,feito=m.medir==="dinheiro"?somaAno(m.ano):m.medir==="contratos"?novosContratos(m.ano):m.medir==="numero"?Number(m.atual)||0:0;
+  var ok=m.medir==="feito"?!!m.feitaEm:alvo>0&&feito>=alvo;return{alvo:alvo,feito:feito,ok:ok,pct:m.medir==="feito"?(ok?100:0):alvo?Math.min(100,Math.floor(feito/alvo*100)):0}}
+function fio(p,r){return h("div",{class:"fio",role:"progressbar","aria-valuemin":"0","aria-valuemax":"100","aria-valuenow":String(p),"aria-label":r},h("i",{style:"width:"+p+"%"}))}
+function anoResumo(){var x=new Date(),a=x.getFullYear(),b=x.getMonth()>=9?a+1:a,ms=metasDe(b),ok=ms.filter(function(m){return medida(m).ok}).length,md=metasDe(a).filter(function(m){return m.medir==="dinheiro"&&Number(m.alvo)>0})[0],mb=ms.filter(function(m){return m.medir==="dinheiro"&&Number(m.alvo)>0})[0],p=md&&medida(md).pct;
+  function c(r,v,t,fn,extra){return h("button",{class:"tab",type:"button",onclick:fn},h("span",{class:"label",text:r}),h("span",{class:"n din",text:PRONTO?v:"–"}),extra||null,h("span",{class:"t",text:t}))}
+  add(limpar($("ano")),[c("Arrecadado em "+a,reais(somaAno(a)),md?p+"% da meta de "+reais(md.alvo):"Toque para ver mês a mês",function(){abrirArea("metas",{arr:a})},md?fio(p,"Meta do ano"):null),
+    c("Metas para "+b,ms.length?plural(ms.length,"meta","metas"):"Definir",ms.length?(mb?"Arrecadar "+reais(mb.alvo):"")+(mb&&ok?" · ":"")+(ok?plural(ok,"alcançada","alcançadas"):"")||"Toque para acompanhar":"Diga onde quer chegar",function(){abrirArea("metas",{met:b})})])}
 function pintar(){
+  anoResumo();
   add(limpar($("rtipo")),Object.keys(ALVO).map(function(x){return h("button",{type:"button",class:"chipb","aria-pressed":String(S.tipo===x),text:x,onclick:function(){S.tipo=x;pintar();$("rt").focus()}})}));
   var h0=hoje(),cl=C.itens.filter(function(c){return c.nome&&!c.exemplo}),f=faturas(),ab=A.itens.filter(function(t){return t.situacao!=="Entregue"});
   faixa($("band"),[["A receber no mês",reais(f.mes),"faturas em aberto neste mês"],["Clientes",String(cl.filter(function(c){return c.etapa==="fechado"}).length),"fechados · "+cl.filter(function(c){return c.etapa==="interesse"}).length+" em conversa"],["Tarefas abertas",String(ab.length),"da equipe toda"]]);
@@ -485,6 +509,411 @@ function drive(){var P=parent.NexoDrive;if(!P){$("atual").hidden=true;$("dst").t
   function(e){var c=e&&e.code;$("dst").textContent=/denied|declined|not_granted|consent/.test(c||"")?"O sistema não tem permissão para ver o Drive. Toque em Atualizar para permitir.":/not_connected|auth/.test(c||"")?"Reconecte o Google Drive no Claude e toque em Atualizar.":"Não deu para ler o Drive agora. Toque em Atualizar para tentar de novo."}).then(function(){$("atual").disabled=false})}
 $("atual").addEventListener("click",drive);
 ligar();setTimeout(drive,900);
+</script></body></html></script>
+<script type="text/plain" id="m-metas"><!DOCTYPE html><html lang="pt-BR" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>NEXO · Metas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Work+Sans:wght@300;400;500;600&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+img{max-width:100%}
+/* Layout: uma coluna editorial de 1120px, como as páginas do modelo claro —
+   cabeçalho com fio champagne, três cards que são as abas, um único bloco escuro e a lista em linhas finas. */
+:root{
+  --paper:#F4EEE8; --card:#FBF8F2; --edge:#D8CFC2; --soft:#E6DCCD;
+  --ink:#1F0E08; --text:#3A1F15; --muted:#685B4E;
+  --champ:#C6A16A; --rule:rgba(198,161,106,.85);
+  --deep:#1F0E08; --ivory:#F4EEE8; --warm:#D8CFC2;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Work Sans",Arial,Helvetica,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--paper)}
+body{margin:0;font-family:var(--sans);font-weight:400;font-size:15px;line-height:1.55;color:var(--text);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:22px 72px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.label{font-weight:600;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--text)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.head img{width:150px;height:auto;display:block}
+
+.hero{padding-block:40px 0}
+h1,h2{font-family:var(--serif);color:var(--ink);text-wrap:balance;margin:0}
+h1{font-weight:700;font-size:clamp(30px,5.2vw,46px);line-height:1.1;margin-top:10px}
+h2{font-weight:700;font-size:clamp(24px,3.6vw,32px);line-height:1.15}
+h1 em,h2 em{font-style:italic;font-weight:500;color:var(--text)}
+.lead{font-weight:300;font-size:17px;max-width:62ch;margin:14px 0 0}
+.graf{display:block;width:min(380px,100%);height:auto;margin-top:26px}
+
+/* cards que funcionam como abas */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.tab{appearance:none;text-align:left;background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:18px 20px 16px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tab .label{display:flex;align-items:center;gap:9px}
+.tab .label::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--champ)}
+.tab[aria-selected="true"]{border-color:var(--ink)}
+.tab[aria-selected="true"] .label::before{background:var(--champ)}
+.tab .n{font-family:var(--serif);font-weight:600;font-size:42px;line-height:1;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.tab .t{font-size:13.5px}
+
+/* o único bloco escuro da peça */
+.band{margin-top:14px;background:var(--deep);border-radius:18px;padding:22px 26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.band .label{color:var(--champ);display:block}
+.band .n{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.2;color:var(--ivory);margin-top:6px;font-variant-numeric:lining-nums tabular-nums}
+.band .t{color:var(--warm);font-weight:300;font-size:13.5px}
+
+.section{margin-top:48px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.search{flex:1 1 220px;min-width:0;background:var(--card);border:1px solid var(--edge);border-radius:999px;padding:10px 18px;font-size:16px}
+.search::placeholder{color:var(--muted)}
+.cta{appearance:none;border:0;background:var(--champ);color:var(--ink);font-weight:600;font-size:14.5px;border-radius:999px;padding:12px 24px;cursor:pointer}
+.btn{appearance:none;border:1px solid var(--edge);background:transparent;color:var(--ink);font-weight:500;font-size:12.5px;border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+.btn.quiet{border-color:transparent;color:var(--muted);padding-inline:8px}
+button:disabled{opacity:.55;cursor:default}
+
+.note{margin-top:16px;background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:12px 18px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+.list{margin-top:18px;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,auto);gap:10px 26px;padding:18px 2px;border-bottom:1px solid var(--edge);align-items:start}
+.row>*{min-width:0}
+.k{display:block;font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.name{font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.v{font-size:14.5px;color:var(--ink);overflow-wrap:anywhere}
+.v+.k{margin-top:10px}
+.sub{font-size:13.5px;display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px}
+.sub a{color:var(--text);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.sub span{color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+.obs{grid-column:1/-1;font-size:13.5px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:500;line-height:1.5}
+.pill.a{background:var(--champ);color:var(--ink);font-weight:600}
+.pill.b{background:var(--soft);color:var(--text)}
+.pill.c{border:1px solid var(--edge);color:var(--text)}
+.pill.late{background:var(--deep);color:var(--ivory);font-weight:600}
+.tag{font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);border:1px solid var(--edge);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+
+.empty{padding:44px 20px;text-align:center;border-bottom:1px solid var(--edge)}
+.empty b{display:block;font-family:var(--serif);font-weight:600;font-size:21px;color:var(--ink)}
+.empty p{margin:6px auto 0;max-width:46ch}
+
+.foot{margin-top:56px;padding-top:14px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot .label{font-weight:400;font-size:10px;color:var(--muted)}
+
+/* ficha do cliente */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(31,14,8,.5);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet{background:var(--paper);border:1px solid var(--edge);border-radius:20px;width:min(660px,100%);padding:26px 26px 22px}
+.sheet h2{margin-top:8px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:22px}
+.field{display:flex;flex-direction:column;min-width:0}
+.field.full{grid-column:1/-1}
+.field input,.field select,.field textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:var(--card);color:var(--ink)}
+.field textarea{min-height:76px;resize:vertical}
+.sep{grid-column:1/-1;border:0;border-top:1px solid var(--rule);margin:4px 0 0}
+.sheet .end{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:center}
+.err{color:var(--ink);font-weight:500;font-size:13.5px;margin-right:auto}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--deep);color:var(--ivory);border-radius:999px;padding:10px 20px;font-size:13.5px;max-width:calc(100% - 32px);text-align:center}
+
+@media (max-width:760px){
+  .head img{width:128px}
+  .label{font-size:10px;letter-spacing:.22em}
+  .tabs{gap:8px}
+  .tab{padding:14px 12px 12px;border-radius:14px}
+  .tab .label{font-size:9px;letter-spacing:.12em;gap:6px}
+  .tab .label::before{width:6px;height:6px}
+  .tab .n{font-size:32px;margin-top:auto}
+  .tab .t{display:none}
+  .band{grid-template-columns:1fr;gap:14px;padding:20px}
+  .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row .main,.row .acts{grid-column:1/-1}
+  .acts{justify-content:flex-start}
+  .form{grid-template-columns:1fr}
+  .sheet{padding:22px 18px 18px}
+}
+@media (prefers-reduced-motion:no-preference){.tab,.btn,.cta{transition:border-color .15s,background-color .15s}}
+.bkp{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13.5px;color:var(--muted)}
+.bkp span{flex:1 1 260px;min-width:0}
+.tabs.auto{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tabs.q4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chipb{appearance:none;border:1px solid var(--edge);background:var(--card);color:var(--text);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;min-height:34px}
+.chipb[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+.field .chips{margin-top:7px}
+.field .chipb{padding:4px 11px;font-size:12.5px;min-height:32px}
+.filtros{margin-top:14px}
+.hero{padding-block:32px 0}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.row.toca{cursor:pointer}
+.row.r3{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,auto)}
+.nomeb{appearance:none;background:none;border:0;padding:0;text-align:left;cursor:pointer;font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.nomeb:hover{text-decoration:underline;text-decoration-color:var(--champ);text-underline-offset:4px}
+.sub p{margin:0}
+details.mais{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12px}
+details.mais>summary{cursor:pointer;font-weight:600;font-size:14.5px;color:var(--ink);min-height:36px;display:flex;align-items:center}
+details.mais .form{margin-top:10px}
+.livres{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.livre{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;align-items:center}
+.livre input,.inp{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea.inp{min-height:64px;resize:vertical;font:inherit;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:20px 22px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h3{font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.25;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.card p{margin:0;font-size:14.5px}
+.card .pe{margin-top:auto;padding-top:12px;border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.cab{display:flex;gap:12px;align-items:flex-start}
+.cab>div{min-width:0}
+.ini{flex:none;width:42px;height:42px;border-radius:11px;background:var(--deep);color:var(--champ);font-family:var(--serif);font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center}
+.mini{font-size:13px;color:var(--muted)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.2;color:var(--ink);font-variant-numeric:lining-nums}
+.trio span{font-size:12px;color:var(--muted)}
+.bloco{margin-top:26px}
+.bloco h3{font-family:var(--serif);font-weight:600;font-size:20px;color:var(--ink);margin:0 0 6px}
+.bloco ul.pts{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.bloco ul.pts li{position:relative;padding-left:17px;font-size:14.5px}
+.bloco ul.pts li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--champ)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:13px 0;border-bottom:1px solid var(--edge);align-items:center}
+.item>*{min-width:0}
+.item .t{font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.item .acts{justify-content:flex-end}
+.itens{border-top:1px solid var(--rule);margin-top:12px}
+.sheet.larga{width:min(820px,100%)}
+.sheet .topo{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cop{white-space:pre-wrap;background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;font-size:14px;margin:8px 0 0;overflow-wrap:anywhere}
+.nota5{display:flex;gap:4px}
+.nota5 button{appearance:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--edge);background:var(--card);cursor:pointer;font-weight:600;font-size:13px}
+.nota5 button[aria-pressed="true"]{background:var(--champ);border-color:var(--champ)}
+a{color:var(--ink);text-underline-offset:3px}
+a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
+.btn,.cta{min-height:36px}
+@media (max-width:760px){
+  .wrap{padding-inline:16px;padding-top:14px}
+  .hero{padding-top:22px}
+  .lead{font-size:16px}
+  .graf{display:none}
+  .section{margin-top:34px}
+  .tabs.q4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs.auto{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+  .tabs:not(.q4) .tab .label{letter-spacing:.04em}
+  .tabs:not(.q4) .tab{padding-inline:10px}
+  .tab .n{margin-top:0}
+  .band{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px}
+  .band .n{font-size:20px}
+  .band .t{display:none}
+  .band .label{font-size:9px;letter-spacing:.1em}
+  .btn{min-height:40px;padding:8px 15px;font-size:13.5px}
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .row.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .livre{grid-template-columns:minmax(0,1fr) auto}
+  .livre input:nth-of-type(2){grid-row:2;grid-column:1/-1}
+  .item{grid-template-columns:minmax(0,1fr)}
+  .item .acts{justify-content:flex-start}
+  .ov{padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px}
+}
+.fio{height:9px;border-radius:9px;background:var(--soft);overflow:hidden}.fio i{display:block;height:100%;border-radius:9px;background:var(--champ)}
+.linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
+.h3{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--ink);margin:0}
+.quadro{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:18px 20px 14px;margin-top:14px}
+.meses{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;height:184px}
+.mes{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
+.mes i{display:block;width:100%;max-width:46px;border-radius:6px 6px 0 0;background:var(--champ);min-height:3px}
+.mes i.z{background:var(--soft)}.mes b{font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap}.mes span{font-size:12px;color:var(--muted)}.mes.hj span{color:var(--ink);font-weight:600}
+.num{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.2;color:var(--ink);font-variant-numeric:lining-nums tabular-nums;overflow-wrap:anywhere}
+.num small{font-family:var(--sans);font-weight:400;font-size:14.5px;color:var(--muted)}
+.card.ok{border-color:var(--champ)}
+.sheet .chipb,.btn{min-height:40px}
+@media (max-width:760px){.meses{gap:4px;height:150px}.mes b{font-size:9.5px}.mes span{font-size:10.5px}.quadro{padding:14px 10px 10px}.band .n{font-size:18px;overflow-wrap:anywhere}}
+</style></head><body><div class="wrap">
+<header class="head"><span class="label">Metas</span><img alt="NEXO, operações que transformam" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22238%22 height=%2270%22 viewBox=%2288 84 238 70%22%3E%3Cpath fill=%22none%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22miter%22 stroke=%22%23C6A16A%22 d=%22M 30 24 L 90 96 %22 transform=%22matrix(0.6, 0, 0, 0.6, 80.53, 84)%22/%3E%3Cpath fill=%22none%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22miter%22 stroke=%22%231F0E08%22 d=%22M 30 96 L 30 24 %22 transform=%22matrix(0.6, 0, 0, 0.6, 80.53, 84)%22/%3E%3Cpath fill=%22none%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22miter%22 stroke=%22%231F0E08%22 d=%22M 90 96 L 90 24 %22 transform=%22matrix(0.6, 0, 0, 0.6, 80.53, 84)%22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%23C6A16A%22 d=%22M 103.93 141.6 C 103.93 144.58 101.51 147 98.53 147 C 95.54 147 93.12 144.58 93.12 141.6 C 93.12 138.62 95.54 136.2 98.53 136.2 C 101.51 136.2 103.93 138.62 103.93 141.6 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%23C6A16A%22 d=%22M 139.93 98.4 C 139.93 101.38 137.51 103.8 134.53 103.8 C 131.54 103.8 129.12 101.38 129.12 98.4 C 129.12 95.42 131.54 93 134.53 93 C 137.51 93 139.93 95.42 139.93 98.4 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%231F0E08%22 d=%22M 202.04 106.55 L 202.04 107.46 C 201.05 107.56 200.3 107.78 199.78 108.13 C 199.26 108.48 198.91 109.04 198.75 109.79 C 198.58 110.54 198.49 111.61 198.49 112.98 L 198.49 139.25 C 198.22 139.22 197.92 139.2 197.6 139.2 C 197.27 139.2 196.93 139.22 196.56 139.25 L 176.83 112.43 L 176.83 132.3 C 176.83 133.78 176.92 134.92 177.11 135.73 C 177.29 136.54 177.7 137.13 178.32 137.48 C 178.95 137.83 179.91 138.07 181.2 138.19 L 181.2 139.11 C 180.62 139.05 179.86 139.01 178.95 139 C 178.02 138.98 177.15 138.98 176.32 138.98 C 175.59 138.98 174.84 138.98 174.09 139 C 173.34 139.01 172.72 139.05 172.23 139.11 L 172.23 138.19 C 173.24 138.07 174 137.84 174.5 137.5 C 175.01 137.16 175.35 136.61 175.52 135.85 C 175.69 135.08 175.77 134.02 175.77 132.67 L 175.77 111.42 C 175.77 110.29 175.69 109.45 175.52 108.91 C 175.35 108.38 175.01 108.01 174.5 107.81 C 174 107.61 173.24 107.5 172.23 107.46 L 172.23 106.55 C 172.72 106.57 173.34 106.61 174.09 106.64 C 174.84 106.67 175.59 106.68 176.32 106.68 C 177.03 106.68 177.72 106.67 178.39 106.64 C 179.07 106.61 179.66 106.57 180.19 106.55 L 197.44 129.5 L 197.44 113.35 C 197.44 111.85 197.34 110.7 197.16 109.9 C 196.98 109.11 196.58 108.52 195.96 108.16 C 195.35 107.79 194.38 107.56 193.07 107.46 L 193.07 106.55 C 193.65 106.57 194.41 106.61 195.34 106.64 C 196.28 106.67 197.14 106.68 197.94 106.68 C 198.71 106.68 199.47 106.67 200.22 106.64 C 200.97 106.61 201.57 106.57 202.04 106.55 Z M 202.04 106.55 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%231F0E08%22 d=%22M 236.54 106.55 C 236.41 107.8 236.33 109.02 236.28 110.2 C 236.24 111.38 236.21 112.28 236.21 112.89 C 236.21 113.48 236.23 114.04 236.26 114.57 C 236.29 115.11 236.32 115.56 236.35 115.93 L 235.29 115.93 C 235.05 113.81 234.65 112.15 234.1 110.94 C 233.55 109.73 232.8 108.87 231.87 108.36 C 230.93 107.86 229.71 107.6 228.21 107.6 L 225.68 107.6 C 224.76 107.6 224.05 107.68 223.56 107.83 C 223.07 107.99 222.74 108.31 222.57 108.8 C 222.41 109.29 222.32 110.04 222.32 111.05 L 222.32 122.28 L 224.35 122.28 C 225.3 122.28 226.07 122.08 226.67 121.68 C 227.27 121.28 227.75 120.77 228.12 120.14 C 228.48 119.51 228.77 118.85 228.97 118.16 C 229.17 117.47 229.31 116.82 229.41 116.2 L 230.46 116.2 C 230.34 117.95 230.29 119.29 230.3 120.21 C 230.32 121.13 230.32 121.97 230.32 122.74 C 230.32 123.5 230.34 124.35 230.37 125.27 C 230.4 126.19 230.48 127.52 230.6 129.27 L 229.54 129.27 C 229.39 128.23 229.15 127.24 228.83 126.3 C 228.51 125.37 228 124.62 227.31 124.05 C 226.62 123.48 225.63 123.2 224.35 123.2 L 222.32 123.2 L 222.32 134.61 C 222.32 135.59 222.41 136.33 222.57 136.84 C 222.74 137.34 223.07 137.67 223.56 137.82 C 224.05 137.98 224.76 138.05 225.68 138.05 L 228.3 138.05 C 229.87 138.05 231.18 137.76 232.23 137.18 C 233.29 136.6 234.14 135.64 234.79 134.3 C 235.43 132.97 235.91 131.14 236.21 128.81 L 237.27 128.81 C 237.18 129.76 237.13 130.99 237.13 132.49 C 237.13 133.13 237.16 134.07 237.2 135.3 C 237.25 136.52 237.33 137.79 237.46 139.11 C 235.89 139.05 234.13 139.01 232.16 139 C 230.2 138.98 228.46 138.98 226.92 138.98 L 224.16 138.98 C 223 138.98 221.75 138.98 220.41 139 C 219.08 139.01 217.73 139.03 216.36 139.04 C 215 139.06 213.7 139.08 212.48 139.11 L 212.48 138.19 C 213.49 138.13 214.25 138.01 214.75 137.82 C 215.26 137.64 215.6 137.27 215.77 136.72 C 215.94 136.17 216.02 135.34 216.02 134.24 L 216.02 111.42 C 216.02 110.29 215.94 109.45 215.77 108.91 C 215.6 108.38 215.26 108.01 214.75 107.81 C 214.25 107.61 213.49 107.5 212.48 107.46 L 212.48 106.55 C 213.7 106.57 215 106.6 216.36 106.61 C 217.73 106.63 219.08 106.64 220.41 106.66 C 221.75 106.68 223 106.68 224.16 106.68 L 226.92 106.68 C 228.33 106.68 229.93 106.68 231.73 106.66 C 233.52 106.64 235.12 106.61 236.54 106.55 Z M 236.54 106.55 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%231F0E08%22 d=%22M 259.86 106.55 L 259.86 107.51 C 258.42 107.51 257.51 107.65 257.14 107.93 C 256.78 108.2 256.81 108.68 257.23 109.35 L 264.18 119.61 L 267.95 114.36 C 269.09 112.8 269.76 111.52 269.98 110.52 C 270.19 109.53 270.01 108.79 269.43 108.29 C 268.84 107.8 267.92 107.53 266.66 107.46 L 266.66 106.55 C 267.25 106.57 267.88 106.6 268.55 106.61 C 269.23 106.63 269.89 106.64 270.53 106.66 C 271.18 106.68 271.76 106.68 272.28 106.68 C 273.14 106.68 273.92 106.67 274.62 106.64 C 275.33 106.61 275.93 106.57 276.42 106.55 L 276.42 107.46 C 275.44 107.71 274.47 108.25 273.52 109.07 C 272.57 109.9 271.66 110.9 270.8 112.07 L 264.73 120.44 L 275.13 135.85 C 275.71 136.74 276.2 137.33 276.58 137.62 C 276.96 137.91 277.48 138.09 278.12 138.15 L 278.12 139.11 C 277.57 139.08 276.78 139.04 275.75 139 C 274.72 138.95 273.67 138.93 272.6 138.93 C 271.25 138.93 269.9 138.95 268.55 139 C 267.2 139.04 266.19 139.08 265.52 139.11 L 265.52 138.15 C 266.93 138.15 267.85 138.04 268.28 137.82 C 268.4 137.79 268.49 137.72 268.55 137.59 C 268.68 137.38 268.58 137.04 268.28 136.58 L 260.5 125.04 L 256.36 130.83 C 255.2 132.46 254.55 133.81 254.43 134.88 C 254.31 135.95 254.61 136.76 255.33 137.3 C 256.05 137.83 257.07 138.13 258.39 138.19 L 258.39 139.11 C 257.96 139.08 257.43 139.06 256.8 139.04 C 256.17 139.03 255.53 139.01 254.87 139 C 254.21 138.98 253.57 138.98 252.96 138.98 L 251.48 138.98 C 250.63 138.98 249.84 138.98 249.14 139 C 248.43 139.01 247.84 139.05 247.35 139.11 L 247.35 138.19 C 248.39 137.92 249.41 137.35 250.43 136.49 C 251.44 135.63 252.47 134.48 253.51 133.04 L 259.9 124.12 L 250.29 109.81 C 249.68 108.92 249.2 108.32 248.84 108.02 C 248.49 107.71 247.98 107.54 247.3 107.51 L 247.3 106.55 C 247.85 106.57 248.66 106.61 249.74 106.66 C 250.81 106.71 251.9 106.73 253 106.73 C 254.32 106.73 255.59 106.71 256.82 106.66 C 258.05 106.61 259.06 106.57 259.86 106.55 Z M 259.86 106.55 %22/%3E%3Cpath fill-rule=%22evenodd%22 fill=%22%231F0E08%22 d=%22M 301.67 105.9 C 304.8 105.9 307.54 106.56 309.91 107.88 C 312.27 109.2 314.1 111.09 315.4 113.56 C 316.71 116.03 317.36 119.03 317.36 122.55 C 317.36 125.99 316.69 128.99 315.36 131.57 C 314.02 134.14 312.17 136.15 309.79 137.59 C 307.41 139.04 304.69 139.76 301.62 139.76 C 298.5 139.76 295.75 139.1 293.39 137.78 C 291.03 136.46 289.2 134.56 287.89 132.07 C 286.59 129.59 285.94 126.6 285.94 123.11 C 285.94 119.67 286.61 116.66 287.96 114.09 C 289.31 111.51 291.17 109.5 293.53 108.06 C 295.89 106.62 298.61 105.9 301.67 105.9 Z M 301.49 106.73 C 299.68 106.73 298.11 107.42 296.77 108.8 C 295.44 110.18 294.4 112.08 293.67 114.5 C 292.93 116.93 292.56 119.73 292.56 122.92 C 292.56 126.17 292.98 129 293.8 131.41 C 294.63 133.82 295.75 135.67 297.16 136.97 C 298.57 138.28 300.12 138.93 301.81 138.93 C 303.62 138.93 305.19 138.24 306.52 136.86 C 307.86 135.48 308.89 133.57 309.63 131.13 C 310.37 128.7 310.73 125.89 310.73 122.74 C 310.73 119.46 310.32 116.62 309.49 114.23 C 308.66 111.84 307.55 109.99 306.16 108.68 C 304.76 107.38 303.21 106.73 301.49 106.73 Z M 301.49 106.73 %22/%3E%3C/svg%3E"></header>
+<section class="hero"><span class="label">Metas e arrecadado</span><h1>O ano <em>em números.</em></h1></section>
+<section class="section" style="margin-top:28px" aria-live="polite">
+  <div class="linha"><h2>Arrecadado <em id="arr-ano"></em></h2><div class="chips" id="arr-chips"></div></div>
+  <div class="band" id="band" style="margin-top:16px"></div>
+  <div class="quadro"><div class="meses" id="meses"></div><p class="hint" id="meses-txt" style="margin-top:12px"></p></div>
+  <div class="linha" style="margin-top:22px"><h3 class="h3">O que entrou</h3><button class="cta" id="novo-rec" type="button">Registrar valor recebido</button></div>
+  <div class="itens" id="entradas"></div>
+  <p class="hint">As faturas marcadas como pagas em Contratos entram sozinhas, na data em que você marcou. Registre aqui só o que não tem fatura, como comissão ou serviço avulso, para não contar duas vezes. Cliente excluído sai da conta.</p>
+</section>
+<section class="section" id="sec-metas" aria-live="polite">
+  <div class="linha"><h2>Metas <em id="met-ano"></em></h2><div class="chips" id="met-chips"></div></div>
+  <div class="cards" id="metas"></div>
+  <div class="bar" id="met-botoes"></div>
+</section>
+<footer class="foot"><span class="label">NEXO • Tecnologia para pequenos negócios</span><span class="label" id="status">Carregando</span></footer></div>
+<div id="ficha"></div><div id="toast" class="toast" role="status" hidden></div>
+<script>try{window.NexoNuvem=parent.NexoNuvem}catch(e){}addEventListener('keydown',function(e){try{parent.NexoSistema.tecla(e)}catch(_){}});addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(a.hasAttribute('download')&&/^(blob|data):/.test(a.href)){e.preventDefault();fetch(a.href).then(function(r){return r.text()}).then(function(t){parent.NexoSistema.baixar(a.getAttribute('download')||'nexo.json',t)});return}if(/^https?:/i.test(h)&&!a.hasAttribute('download')){a.target='_blank';a.rel='noopener'}},true);</script><style>#nv-link,#copiar-link,#nv-entrar,#ligar-nuvem{display:none!important}</style>
+<script>"use strict";
+/* peças comuns às áreas novas do NEXO Sistema */
+var $=function(id){return document.getElementById(id)};
+function h(tag,a){var e=document.createElement(tag),i,k,v;if(a)for(k in a){v=a[k];if(v==null||v===false)continue;
+  if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k==="value")e.value=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}
+  for(i=2;i<arguments.length;i++)add(e,arguments[i]);return e}
+function add(e,x){if(x==null||x===false)return;if(Array.isArray(x)){x.forEach(function(y){add(e,y)});return}e.appendChild(x.nodeType?x:document.createTextNode(String(x)))}
+function limpar(e){e.textContent="";return e}
+function hoje(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function maisDias(n){var d=new Date();d.setDate(d.getDate()+n);return hoje(d)}
+function data(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[3]+"/"+m[2]+"/"+m[1]:""}
+function reais(n){return "R$ "+Number(n||0).toLocaleString("pt-BR",{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2})}
+function numero(n){return n==null||n===""?"":Number(n).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function lerValor(t){var s=String(t==null?"":t).replace(/[^\d.,]/g,"");if(!s)return null;if(s.indexOf(",")>=0)s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");var n=parseFloat(s);return isFinite(n)?Math.round(n*100)/100:null}
+function novoId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function copia(o){return JSON.parse(JSON.stringify(o))}
+function plural(n,a,b){return n+" "+(n===1?a:b)}
+function sem(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function linkOk(u){return /^https:\/\//i.test(String(u||"").trim())?String(u).trim():""}
+function linkPerfil(p){p=String(p||"").trim();if(!p)return"";if(p.charAt(0)==="@")return"https://www.instagram.com/"+encodeURIComponent(p.slice(1).trim())+"/";if(/^https?:\/\//i.test(p))return p;return/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(p)?"https://"+p:""}
+function linkZap(w){var d=String(w||"").replace(/\D/g,"");return d.length<10?"":"https://wa.me/"+(d.length<=11?"55"+d:d)}
+function ancora(u,t,c){return h("a",{href:u,target:"_blank",rel:"noopener noreferrer",class:c,text:t})}
+var tT;function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(function(){t.hidden=true},3600)}
+function copiar(txt,msg){function manual(){abrirFolha("Copiar texto","Selecione e copie",function(c){var a=h("textarea",{class:"inp",style:"min-height:240px",readonly:true,"aria-label":"Texto para copiar"});a.value=txt;add(c,a);setTimeout(function(){a.focus();a.select()},50)})}
+  try{navigator.clipboard.writeText(txt).then(function(){toast(msg||"Copiado.")},manual)}catch(e){manual()}}
+function botao(t,fn,c){return h("button",{type:"button",class:"btn"+(c?" "+c:""),text:t,onclick:fn})}
+function pilula(t,c){return t?h("span",{class:"pill "+(c||"c"),text:t}):null}
+function par(r,v){return v?[h("span",{class:"k",text:r}),h("div",{class:"v"},v)]:null}
+
+/* ---------- dados: um registro por item, no banco privado da página ---------- */
+var LOJAS={},PRONTO=false,OFF=false;
+function Loja(app){
+  if(LOJAS[app])return LOJAS[app];
+  var L={app:app,itens:[],pronto:false,fila:Promise.resolve(),em:0};
+  L.ler=function(){if(L.em)return Promise.resolve();var N=window.NexoNuvem;if(!N)return Promise.reject({code:"rede"});
+    return N.listar(app).then(function(l){if(L.em)return;L.itens=l.map(function(r){var o={},k,d=r.dados||{};for(k in d)o[k]=d[k];o.id=r.id;return o});L.pronto=true})};
+  L.gravar=function(o){o=copia(o);if(!o.id)o.id=novoId(app.charAt(0));if(!o.criadoEm)o.criadoEm=new Date().toISOString();o.atualizadoEm=new Date().toISOString();
+    var antes=L.itens;L.itens=L.itens.filter(function(x){return x.id!==o.id}).concat([o]);desenhar();
+    var c=copia(o);delete c.id;return op(function(){return window.NexoNuvem.gravar(app,o.id,c)},antes).then(function(){return o})};
+  L.excluir=function(id){var antes=L.itens;L.itens=L.itens.filter(function(x){return x.id!==id});desenhar();return op(function(){return window.NexoNuvem.excluir(app,id)},antes)};
+  function op(fn,antes){L.em++;var p=L.fila.then(fn);L.fila=p.catch(function(){});
+    return p.then(function(v){L.em--;return v},function(e){L.em--;L.itens=antes;desenhar();toast("Não foi possível salvar agora. Confira a internet e tente de novo.");throw e})}
+  L.achar=function(id){return L.itens.filter(function(x){return x.id===id})[0]||null};
+  return LOJAS[app]=L}
+var marcaAnt="";
+function carregar(){return Promise.all(Object.keys(LOJAS).map(function(a){return LOJAS[a].ler()})).then(function(){OFF=false;PRONTO=true;estado("Salvo na sua conta");
+    var m=JSON.stringify(Object.keys(LOJAS).map(function(a){return LOJAS[a].itens}));if(m!==marcaAnt){marcaAnt=m;desenhar()}},
+  function(){OFF=true;estado("Sem conexão com os dados");desenhar()})}
+function estado(t){var s=$("status");if(s)s.textContent=t}
+function desenhar(){if(typeof pintar==="function")pintar()}
+window.NexoAtivo=function(){carregar();if(typeof aoAbrir==="function")aoAbrir()};
+function ligar(){desenhar();carregar();addEventListener("focus",carregar);addEventListener("online",carregar);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)carregar()});
+  setInterval(function(){var f;try{f=frameElement&&!frameElement.classList.contains("ativo")}catch(e){}if(!document.hidden&&!f)carregar()},45000)}
+function vazio(b,p){return h("div",{class:"empty"},h("b",{text:OFF&&!PRONTO?"Sem conexão com os dados":!PRONTO?"Carregando":b}),h("p",{text:OFF&&!PRONTO?"Confira a internet. A página tenta de novo sozinha.":PRONTO?p:""}))}
+function abrirArea(id,x){try{parent.NexoSistema.abrir(id,x)}catch(e){}}
+
+/* ---------- folha (janela) ---------- */
+function abrirFolha(rot,tit,fn,larga){
+  var host=$("ficha"),antes=document.activeElement;
+  function fechar(){limpar(host);document.removeEventListener("keydown",tecla);try{antes&&antes.focus()}catch(e){}}
+  function tecla(ev){if(ev.key==="Escape")fechar()}
+  var corpo=h("div"),t=Array.isArray(tit)?[tit[0],h("em",{text:tit[1]})]:tit;
+  var folha=h("div",{class:"sheet"+(larga?" larga":""),role:"dialog","aria-modal":"true","aria-label":Array.isArray(tit)?tit.join(""):tit},h("div",{class:"topo"},h("span",{class:"label",text:rot}),botao("Fechar",fechar,"quiet")),h("h2",null,t),corpo);
+  var ov=h("div",{class:"ov"},folha);
+  limpar(host).appendChild(ov);document.removeEventListener("keydown",tecla);document.addEventListener("keydown",tecla);
+  fn(corpo,fechar);return fechar}
+
+/* ---------- formulário: escolher uma sugestão ou escrever o que quiser ---------- */
+/* tipos: text, area, date, money, tel, livre (sugestões + texto), varios (lista separada por vírgula), select */
+function campo(f,r){
+  var id="f-"+f.k,v=r[f.k],el;
+  if(f.t==="select"){el=h("select",{id:id,onchange:function(){r[f.k]=el.value;if(f.mudou)f.mudou(el.value)}},f.o.map(function(o){var x=Array.isArray(o)?o:[o,o];return h("option",{value:x[0],text:x[1],selected:x[0]===(v||"")})}))}
+  else if(f.t==="area"){el=h("textarea",{id:id,placeholder:f.ph});el.value=v||""}
+  else{el=h("input",{id:id,type:f.t==="date"||f.t==="tel"?f.t:"text",inputmode:f.t==="money"?"decimal":null,placeholder:f.ph||(f.t==="money"?"0,00":f.t==="livre"||f.t==="varios"?"Toque em uma opção ou escreva":null),autocomplete:"off"});el.value=f.t==="money"?numero(v):v||""}
+  if(f.t!=="select")el.addEventListener("input",function(){r[f.k]=f.t==="money"?lerValor(el.value):el.value;marcar()});
+  var chips=null;
+  function lista(){return String(el.value||"").split(",").map(function(x){return x.trim()}).filter(Boolean)}
+  function marcar(){if(!chips)return;var l=f.t==="varios"?lista():[el.value.trim()];Array.prototype.forEach.call(chips.children,function(b){b.setAttribute("aria-pressed",String(l.indexOf(b.textContent)>=0))})}
+  if((f.t==="livre"||f.t==="varios")&&f.o&&f.o.length){chips=h("div",{class:"chips"},f.o.map(function(o){return h("button",{type:"button",class:"chipb",text:o,onclick:function(){
+      if(f.t==="varios"){var l=lista(),i=l.indexOf(o);if(i>=0)l.splice(i,1);else l.push(o);el.value=l.join(", ")}else el.value=el.value.trim()===o?"":o;r[f.k]=el.value;marcar();if(f.mudou)f.mudou(el.value)}})}));marcar()}
+  return h("div",{class:"field"+(f.full||chips?" full":"")},h("label",{class:"k",for:id,text:f.r}),el,chips)}
+function camposLivres(r){
+  var box=h("div",{class:"livres"}),l=r.livres=Array.isArray(r.livres)?r.livres:[];
+  function m(){limpar(box);add(box,h("span",{class:"k",text:"Campos seus"}));
+    l.forEach(function(x,i){add(box,h("div",{class:"livre"},h("input",{type:"text",value:x.n||"","aria-label":"Nome do campo",placeholder:"Ex.: aniversário",oninput:function(){x.n=this.value}}),
+      h("input",{type:"text",value:x.v||"","aria-label":"Valor do campo",placeholder:"Escreva aqui",oninput:function(){x.v=this.value}}),botao("Tirar",function(){l.splice(i,1);m()},"quiet")))});
+    add(box,h("div",null,botao("Adicionar campo",function(){l.push({n:"",v:""});m();var q=box.querySelectorAll("input");q[q.length-2].focus()})))}
+  m();return box}
+/* o = {rot,tit,campos,mais,livres,valor,obrig,salvar,excluir,extra} */
+function ficha(o){
+  var r=copia(o.valor||{});
+  return abrirFolha(o.rot,o.tit,function(c,fechar){
+    var erro=h("span",{class:"err"}),bt=h("button",{type:"submit",class:"cta",text:o.botao||"Salvar"}),conf=h("span");
+    var g=h("div",{class:"form"},o.campos.map(function(f){return campo(f,r)}));
+    if(o.mais||o.livres){var d=h("details",{class:"mais",open:o.aberto||null},h("summary",{text:o.maisTit||"Mais informações (tudo opcional)"}),h("div",{class:"form"},(o.mais||[]).map(function(f){return f.sep?h("div",{class:"field full"},h("span",{class:"label",text:f.sep})):campo(f,r)}),o.livres?camposLivres(r):null));add(g,d)}
+    function perg(){limpar(conf);add(conf,[h("span",{class:"v",text:"Excluir de vez? "}),botao("Sim, excluir",function(){fechar();o.excluir()},"dark"),botao("Não",function(){limpar(conf);add(conf,botao("Excluir",perg,"quiet"))})])}
+    if(o.excluir)add(conf,botao("Excluir",perg,"quiet"));
+    add(c,h("form",{novalidate:true,onsubmit:function(ev){ev.preventDefault();var k;
+      if(!String(r[o.obrig]||"").trim()){erro.textContent=o.falta||"Escreva pelo menos o nome.";var x=$("f-"+o.obrig);if(x)x.focus();return}
+      for(k in r)if(typeof r[k]==="string"){r[k]=r[k].trim();if(!r[k])delete r[k]}else if(r[k]==null)delete r[k];
+      if(r.livres){r.livres=r.livres.filter(function(x){return String(x.n||"").trim()||String(x.v||"").trim()});if(!r.livres.length)delete r.livres}
+      bt.disabled=true;Promise.resolve(o.salvar(r)).then(fechar,function(){bt.disabled=false;erro.textContent="Não salvou. Tente de novo."})}},g,h("div",{class:"end"},conf,erro,h("button",{type:"button",class:"btn",text:"Cancelar",onclick:fechar}),bt)));
+    if(o.foco!==false&&matchMedia("(min-width:761px)").matches)setTimeout(function(){var x=$("f-"+o.obrig);if(x)x.focus()},30)},o.larga)}
+function abas(el,lista,sel,trocar,num){limpar(el);lista.forEach(function(e){add(el,h("button",{class:"tab",type:"button","aria-selected":String(sel===e.id),role:"tab",onclick:function(){trocar(e.id)}},h("span",{class:"label",text:e.nome}),h("span",{class:"n",text:PRONTO?num(e.id):"–"}),h("span",{class:"t",text:e.sub})))})}
+function faixa(el,l){limpar(el);l.forEach(function(x){add(el,h("div",null,h("span",{class:"label",text:x[0]}),h("div",{class:"n",text:PRONTO?x[1]:"–"}),h("div",{class:"t",text:x[2]})))})}
+function titulo(rot,a,b,lead){$("sec-label").textContent=rot;add(limpar($("sec-title")),[a,h("em",{text:b})]);$("sec-lead").textContent=lead||""}
+
+
+var K=Loja("acompanhamento"),M=Loja("metas"),P=Loja("painel"),AGORA=new Date(),ANO=AGORA.getFullYear(),S={arr:ANO,met:AGORA.getMonth()>=9?ANO+1:ANO,todos:false};
+var MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+
+/* ---------- arrecadado no ano: faturas pagas, valores avulsos e entradas da NEXO em Negócios ---------- */
+function recebidos(){var l=[];
+  K.itens.forEach(function(c){if(c.exemplo||!c.nome)return;var pg=c.pagas||{};Object.keys(pg).forEach(function(n){if(!pg[n])return;
+    var v=+n===1&&c.entrada!=null&&c.entrada!==""?Number(c.entrada)||0:Number(c.valorFatura)||0,d=/^\d{4}-\d{2}-\d{2}/.test(pg[n])?String(pg[n]).slice(0,10):c.primeiroVenc||c.inicio||"";
+    if(v>0&&d)l.push({d:d,v:v,nome:c.nome,txt:"Fatura "+n,de:"Contrato",id:c.id})})});
+  M.itens.forEach(function(r){if(r.tipo==="recebido"&&Number(r.valor)>0&&r.data)l.push({d:r.data,v:Number(r.valor),nome:r.titulo,txt:r.obs||"",de:"Avulso",id:r.id})});
+  P.itens.forEach(function(x){(Array.isArray(x.entries)?x.entries:[]).forEach(function(e){if(e.type==="in"&&e.status!=="pend"&&e.biz==="nexo"&&Number(e.value)>0&&e.date)l.push({d:e.date,v:Number(e.value),nome:e.desc||e.cat||"Entrada",txt:e.cat||"",de:"Negócios",id:e.id})})});
+  return l.sort(function(a,b){return b.d.localeCompare(a.d)})}
+function somaAno(a){return recebidos().filter(function(r){return r.d.slice(0,4)===String(a)}).reduce(function(t,r){return t+r.v},0)}
+function novosContratos(a){return K.itens.filter(function(c){return c.nome&&!c.exemplo&&String(c.inicio||"").slice(0,4)===String(a)}).length}
+function metasDe(a){return M.itens.filter(function(m){return m.tipo==="meta"&&String(m.ano)===String(a)})}
+function medida(m){var alvo=Number(m.alvo)||0,feito=m.medir==="dinheiro"?somaAno(m.ano):m.medir==="contratos"?novosContratos(m.ano):m.medir==="numero"?Number(m.atual)||0:0;
+  var ok=m.medir==="feito"?!!m.feitaEm:alvo>0&&feito>=alvo;return{alvo:alvo,feito:feito,ok:ok,pct:m.medir==="feito"?(ok?100:0):alvo?Math.min(100,Math.floor(feito/alvo*100)):0}}
+function fio(p,r){return h("div",{class:"fio",role:"progressbar","aria-valuemin":"0","aria-valuemax":"100","aria-valuenow":String(p),"aria-label":r},h("i",{style:"width:"+p+"%"}))}
+
+var MEDIR=[["dinheiro","Dinheiro arrecadado (conta sozinho)"],["contratos","Contratos novos (conta sozinho)"],["numero","Um número que eu atualizo"],["feito","Só marcar quando estiver feita"]];
+function curto(v){return v>=1000?(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil":v.toLocaleString("pt-BR",{maximumFractionDigits:0})}
+function qtd(m,v){return m.medir==="dinheiro"?reais(v):Number(v).toLocaleString("pt-BR",{maximumFractionDigits:2})}
+function anosChips(el,l,sel,fn){add(limpar(el),l.map(function(a){return h("button",{type:"button",class:"chipb","aria-pressed":String(a===sel),text:String(a),onclick:function(){fn(a);pintar()}})}))}
+function recebido(v){var novo=!v;ficha({rot:"Arrecadado",tit:novo?["Registrar ","valor recebido."]:["Valor ","recebido."],obrig:"titulo",falta:"Escreva de quem ou de onde veio.",valor:v||{data:hoje()},
+  campos:[{k:"titulo",r:"De quem ou de onde veio",t:"livre",full:true,o:K.itens.filter(function(c){return c.nome&&!c.exemplo}).slice(0,6).map(function(c){return c.nome})},{k:"valor",r:"Valor",t:"money"},{k:"data",r:"Dia em que recebeu",t:"date"},{k:"obs",r:"Observação (opcional)",t:"text",full:true,ph:"Ex.: comissão de dezembro"}],
+  salvar:function(r){r.tipo="recebido";if(!r.data)r.data=hoje();S.arr=+r.data.slice(0,4);return M.gravar(r).then(function(){toast(r.valor?"Valor registrado.":"Guardado sem valor. Toque nele para completar.")})},
+  excluir:novo?null:function(){M.excluir(v.id).then(function(){toast("Registro excluído.")},function(){})}})}
+function meta(v,tipo){var novo=!v,val=v?copia(v):{ano:String(S.met),medir:tipo||"numero",titulo:tipo==="dinheiro"?"Arrecadar no ano":""};val.ano=String(val.ano);val.alvo=val.alvo==null?"":String(val.alvo).replace(".",",");
+  var anos=[ANO,ANO+1,ANO+2].concat(+val.ano).filter(function(a,i,l){return l.indexOf(a)===i}).sort().map(String);
+  ficha({rot:"Meta",tit:novo?["Nova ","meta."]:["Editar ","meta."],obrig:"titulo",falta:"Escreva qual é a meta.",valor:val,
+  campos:[{k:"titulo",r:"Qual é a meta",t:"livre",full:true,o:["Arrecadar no ano","Contratos novos","Clientes com mensalidade","Posts publicados","Reserva da empresa"]},{k:"medir",r:"Como acompanhar",t:"select",o:MEDIR,full:true},{k:"alvo",r:"Quanto quer alcançar",t:"text",ph:"Ex.: 30000 ou 12"},{k:"ano",r:"Ano",t:"select",o:anos},{k:"obs",r:"Por que importa, ou o primeiro passo (opcional)",t:"area",full:true}],
+  salvar:function(r){r.tipo="meta";r.ano=+r.ano;var a=lerValor(r.alvo);if(a>0)r.alvo=a;else delete r.alvo;S.met=r.ano;return M.gravar(r).then(function(){toast("Meta guardada.")})},
+  excluir:novo?null:function(){M.excluir(v.id).then(function(){toast("Meta excluída.")},function(){})}})}
+function ritmo(m,k){if(m.medir==="feito"||!k.alvo||k.ok)return"";var falta=k.alvo-k.feito,n=m.ano>ANO?12:m.ano===ANO?12-AGORA.getMonth():0;if(!n)return"O ano fechou em "+k.pct+"%.";
+  if(m.medir==="dinheiro")return(m.ano>ANO?"Dá ":"Faltam "+reais(falta)+". Dá ")+reais(Math.ceil(falta/n))+" por mês"+(m.ano>ANO?", de janeiro a dezembro.":n===1?", só este mês.":" até dezembro.");
+  return"Faltam "+qtd(m,falta)+(n===1?" até o fim deste mês.":" em "+n+" meses.")}
+function atualizar(m){var v={atual:m.atual==null?"":String(m.atual).replace(".",","),titulo:m.titulo};ficha({rot:"Meta",tit:["Atualizar ","número."],obrig:"titulo",valor:v,campos:[{k:"atual",r:"Quanto já fez",t:"text",ph:"Ex.: 4",full:true}],salvar:function(r){var x=copia(m);x.atual=lerValor(r.atual)||0;return M.gravar(x).then(function(){toast("Número atualizado.")})}})}
+function cartao(m){var k=medida(m),semAlvo=m.medir!=="feito"&&!k.alvo;
+  return h("article",{class:"card"+(k.ok?" ok":"")},h("div",{class:"linha",style:"flex-wrap:nowrap;align-items:flex-start"},h("h3",{text:m.titulo}),k.ok?pilula("Alcançada","a"):null),
+    m.medir==="feito"?h("p",{text:k.ok?"Feita em "+data(m.feitaEm)+".":"Ainda não foi feita."}):h("div",{class:"num"},qtd(m,k.feito),h("small",{text:semAlvo?" até agora":" de "+qtd(m,k.alvo)})),
+    m.medir==="feito"||semAlvo?null:fio(k.pct,m.titulo+", "+k.pct+"%"),
+    h("p",{class:"mini",text:semAlvo?"Falta dizer quanto você quer alcançar.":[m.medir==="feito"?"":k.ok?"Meta batida.":k.pct+"%.",ritmo(m,k)].filter(Boolean).join(" ")}),m.obs?h("p",{class:"mini",text:m.obs}):null,
+    h("div",{class:"pe"},m.medir==="numero"?h("span",{class:"acts"},botao("+1",function(){var x=copia(m);x.atual=(Number(x.atual)||0)+1;M.gravar(x).catch(function(){})},"dark"),botao("Atualizar",function(){atualizar(m)})):m.medir==="feito"?botao(k.ok?"Desmarcar":"Marcar como feita",function(){var x=copia(m);if(k.ok)delete x.feitaEm;else x.feitaEm=hoje();M.gravar(x).catch(function(){})},k.ok?"":"dark"):semAlvo?botao("Definir valor",function(){meta(m)},"dark"):h("span",{class:"mini",text:"Conta sozinha"}),botao("Editar",function(){meta(m)},"quiet")))}
+function pintar(){
+  var todos=recebidos(),anos=[ANO,ANO+1];todos.forEach(function(r){var a=+r.d.slice(0,4);if(a&&anos.indexOf(a)<0)anos.push(a)});if(anos.indexOf(S.arr)<0)anos.push(S.arr);anos.sort();
+  var am=[ANO,ANO+1];M.itens.forEach(function(m){if(m.tipo==="meta"&&am.indexOf(+m.ano)<0)am.push(+m.ano)});if(am.indexOf(S.met)<0)am.push(S.met);am.sort();
+  anosChips($("arr-chips"),anos,S.arr,function(a){S.arr=a;S.todos=false});anosChips($("met-chips"),am,S.met,function(a){S.met=a});
+  $("arr-ano").textContent="em "+S.arr+".";$("met-ano").textContent="para "+S.met+".";
+  var l=todos.filter(function(r){return r.d.slice(0,4)===String(S.arr)}),tot=0,pm=MES.map(function(){return 0});l.forEach(function(r){tot+=r.v;pm[+r.d.slice(5,7)-1]+=r.v});
+  var md=metasDe(S.arr).filter(function(m){return m.medir==="dinheiro"&&Number(m.alvo)>0})[0],mx=Math.max.apply(null,pm),im=pm.indexOf(mx),ate=S.arr===ANO?AGORA.getMonth()+1:12;
+  faixa($("band"),[["Arrecadado no ano",reais(tot),plural(l.length,"recebimento","recebimentos")],["Média por mês",reais(Math.round(tot/ate)),S.arr===ANO?"de janeiro até agora":"no ano inteiro"],["Meta do ano",md?medida(md).pct+"%":"Sem meta",md?"de "+reais(md.alvo):"defina logo abaixo"]]);
+  add(limpar($("meses")),pm.map(function(v,i){return h("div",{class:"mes"+(S.arr===ANO&&i===AGORA.getMonth()?" hj":""),role:"img","aria-label":MES[i]+": "+reais(v)},h("b",{text:v?curto(v):""}),h("i",{class:v?null:"z",style:"height:"+(v?Math.max(4,Math.round(v/mx*120)):3)+"px"}),h("span",{text:MES[i]}))}));
+  $("meses-txt").textContent=!PRONTO?"":tot?"Melhor mês: "+MES[im]+", com "+reais(mx)+".":"Nenhum valor em "+S.arr+" ainda.";
+  var b=limpar($("entradas"));if(!l.length)add(b,vazio("Nada registrado em "+S.arr+".","Marque uma fatura como paga em Contratos ou toque em Registrar valor recebido."));
+  (S.todos?l:l.slice(0,6)).forEach(function(r){var av=r.de==="Avulso";add(b,h("div",{class:"item"},h("div",null,h("button",{class:"nomeb",style:"font-size:17px",type:"button",text:r.nome,onclick:function(){if(av)recebido(M.achar(r.id));else if(r.de==="Contrato")abrirArea("acompanhamento",{abrir:r.id});else abrirArea("painel")}}),h("div",{class:"mini",text:[data(r.d),r.txt].filter(Boolean).join(" · ")})),h("div",{class:"acts"},h("span",{class:"t",text:reais(r.v)}),pilula(r.de,"c"))))});
+  M.itens.filter(function(r){return r.tipo==="recebido"&&!(Number(r.valor)>0)&&String(r.data||"").slice(0,4)===String(S.arr)}).forEach(function(r){add(b,h("div",{class:"item"},h("div",null,h("button",{class:"nomeb",style:"font-size:17px",type:"button",text:r.titulo,onclick:function(){recebido(r)}}),h("div",{class:"mini",text:data(r.data)+" · falta o valor"})),h("div",{class:"acts"},pilula("Completar","b"))))});
+  if(l.length>6)add(b,h("div",{style:"padding:12px 0"},botao(S.todos?"Mostrar menos":"Ver todos os "+l.length,function(){S.todos=!S.todos;pintar()})));
+  var ms=metasDe(S.met).sort(function(a,c){return(c.medir==="dinheiro")-(a.medir==="dinheiro")||String(a.criadoEm).localeCompare(String(c.criadoEm))}),g=limpar($("metas"));
+  g.className=ms.length?"cards":"itens";add(g,ms.length?ms.map(cartao):vazio("Nenhuma meta para "+S.met+" ainda.","Comece pelo valor que você quer arrecadar no ano. O sistema mostra quanto isso dá por mês."));
+  add(limpar($("met-botoes")),[ms.some(function(m){return m.medir==="dinheiro"})?null:h("button",{class:"cta",type:"button",text:"Definir meta de dinheiro",onclick:function(){meta(null,"dinheiro")}}),h("button",{class:ms.some(function(m){return m.medir==="dinheiro"})?"cta":"btn",type:"button",text:ms.length?"Criar outra meta":"Criar uma meta diferente",onclick:function(){meta()}})])}
+$("novo-rec").addEventListener("click",function(){recebido()});
+function aoAbrir(){var r=parent.NexoSistema&&parent.NexoSistema.pegar("metas");if(!r)return;if(r.arr)S.arr=r.arr;if(r.met)S.met=r.met;pintar();if(r.novo==="recebido")recebido();else if(r.met)$("sec-metas").scrollIntoView()}
+ligar();setTimeout(aoAbrir,60);
 </script></body></html></script>
 <script type="text/plain" id="m-clientes"><!DOCTYPE html><html lang="pt-BR" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>NEXO · Controle de clientes</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Work+Sans:wght@300;400;500;600&display=swap">
@@ -5333,7 +5762,7 @@ load();
   "use strict";
   var BANCO = "https://osewfvfvazpktoeeqihj.supabase.co", CHAVE = "sb_publishable_xTVSL26eUFcdx3EVOyPJow_L4iC_iBf", GUARDA = "nexo.acesso";
   /* as áreas criadas em dezembro ficam junto da área de preços, com o nome na frente do código do registro */
-  var NOVAS = ["trabalhos", "equipe", "tarefas", "conselheiros", "decisoes", "novidades"], CASA = "precificacao";
+  var NOVAS = ["trabalhos", "equipe", "tarefas", "conselheiros", "decisoes", "novidades", "metas"], CASA = "precificacao";
   var senha = "", cacheP = null, cacheEm = 0;
   try { senha = localStorage.getItem(GUARDA) || ""; } catch (e) {}
   function pausa(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -5433,9 +5862,10 @@ load();
 window.NexoComecar = function () {
   "use strict";
   var MODO = "web";
-  var APPS = ["painel", "clientes", "acompanhamento", "precificacao", "trabalhos", "equipe", "tarefas", "conselheiros", "decisoes", "novidades"];
+  var APPS = ["painel", "clientes", "acompanhamento", "precificacao", "trabalhos", "equipe", "tarefas", "conselheiros", "decisoes", "novidades", "metas"];
   var MODULOS = [
     { id: "inicio", nome: "Início", titulo: "Início", icone: '<path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V14h-5v6.500H5a1 1 0 0 1-1-1z"/>' },
+    { id: "metas", nome: "Metas", titulo: "Metas e arrecadado", extra: true, icone: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".8"/>' },
     { id: "clientes", nome: "Clientes", titulo: "Controle de clientes", icone: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/>' },
     { id: "acompanhamento", nome: "Contratos", titulo: "Contratos", extra: true, icone: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9.5 14l2 2 3.5-4"/>' },
     { id: "trabalhos", nome: "Trabalhos", titulo: "Trabalhos", icone: '<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/>' },
