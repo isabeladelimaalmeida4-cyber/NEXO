@@ -423,6 +423,7 @@ function abrirFolha(rot,tit,fn,larga){
 /* ---------- formulário: escolher uma sugestão ou escrever o que quiser ---------- */
 /* tipos: text, area, date, money, tel, livre (sugestões + texto), varios (lista separada por vírgula), select */
 function campo(f,r){
+  if(f.fn)return f.fn(r);
   var id="f-"+f.k,v=r[f.k],el;
   if(f.t==="select"){el=h("select",{id:id,onchange:function(){r[f.k]=el.value;if(f.mudou)f.mudou(el.value)}},f.o.map(function(o){var x=Array.isArray(o)?o:[o,o];return h("option",{value:x[0],text:x[1],selected:x[0]===(v||"")})}))}
   else if(f.t==="area"){el=h("textarea",{id:id,placeholder:f.ph});el.value=v||""}
@@ -829,6 +830,7 @@ function abrirFolha(rot,tit,fn,larga){
 /* ---------- formulário: escolher uma sugestão ou escrever o que quiser ---------- */
 /* tipos: text, area, date, money, tel, livre (sugestões + texto), varios (lista separada por vírgula), select */
 function campo(f,r){
+  if(f.fn)return f.fn(r);
   var id="f-"+f.k,v=r[f.k],el;
   if(f.t==="select"){el=h("select",{id:id,onchange:function(){r[f.k]=el.value;if(f.mudou)f.mudou(el.value)}},f.o.map(function(o){var x=Array.isArray(o)?o:[o,o];return h("option",{value:x[0],text:x[1],selected:x[0]===(v||"")})}))}
   else if(f.t==="area"){el=h("textarea",{id:id,placeholder:f.ph});el.value=v||""}
@@ -1216,6 +1218,7 @@ function abrirFolha(rot,tit,fn,larga){
 /* ---------- formulário: escolher uma sugestão ou escrever o que quiser ---------- */
 /* tipos: text, area, date, money, tel, livre (sugestões + texto), varios (lista separada por vírgula), select */
 function campo(f,r){
+  if(f.fn)return f.fn(r);
   var id="f-"+f.k,v=r[f.k],el;
   if(f.t==="select"){el=h("select",{id:id,onchange:function(){r[f.k]=el.value;if(f.mudou)f.mudou(el.value)}},f.o.map(function(o){var x=Array.isArray(o)?o:[o,o];return h("option",{value:x[0],text:x[1],selected:x[0]===(v||"")})}))}
   else if(f.t==="area"){el=h("textarea",{id:id,placeholder:f.ph});el.value=v||""}
@@ -1269,7 +1272,7 @@ function pintar(){
   $("tabs").className="tabs "+(E.length===3?"q4":"auto");
   abas($("tabs"),[TODOS].concat(E),S.et,function(id){S.et=id;S.q="";$("busca").value="";try{localStorage.setItem("nexo.etapa2",id)}catch(e){}pintar()},function(id){return id==="todos"?l.length:l.filter(function(c){return c.etapa===id}).length});
   var f=l.filter(function(c){return c.etapa==="fechado"}),soma=function(k){return f.reduce(function(a,c){return a+(Number(c[k])||0)},0)};
-  faixa($("band"),[["Valor fechado",reais(soma("valorSite")),"soma do que foi combinado"],["Por mês",reais(soma("hospedagem")),"soma das mensalidades"],["Atrasados",String(l.filter(function(c){return c.dataPasso&&c.dataPasso<h0&&c.etapa!=="fechado"}).length),"próximos passos com data vencida"]]);
+  $("band").style.gridTemplateColumns="repeat(auto-fit,minmax(130px,1fr))";faixa($("band"),[["Valor fechado",reais(soma("valorSite")),"soma do que foi combinado"],["Por mês",reais(soma("hospedagem")),"soma das mensalidades"],["Atrasados",String(l.filter(function(c){return c.dataPasso&&c.dataPasso<h0&&c.etapa!=="fechado"}).length),"próximos passos com data vencida"],["Propostas",String(l.reduce(function(a,c){return a+props(c).length},0)),"feitas para "+plural(l.filter(function(c){return props(c).length}).length,"cliente","clientes")]]);
   var q=sem(S.q.trim()),e=et(S.et);
   if(q)titulo("Busca","Resultado em ","todas as etapas.");else titulo(e.nome,e.t[0],e.t[1],e.lead);
   var x=l.filter(function(c){return q?sem([c.nome,c.perfil,c.servico,c.segmento,c.whatsapp,c.obs].join(" ")).indexOf(q)>=0:S.et==="todos"||c.etapa===S.et});
@@ -1286,19 +1289,34 @@ function linha(c,busca){
   return h("article",{class:"row"},
     h("div",{class:"main"},h("button",{class:"nomeb",type:"button",text:c.nome,onclick:function(){abrir(c)}}),h("div",{class:"sub"},c.perfil?(u?ancora(u,c.perfil):h("span",{text:c.perfil})):null,c.whatsapp?(z?ancora(z,c.whatsapp):h("span",{text:c.whatsapp})):null)),
     h("div",null,busca?par("Etapa",(et(c.etapa)||{nome:"A definir"}).nome):null,par("Serviço",c.servico),par("Situação",pilula(c.situacaoProjeto&&c.etapa==="fechado"?c.situacaoProjeto:c.temperatura||c.situacaoAbordagem,"b")),!c.servico&&!busca?par("Segmento",c.segmento):null),
-    h("div",null,par("Combinado",valor),par("Forma",[c.contratacao,c.pagamento].filter(Boolean).join(" · ")),par("Próximo passo",c.proximoPasso),par(tarde?"Passou do dia":"Data",d&&c.etapa!=="fechado"?h("span",{class:tarde?"pill late":"",text:data(d)}):null)),
+    h("div",null,par("Combinado",valor),par("Forma",[c.contratacao,c.pagamento].filter(Boolean).join(" · ")),par("Propostas",resumoProps(c)),par("Próximo passo",c.proximoPasso),par(tarde?"Passou do dia":"Data",d&&c.etapa!=="fechado"?h("span",{class:tarde?"pill late":"",text:data(d)}):null)),
     h("div",{class:"acts"},!et(c.etapa)?ets().map(function(e){return botao(e.nome,function(){var n=copia(c);n.etapa=e.id;if(e.id==="fechado"&&!n.fechadoEm)n.fechadoEm=hoje();C.gravar(n).then(function(){toast(c.nome+" foi para "+e.nome+".")},function(){})})}):null,avanca&&et(avanca)?botao(avanca==="fechado"?"Fechou":"Demonstrou interesse",function(){var n=copia(c);n.etapa=avanca;if(avanca==="fechado"&&!n.fechadoEm)n.fechadoEm=hoje();C.gravar(n).then(function(){toast(c.nome+" foi para "+et(avanca).nome+".")},function(){})},"dark"):null,
-      c.etapa==="fechado"?botao(temK?"Ver contrato":"Criar contrato",function(){abrirArea("acompanhamento",{cliente:c})}, temK?"":"dark"):null,botao("Editar",function(){abrir(c)})),
+      c.etapa==="fechado"?botao(temK?"Ver contrato":"Criar contrato",function(){abrirArea("acompanhamento",{cliente:c})}, temK?"":"dark"):null,c.etapa&&c.etapa!=="fechado"?botao("+ Proposta",function(){var n=copia(c);n.propostas=props(n).concat([{em:hoje()}]);C.gravar(n).then(function(){toast(c.nome+": "+plural(n.propostas.length,"proposta feita","propostas feitas")+". O valor você coloca em Editar.")},function(){})}):null,botao("Editar",function(){abrir(c)})),
     c.obs?h("p",{class:"obs",text:c.obs}):null,
     c.livres?h("p",{class:"obs",text:c.livres.map(function(x){return [x.n,x.v].filter(Boolean).join(": ")}).join(" · ")}):null)}
 var SERV=["Confirmação de horário","Ficha do Google em ordem","Vitrine + atendente","Cobrança sem constrangimento","Cardápio com pedido no WhatsApp","Contas Claras","Site","Automação","Agente com IA","Sistema","Planilhas e agenda"];
+function props(c){return Array.isArray(c.propostas)?c.propostas:[]}
+function resumoProps(c){var l=props(c),u=l.map(function(p){return p.em||""}).sort().pop();return l.length?l.length+(u?" · última em "+data(u):""):""}
+/* propostas feitas: cada linha é uma proposta, e a quantidade é contada sozinha */
+function propostas(r){
+  var box=h("div",{class:"livres"}),l=r.propostas=copia(props(r));
+  function cp(rot,el,largo){return h("label",{style:"display:flex;flex-direction:column;gap:6px;min-width:0;flex:"+(largo?"3 1 200px":"1 1 130px")},h("span",{class:"k",text:rot}),el)}
+  function m(){limpar(box);add(box,[h("span",{class:"label",text:"Propostas feitas"}),h("p",{class:"hint",style:"margin:0",text:l.length?plural(l.length,"proposta feita","propostas feitas")+" para este cliente.":"Nenhuma proposta registrada ainda."})]);
+    l.forEach(function(p,i){add(box,h("div",{style:"display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid var(--edge)"},
+      cp((i+1)+"ª proposta",h("input",{class:"inp",type:"date",value:p.em||"",oninput:function(){p.em=this.value}})),
+      cp("Valor (R$)",h("input",{class:"inp",type:"text",inputmode:"decimal",placeholder:"0,00",value:numero(p.valor),oninput:function(){p.valor=lerValor(this.value)}})),
+      cp("O que foi proposto",h("input",{class:"inp",type:"text",placeholder:"Ex.: site simples + mensalidade",value:p.texto||"",oninput:function(){p.texto=this.value}}),true),
+      botao("Tirar",function(){l.splice(i,1);m()},"quiet")))});
+    add(box,h("div",null,botao("Adicionar proposta",function(){l.push({em:hoje()});m()})))}
+  m();return box}
 function abrir(c,pre){
   ficha({rot:"Ficha do cliente",tit:c?["Editar ","cliente."]:["Novo ","cliente."],obrig:"nome",larga:true,aberto:!!c,valor:c||pre||{etapa:nova()},
    campos:[{k:"nome",r:"Nome (o único obrigatório)",t:"text",full:true},{k:"whatsapp",r:"WhatsApp",t:"tel"},{k:"perfil",r:"Perfil, site ou outro contato",t:"text",ph:"@perfil ou link"},
      {k:"etapa",r:"Etapa",t:"select",o:[["","A definir"]].concat(ets().map(function(e){return [e.id,e.nome]})),full:true},{k:"servico",r:"Serviços, um ou mais",t:"varios",o:SERV}],
    mais:[{sep:"Conversa"},{k:"segmento",r:"Ramo",t:"text"},{k:"canal",r:"De onde veio",t:"livre",o:["Instagram","WhatsApp","Indicação","TikTok","Google","E-mail","Presencial"]},{k:"temperatura",r:"Interesse",t:"livre",o:["Quente","Morno","Frio"]},{k:"situacaoAbordagem",r:"Abordagem",t:"livre",o:["A abordar","Abordado, sem resposta","Respondeu"]},{k:"abordarEm",r:"Abordar em",t:"date"},{k:"ultimoContato",r:"Último contato",t:"date"},{k:"proximoPasso",r:"Próximo passo",t:"text"},{k:"dataPasso",r:"Data do próximo passo",t:"date"},
+     {fn:propostas},
      {sep:"O que foi combinado"},{k:"contratacao",r:"Forma de contratação",t:"livre",o:["Contrato de 12 meses","Contrato com outro prazo","Mensal, sem prazo","Avulso, uma vez","Teste grátis","Parceria","Permuta"]},{k:"valorSite",r:"Valor pago uma vez (R$)",t:"money"},{k:"hospedagem",r:"Valor por mês (R$)",t:"money"},{k:"pagamento",r:"Pagamento",t:"livre",o:["À vista","Em duas partes","Parcelado","Só mensalidade","A combinar"]},{k:"fechadoEm",r:"Fechado em",t:"date"},{k:"situacaoProjeto",r:"Situação do projeto",t:"livre",o:["Em produção","Em ajustes","No ar","Pausado","Entregue"]},{k:"obs",r:"Observações",t:"area",full:true}],
-   livres:true,salvar:function(r){return C.gravar(r).then(function(){if(S.et!=="todos")S.et=r.etapa||"todos";pintar();toast(c?"Cliente atualizado.":"Cliente registrado.")})},excluir:c?function(){C.excluir(c.id).then(function(){toast("Cliente excluído.")},function(){})}:null})}
+   livres:true,salvar:function(r){if(!props(r).length)delete r.propostas;return C.gravar(r).then(function(){if(S.et!=="todos")S.et=r.etapa||"todos";pintar();toast(c?"Cliente atualizado.":"Cliente registrado.")})},excluir:c?function(){C.excluir(c.id).then(function(){toast("Cliente excluído.")},function(){})}:null})}
 $("rapido").addEventListener("submit",function(ev){ev.preventDefault();var n=$("nome-rapido").value.trim();if(!n){$("nome-rapido").focus();return}C.gravar({nome:n,etapa:nova()}).then(function(){$("nome-rapido").value="";toast(n+" entrou em "+et(S.et).nome+(S.et==="todos"?". Escolha a etapa quando souber.":"."))},function(){})});
 $("completo").addEventListener("click",function(){abrir(null,{etapa:nova(),nome:$("nome-rapido").value.trim()});$("nome-rapido").value=""});
 $("busca").addEventListener("input",function(){S.q=this.value;pintar()});
@@ -2897,6 +2915,7 @@ function abrirFolha(rot,tit,fn,larga){
 /* ---------- formulário: escolher uma sugestão ou escrever o que quiser ---------- */
 /* tipos: text, area, date, money, tel, livre (sugestões + texto), varios (lista separada por vírgula), select */
 function campo(f,r){
+  if(f.fn)return f.fn(r);
   var id="f-"+f.k,v=r[f.k],el;
   if(f.t==="select"){el=h("select",{id:id,onchange:function(){r[f.k]=el.value;if(f.mudou)f.mudou(el.value)}},f.o.map(function(o){var x=Array.isArray(o)?o:[o,o];return h("option",{value:x[0],text:x[1],selected:x[0]===(v||"")})}))}
   else if(f.t==="area"){el=h("textarea",{id:id,placeholder:f.ph});el.value=v||""}
@@ -3242,6 +3261,7 @@ function abrirFolha(rot,tit,fn,larga){
 /* ---------- formulário: escolher uma sugestão ou escrever o que quiser ---------- */
 /* tipos: text, area, date, money, tel, livre (sugestões + texto), varios (lista separada por vírgula), select */
 function campo(f,r){
+  if(f.fn)return f.fn(r);
   var id="f-"+f.k,v=r[f.k],el;
   if(f.t==="select"){el=h("select",{id:id,onchange:function(){r[f.k]=el.value;if(f.mudou)f.mudou(el.value)}},f.o.map(function(o){var x=Array.isArray(o)?o:[o,o];return h("option",{value:x[0],text:x[1],selected:x[0]===(v||"")})}))}
   else if(f.t==="area"){el=h("textarea",{id:id,placeholder:f.ph});el.value=v||""}
@@ -3627,6 +3647,7 @@ function abrirFolha(rot,tit,fn,larga){
 /* ---------- formulário: escolher uma sugestão ou escrever o que quiser ---------- */
 /* tipos: text, area, date, money, tel, livre (sugestões + texto), varios (lista separada por vírgula), select */
 function campo(f,r){
+  if(f.fn)return f.fn(r);
   var id="f-"+f.k,v=r[f.k],el;
   if(f.t==="select"){el=h("select",{id:id,onchange:function(){r[f.k]=el.value;if(f.mudou)f.mudou(el.value)}},f.o.map(function(o){var x=Array.isArray(o)?o:[o,o];return h("option",{value:x[0],text:x[1],selected:x[0]===(v||"")})}))}
   else if(f.t==="area"){el=h("textarea",{id:id,placeholder:f.ph});el.value=v||""}
