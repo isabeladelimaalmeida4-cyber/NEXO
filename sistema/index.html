@@ -1254,27 +1254,30 @@ function faixa(el,l){limpar(el);l.forEach(function(x){add(el,h("div",null,h("spa
 function titulo(rot,a,b,lead){$("sec-label").textContent=rot;add(limpar($("sec-title")),[a,h("em",{text:b})]);$("sec-lead").textContent=lead||""}
 
 
-var C=Loja("clientes"),K=Loja("acompanhamento"),S={et:"fechado",q:""};
-try{S.et=localStorage.getItem("nexo.etapa")||S.et}catch(e){}
+var C=Loja("clientes"),K=Loja("acompanhamento"),S={et:"todos",q:""},TODOS={id:"todos",nome:"Todos",sub:"todas as etapas juntas",t:["Todos os ","clientes."],lead:"Todo mundo em uma lista só, com a etapa de cada um."};
+try{S.et=localStorage.getItem("nexo.etapa2")||S.et}catch(e){}
 var BASE=[{id:"fechado",nome:"Fechados",sub:"já combinaram com a NEXO",t:["Clientes ","fechados."],lead:"Com contrato, sem contrato, avulso ou parceria: o que foi combinado e em que ponto está."},
  {id:"interesse",nome:"Com interesse",sub:"conversas em andamento",t:["Clientes ","com interesse."],lead:"Quem já conversou. O próximo passo fica em destaque quando o dia passa."},
  {id:"abordar",nome:"Para abordar",sub:"nomes na lista de abordagem",t:["Clientes ","para abordar."],lead:"Quem ainda vai receber a primeira mensagem."}];
 var CFG="config.etapas";
+function nova(){return S.et==="todos"?"":S.et}
 function lista(){return C.itens.filter(function(c){return c.id!==CFG&&!c.exemplo})}
 function ets(){var c=C.achar(CFG),x=c&&c.lista;return x&&x.length?x.map(function(e){var b=BASE.filter(function(y){return y.id===e.id})[0]||{sub:"etapa sua",t:["Clientes em ",e.nome.toLowerCase()+"."],lead:""};return {id:e.id,nome:e.nome,sub:b.sub,t:b.nome===e.nome||!b.nome?b.t:["Clientes em ",e.nome.toLowerCase()+"."],lead:b.lead}}):BASE}
-function et(id){return ets().filter(function(e){return e.id===id})[0]}
+function et(id){return id==="todos"?TODOS:ets().filter(function(e){return e.id===id})[0]}
 function pintar(){
-  var E=ets(),l=lista(),h0=hoje();if(!et(S.et))S.et=E[0].id;
-  abas($("tabs"),E,S.et,function(id){S.et=id;S.q="";$("busca").value="";try{localStorage.setItem("nexo.etapa",id)}catch(e){}pintar()},function(id){return l.filter(function(c){return c.etapa===id}).length});
+  var E=ets(),l=lista(),h0=hoje();if(!et(S.et))S.et="todos";
+  $("tabs").className="tabs "+(E.length===3?"q4":"auto");
+  abas($("tabs"),[TODOS].concat(E),S.et,function(id){S.et=id;S.q="";$("busca").value="";try{localStorage.setItem("nexo.etapa2",id)}catch(e){}pintar()},function(id){return id==="todos"?l.length:l.filter(function(c){return c.etapa===id}).length});
   var f=l.filter(function(c){return c.etapa==="fechado"}),soma=function(k){return f.reduce(function(a,c){return a+(Number(c[k])||0)},0)};
   faixa($("band"),[["Valor fechado",reais(soma("valorSite")),"soma do que foi combinado"],["Por mês",reais(soma("hospedagem")),"soma das mensalidades"],["Atrasados",String(l.filter(function(c){return c.dataPasso&&c.dataPasso<h0&&c.etapa!=="fechado"}).length),"próximos passos com data vencida"]]);
   var q=sem(S.q.trim()),e=et(S.et);
   if(q)titulo("Busca","Resultado em ","todas as etapas.");else titulo(e.nome,e.t[0],e.t[1],e.lead);
-  var x=l.filter(function(c){return q?sem([c.nome,c.perfil,c.servico,c.segmento,c.whatsapp,c.obs].join(" ")).indexOf(q)>=0:c.etapa===S.et});
-  x.sort(function(a,b){var p=a.dataPasso||a.abordarEm||"9",r=b.dataPasso||b.abordarEm||"9";return p<r?-1:p>r?1:String(b.criadoEm||"").localeCompare(String(a.criadoEm||""))});
+  var x=l.filter(function(c){return q?sem([c.nome,c.perfil,c.servico,c.segmento,c.whatsapp,c.obs].join(" ")).indexOf(q)>=0:S.et==="todos"||c.etapa===S.et});
+  var pos=function(c){var i=E.map(function(e){return e.id}).indexOf(c.etapa);return i<0?99:i};
+  x.sort(function(a,b){if(S.et==="todos"&&pos(a)!==pos(b))return pos(a)-pos(b);var p=a.dataPasso||a.abordarEm||"9",r=b.dataPasso||b.abordarEm||"9";return p<r?-1:p>r?1:String(b.criadoEm||"").localeCompare(String(a.criadoEm||""))});
   var L=limpar($("lista"));
-  if(!x.length)add(L,vazio(q?"Nada encontrado.":"Nenhum cliente nesta etapa ainda.",q?"Confira a busca.":"Escreva um nome acima e toque em Adicionar."));
-  x.forEach(function(c){add(L,linha(c,!!q))})}
+  if(!x.length)add(L,vazio(q?"Nada encontrado.":S.et==="todos"?"Nenhum cliente ainda.":"Nenhum cliente nesta etapa ainda.",q?"Confira a busca.":"Escreva um nome acima e toque em Adicionar."));
+  x.forEach(function(c){add(L,linha(c,!!q||S.et==="todos"))})}
 function linha(c,busca){
   var h0=hoje(),u=linkPerfil(c.perfil),z=linkZap(c.whatsapp),d=c.etapa==="abordar"?c.abordarEm:c.dataPasso,tarde=d&&d<h0&&c.etapa!=="fechado",prox=ets(),i=prox.map(function(e){return e.id}).indexOf(c.etapa);
   var avanca=c.etapa==="abordar"?"interesse":c.etapa==="interesse"?"fechado":"";
@@ -1282,22 +1285,22 @@ function linha(c,busca){
   var valor=[c.valorSite!=null?reais(c.valorSite):"",c.hospedagem?reais(c.hospedagem)+" por mês":""].filter(Boolean).join(" + ");
   return h("article",{class:"row"},
     h("div",{class:"main"},h("button",{class:"nomeb",type:"button",text:c.nome,onclick:function(){abrir(c)}}),h("div",{class:"sub"},c.perfil?(u?ancora(u,c.perfil):h("span",{text:c.perfil})):null,c.whatsapp?(z?ancora(z,c.whatsapp):h("span",{text:c.whatsapp})):null)),
-    h("div",null,busca?par("Etapa",(et(c.etapa)||{nome:"Sem etapa"}).nome):null,par("Serviço",c.servico),par("Situação",pilula(c.situacaoProjeto&&c.etapa==="fechado"?c.situacaoProjeto:c.temperatura||c.situacaoAbordagem,"b")),!c.servico&&!busca?par("Segmento",c.segmento):null),
+    h("div",null,busca?par("Etapa",(et(c.etapa)||{nome:"A definir"}).nome):null,par("Serviço",c.servico),par("Situação",pilula(c.situacaoProjeto&&c.etapa==="fechado"?c.situacaoProjeto:c.temperatura||c.situacaoAbordagem,"b")),!c.servico&&!busca?par("Segmento",c.segmento):null),
     h("div",null,par("Combinado",valor),par("Forma",[c.contratacao,c.pagamento].filter(Boolean).join(" · ")),par("Próximo passo",c.proximoPasso),par(tarde?"Passou do dia":"Data",d&&c.etapa!=="fechado"?h("span",{class:tarde?"pill late":"",text:data(d)}):null)),
-    h("div",{class:"acts"},avanca&&et(avanca)?botao(avanca==="fechado"?"Fechou":"Demonstrou interesse",function(){var n=copia(c);n.etapa=avanca;if(avanca==="fechado"&&!n.fechadoEm)n.fechadoEm=hoje();C.gravar(n).then(function(){toast(c.nome+" foi para "+et(avanca).nome+".")},function(){})},"dark"):null,
+    h("div",{class:"acts"},!et(c.etapa)?ets().map(function(e){return botao(e.nome,function(){var n=copia(c);n.etapa=e.id;if(e.id==="fechado"&&!n.fechadoEm)n.fechadoEm=hoje();C.gravar(n).then(function(){toast(c.nome+" foi para "+e.nome+".")},function(){})})}):null,avanca&&et(avanca)?botao(avanca==="fechado"?"Fechou":"Demonstrou interesse",function(){var n=copia(c);n.etapa=avanca;if(avanca==="fechado"&&!n.fechadoEm)n.fechadoEm=hoje();C.gravar(n).then(function(){toast(c.nome+" foi para "+et(avanca).nome+".")},function(){})},"dark"):null,
       c.etapa==="fechado"?botao(temK?"Ver contrato":"Criar contrato",function(){abrirArea("acompanhamento",{cliente:c})}, temK?"":"dark"):null,botao("Editar",function(){abrir(c)})),
     c.obs?h("p",{class:"obs",text:c.obs}):null,
     c.livres?h("p",{class:"obs",text:c.livres.map(function(x){return [x.n,x.v].filter(Boolean).join(": ")}).join(" · ")}):null)}
 var SERV=["Confirmação de horário","Ficha do Google em ordem","Vitrine + atendente","Cobrança sem constrangimento","Cardápio com pedido no WhatsApp","Contas Claras","Site","Automação","Agente com IA","Sistema","Planilhas e agenda"];
 function abrir(c,pre){
-  ficha({rot:"Ficha do cliente",tit:c?["Editar ","cliente."]:["Novo ","cliente."],obrig:"nome",larga:true,aberto:!!c,valor:c||pre||{etapa:S.et},
+  ficha({rot:"Ficha do cliente",tit:c?["Editar ","cliente."]:["Novo ","cliente."],obrig:"nome",larga:true,aberto:!!c,valor:c||pre||{etapa:nova()},
    campos:[{k:"nome",r:"Nome (o único obrigatório)",t:"text",full:true},{k:"whatsapp",r:"WhatsApp",t:"tel"},{k:"perfil",r:"Perfil, site ou outro contato",t:"text",ph:"@perfil ou link"},
-     {k:"etapa",r:"Etapa",t:"select",o:ets().map(function(e){return [e.id,e.nome]}),full:true},{k:"servico",r:"Serviços, um ou mais",t:"varios",o:SERV}],
+     {k:"etapa",r:"Etapa",t:"select",o:[["","A definir"]].concat(ets().map(function(e){return [e.id,e.nome]})),full:true},{k:"servico",r:"Serviços, um ou mais",t:"varios",o:SERV}],
    mais:[{sep:"Conversa"},{k:"segmento",r:"Ramo",t:"text"},{k:"canal",r:"De onde veio",t:"livre",o:["Instagram","WhatsApp","Indicação","TikTok","Google","E-mail","Presencial"]},{k:"temperatura",r:"Interesse",t:"livre",o:["Quente","Morno","Frio"]},{k:"situacaoAbordagem",r:"Abordagem",t:"livre",o:["A abordar","Abordado, sem resposta","Respondeu"]},{k:"abordarEm",r:"Abordar em",t:"date"},{k:"ultimoContato",r:"Último contato",t:"date"},{k:"proximoPasso",r:"Próximo passo",t:"text"},{k:"dataPasso",r:"Data do próximo passo",t:"date"},
      {sep:"O que foi combinado"},{k:"contratacao",r:"Forma de contratação",t:"livre",o:["Contrato de 12 meses","Contrato com outro prazo","Mensal, sem prazo","Avulso, uma vez","Teste grátis","Parceria","Permuta"]},{k:"valorSite",r:"Valor pago uma vez (R$)",t:"money"},{k:"hospedagem",r:"Valor por mês (R$)",t:"money"},{k:"pagamento",r:"Pagamento",t:"livre",o:["À vista","Em duas partes","Parcelado","Só mensalidade","A combinar"]},{k:"fechadoEm",r:"Fechado em",t:"date"},{k:"situacaoProjeto",r:"Situação do projeto",t:"livre",o:["Em produção","Em ajustes","No ar","Pausado","Entregue"]},{k:"obs",r:"Observações",t:"area",full:true}],
-   livres:true,salvar:function(r){return C.gravar(r).then(function(){S.et=r.etapa;pintar();toast(c?"Cliente atualizado.":"Cliente registrado.")})},excluir:c?function(){C.excluir(c.id).then(function(){toast("Cliente excluído.")},function(){})}:null})}
-$("rapido").addEventListener("submit",function(ev){ev.preventDefault();var n=$("nome-rapido").value.trim();if(!n){$("nome-rapido").focus();return}C.gravar({nome:n,etapa:S.et}).then(function(){$("nome-rapido").value="";toast(n+" entrou em "+et(S.et).nome+".")},function(){})});
-$("completo").addEventListener("click",function(){abrir(null,{etapa:S.et,nome:$("nome-rapido").value.trim()});$("nome-rapido").value=""});
+   livres:true,salvar:function(r){return C.gravar(r).then(function(){if(S.et!=="todos")S.et=r.etapa||"todos";pintar();toast(c?"Cliente atualizado.":"Cliente registrado.")})},excluir:c?function(){C.excluir(c.id).then(function(){toast("Cliente excluído.")},function(){})}:null})}
+$("rapido").addEventListener("submit",function(ev){ev.preventDefault();var n=$("nome-rapido").value.trim();if(!n){$("nome-rapido").focus();return}C.gravar({nome:n,etapa:nova()}).then(function(){$("nome-rapido").value="";toast(n+" entrou em "+et(S.et).nome+(S.et==="todos"?". Escolha a etapa quando souber.":"."))},function(){})});
+$("completo").addEventListener("click",function(){abrir(null,{etapa:nova(),nome:$("nome-rapido").value.trim()});$("nome-rapido").value=""});
 $("busca").addEventListener("input",function(){S.q=this.value;pintar()});
 $("etapas").addEventListener("click",function(){
   abrirFolha("Etapas",["As etapas ","do seu jeito."],function(c,fechar){var l=copia(ets().map(function(e){return {id:e.id,nome:e.nome}})),box=h("div",{class:"livres",style:"margin-top:18px"}),erro=h("p",{class:"hint"});
