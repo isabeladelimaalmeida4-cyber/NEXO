@@ -412,7 +412,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261225231328';
+const APP_VER='20261227203732';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1252,7 +1252,7 @@ function viewVenda(){
   <div class="card mt0" style="margin-top:4px">
     <div class="row" style="justify-content:space-between"><span class="eyebrow">Venda #${v.numero} · ${fmtDate(v.data)}</span><span class="pill ${ST_V[st][1]}">${ST_V[st][0]}</span></div>
     <h2 style="font-size:28px;margin:6px 0 2px" class="mono">${brl(v.total)}</h2>
-    <div class="small muted">${esc(v.pagamento||'')}${(v.parcelas||[]).length>1?` · ${(v.parcelas||[]).length}x`:''}${v.editadoEm?` · alterada em ${fmtDate(new Date(v.editadoEm).toISOString().slice(0,10))}`:''}</div>
+    <div class="small muted">${esc(v.pagamento||'')}${(v.parcelas||[]).length>1?((v.parcelas[0]||{}).entrada?` · entrada ${brl(num(v.parcelas[0].valor))} + ${v.parcelas.length-1}x`:` · ${(v.parcelas||[]).length}x`):''}${v.editadoEm?` · alterada em ${fmtDate(new Date(v.editadoEm).toISOString().slice(0,10))}`:''}</div>
     <button class="btn pri block" style="margin-top:12px" data-a="editVenda" data-id="${v.id}">${ic('edit',17)} Alterar dados da venda</button>
     ${cl?`<button class="item" style="margin-top:12px;width:100%;text-align:left" data-a="go" data-r="cliente" data-id="${cl.id}"><div class="hd">${avCli(cl)}<div class="grow"><div class="t">${esc(cl.nome)}</div><div class="s">${esc(cl.categoria||'Cliente')} · ver histórico</div></div></div></button>`:`<p class="small muted">${esc(v.clienteNome||'Venda sem cliente')}</p>`}
   </div>
@@ -1262,7 +1262,7 @@ function viewVenda(){
     ${v.obs?`<p class="small muted">${esc(v.obs)}</p>`:''}
   </div>
   <div class="card"><h3>Parcelas<span class="sp"></span>${st!=='paga'?`<button class="link" data-a="baixaTudo" data-id="${v.id}">Marcar todas como pagas</button>`:''}</h3>
-   ${(v.parcelas||[]).map((p,i)=>`<div class="notif"><div class="ico ${p.pagoEm?'ok':p.venc<t?'warn':'gold'}">${ic(p.pagoEm?'check':'clock',18)}</div><div class="tx"><b class="mono">${i+1}/${v.parcelas.length} · ${brl(p.valor)}</b><span>${p.pagoEm?`Recebida em ${fmtDate(p.pagoEm)}`:`Vence ${fmtDate(p.venc)}${p.venc<t?` · ${diffDays(p.venc,t)} dia(s) de atraso`:''}`}</span></div>
+   ${(v.parcelas||[]).map((p,i)=>`<div class="notif"><div class="ico ${p.pagoEm?'ok':p.venc<t?'warn':'gold'}">${ic(p.pagoEm?'check':'clock',18)}</div><div class="tx"><b class="mono">${parcCurta(v,i)} · ${brl(p.valor)}</b><span>${p.pagoEm?`Recebida em ${fmtDate(p.pagoEm)}`:`Vence ${fmtDate(p.venc)}${p.venc<t?` · ${diffDays(p.venc,t)} dia(s) de atraso`:''}`}</span></div>
      ${p.pagoEm?`<button class="btn sm ghost" data-a="estornar" data-id="${v.id}" data-i="${i}">Estornar</button>`:`<button class="btn sm sea" data-a="baixa" data-id="${v.id}" data-i="${i}">${ic('check',15)} Marcar como pago</button>`}</div>`).join('')}
   </div>
   <div class="card"><h3>${ic('receipt',18)} Comprovante</h3><div class="preview" style="background:var(--sand);color:var(--ink)">${esc(comprovante(v))}</div>
@@ -1277,16 +1277,22 @@ function comprovante(v){
   t+='\n'+(v.itens||[]).map(i=>`${nf(num(i.qtd))}x ${i.nome} — ${brl(num(i.qtd)*num(i.preco))}`).join('\n');
   if(v.desconto)t+=`\nDesconto: − ${brl(v.desconto)}`;
   t+=`\n*Total: ${brl(v.total)}*\nPagamento: ${v.pagamento||''}${ps.length>1?` em ${ps.length}x`:''}`;
-  if(ps.length>1||ps.some(p=>!p.pagoEm))t+='\n\n'+ps.map((p,i)=>`${i+1}/${ps.length} · ${fmtDate(p.venc)} · ${brl(p.valor)} ${p.pagoEm?'✓ pago':'(em aberto)'}`).join('\n');
+  if(ps.length>1||ps.some(p=>!p.pagoEm))t+='\n\n'+ps.map((p,i)=>`${p.entrada?'Entrada':parcCurta({parcelas:ps},i)} · ${fmtDate(p.venc)} · ${brl(p.valor)} ${p.pagoEm?'✓ pago':'(em aberto)'}`).join('\n');
   if(c.vendedor)t+=`\n\nAtendido por ${c.vendedor}`;
   return t+'\n\nObrigado pela preferência!';
 }
 
 /* ---- Nova venda ---- */
-function newDraft(extra={}){return{clienteId:'',clienteNome:'',data:today(),itens:[],desconto:'',pagamento:'Pix',nParcelas:'1',primeiroVenc:today(),intervalo:'mensal',recebida:true,obs:'',...extra}}
+function newDraft(extra={}){return{clienteId:'',clienteNome:'',data:today(),itens:[],desconto:'',entrada:'',pagamento:'Pix',nParcelas:'1',primeiroVenc:today(),intervalo:'mensal',recebida:true,obs:'',...extra}}
 function draftTotals(d){const sub=sum(d.itens,i=>num(i.qtd)*num(i.preco));const total=Math.max(0,round2(sub-num(d.desconto)));return{sub,total}}
+/* entrada: valor pago no dia da venda; é abatido do total e o restante é dividido nas parcelas */
+const entradaDe=(d,total)=>{const e=round2(num(d.entrada));return e>0&&e<total?e:0};
+const parcCurta=(v,i)=>{const ps=v.parcelas||[];if(ps[i]&&ps[i].entrada)return'Entrada';const temE=ps[0]&&ps[0].entrada;return`${temE?i:i+1}/${temE?ps.length-1:ps.length}`};
+const parcLabel=(v,i)=>{const ps=v.parcelas||[];if(ps[i]&&ps[i].entrada)return'entrada';const temE=ps[0]&&ps[0].entrada,n=temE?ps.length-1:ps.length;return n>1?`parcela ${temE?i:i+1} de ${n}`:temE?'restante':''};
 function geraParcelas(d,total){
-  const n=Math.max(1,Math.min(48,parseInt(d.nParcelas)||1));const base=Math.floor(total/n*100)/100;const out=[];
+  const ent=entradaDe(d,total),out=[];
+  if(ent){const dt=d.data||today();out.push({valor:ent,venc:dt,pagoEm:dt<=today()?dt:today(),entrada:true});total=round2(total-ent)}
+  const n=Math.max(1,Math.min(48,parseInt(d.nParcelas)||1));const base=Math.floor(total/n*100)/100;
   for(let i=0;i<n;i++){const valor=i===n-1?round2(total-base*(n-1)):base;const venc=d.intervalo==='mensal'?addMonths(d.primeiroVenc||d.data,i):addDays(d.primeiroVenc||d.data,i*(parseInt(d.intervalo)||30));out.push({valor,venc,pagoEm:(i===0&&d.recebida)?(d.primeiroVenc<=today()?d.primeiroVenc:today()):null})}
   return out;
 }
@@ -1316,15 +1322,17 @@ function viewNovaVenda(){
   <div class="card"><h3>Pagamento</h3>
     <div class="grid2"><div class="field"><label for="dDesc">Desconto (R$)</label><input class="inp" id="dDesc" inputmode="decimal" data-d="desconto" value="${esc(vIn(d.desconto))}" placeholder="0,00"></div>
     ${num(d.desconto)>0?`<div class="tiny" style="grid-column:1/-1;color:var(--gold);font-weight:700;margin:-6px 0 10px">⚠ Desconto deixa a venda abaixo do catálogo (cláusula 26 do contrato).</div>`:''}
+    <div class="field"><label for="dEnt">Entrada (R$)</label><input class="inp" id="dEnt" inputmode="decimal" data-d="entrada" value="${esc(vIn(d.entrada))}" placeholder="0,00 — sem entrada"></div>
+    ${num(d.entrada)>0?`<div class="tiny" style="grid-column:1/-1;margin:-6px 0 10px;font-weight:700;color:${num(d.entrada)>=total?'var(--coral)':'var(--ok)'}">${num(d.entrada)>=total?'A entrada precisa ser menor que o total da venda. Se pagou tudo, deixe a entrada vazia e marque "Pagamento já recebido".':`Entrada de ${brl(num(d.entrada))} recebida no dia da venda · faltam ${brl(total-num(d.entrada))} para parcelar`}</div>`:''}
     <div class="field"><label for="dPag">Forma</label><select class="inp" id="dPag" data-d="pagamento">${PAGTOS.map(x=>`<option ${d.pagamento===x?'selected':''}>${x}</option>`).join('')}</select></div>
-    <div class="field"><label for="dN">Parcelas</label><select class="inp" id="dN" data-d="nParcelas">${Array.from({length:24},(_,i)=>`<option value="${i+1}" ${String(i+1)===String(d.nParcelas)?'selected':''}>${i+1}x${total>0?' de '+brl(total/(i+1)):''}</option>`).join('')}</select></div>
+    <div class="field"><label for="dN">${entradaDe(d,total)?'Parcelas do restante':'Parcelas'}</label><select class="inp" id="dN" data-d="nParcelas">${Array.from({length:24},(_,i)=>`<option value="${i+1}" ${String(i+1)===String(d.nParcelas)?'selected':''}>${i+1}x${total>0?' de '+brl((total-entradaDe(d,total))/(i+1)):''}</option>`).join('')}</select></div>
     <div class="field"><label for="dV">1º vencimento</label><input class="inp" type="date" id="dV" data-d="primeiroVenc" value="${esc(d.primeiroVenc)}"></div></div>
     ${parseInt(d.nParcelas)>1?`<div class="field"><label for="dI">Intervalo</label><select class="inp" id="dI" data-d="intervalo"><option value="mensal">Mensal (mesmo dia)</option>${['7','15','30'].map(x=>`<option value="${x}" ${d.intervalo===x?'selected':''}>A cada ${x} dias</option>`).join('')}</select></div>`:''}
-    <label class="check"><input type="checkbox" data-d="recebida" ${d.recebida?'checked':''}> ${parseInt(d.nParcelas)>1?'1ª parcela já recebida':'Pagamento já recebido'}</label>
-    ${parc.length>1?`<div class="small muted" style="margin-top:6px">${parc.map((p,i)=>`${i+1}ª ${fmtShort(p.venc)} · ${brl(p.valor)}`).join(' &nbsp;|&nbsp; ')}</div>`:''}
+    <label class="check"><input type="checkbox" data-d="recebida" ${d.recebida?'checked':''}> ${entradaDe(d,total)?(parseInt(d.nParcelas)>1?'1ª parcela (depois da entrada) já recebida':'Restante já recebido'):parseInt(d.nParcelas)>1?'1ª parcela já recebida':'Pagamento já recebido'}</label>
+    ${parc.length>1?`<div class="small muted" style="margin-top:6px">${parc.map((p,i)=>`${p.entrada?'Entrada':`${parc[0].entrada?i:i+1}ª`} ${fmtShort(p.venc)} · ${brl(p.valor)}`).join(' &nbsp;|&nbsp; ')}</div>`:''}
     <div class="field" style="margin-top:12px"><label for="dObs">Observações</label><textarea class="inp" id="dObs" data-d="obs" placeholder="Opcional">${esc(d.obs)}</textarea></div>
   </div>
-  <div class="stickybar"><div style="flex:1"><div class="small muted">${d.itens.length} ite${d.itens.length===1?'m':'ns'} · lucro est. ${brl(sum(d.itens,i=>num(i.qtd)*(num(i.preco)-custoItem(i)))-num(d.desconto))}</div><div class="big">${brl(total)}</div></div><button class="btn pri" data-a="salvarVenda" ${!d.itens.length||total<=0?'disabled':''}>${ic('check',17)} ${d.editId?'Salvar alterações':'Salvar venda'}</button></div>`;
+  <div class="stickybar"><div style="flex:1"><div class="small muted">${entradaDe(d,total)?`entrada ${brl(entradaDe(d,total))} · falta ${brl(total-entradaDe(d,total))} · `:''}${d.itens.length} ite${d.itens.length===1?'m':'ns'} · lucro est. ${brl(sum(d.itens,i=>num(i.qtd)*(num(i.preco)-custoItem(i)))-num(d.desconto))}</div><div class="big">${brl(total)}</div></div><button class="btn pri" data-a="salvarVenda" ${!d.itens.length||total<=0?'disabled':''}>${ic('check',17)} ${d.editId?'Salvar alterações':'Salvar venda'}</button></div>`;
 }
 
 /* ---- Clientes ---- */
@@ -1700,7 +1708,7 @@ function finDetalhe(tipo,k){
   }else{
     const {por}=recebItens(),L=(por[k]||[]).filter(x=>x.c===tipo);tot=somaC(L);tit={rec:'Recebido',arec:'A receber',atr:'Atrasado'}[tipo]||'Entradas';
     intro=`Parcelas de vendas ${tipo==='rec'?`pagas em ${mn}`:tipo==='atr'?`que venceram em ${mn} e não foram pagas`:`que vencem em ${mn}`}. Para corrigir, toque e abra a venda: lá dá para editar a venda, marcar ou desfazer o pagamento.`;
-    corpo=L.length?L.map(x=>{const n=(x.v.parcelas||[]).length;return it('finVenda',x.v.id,x.v.clienteNome||'Venda avulsa',`${fmtDate(x.dt)}${n>1?` · parcela ${x.i+1} de ${n}`:''}${x.v.pagamento?' · '+esc(x.v.pagamento):''}`,num(x.p.valor),'ok')}).join(''):vazio('Nada aqui neste mês.');
+    corpo=L.length?L.map(x=>{const n=(x.v.parcelas||[]).length;return it('finVenda',x.v.id,x.v.clienteNome||'Venda avulsa',`${fmtDate(x.dt)}${n>1?` · ${parcLabel(x.v,x.i)}`:''}${x.v.pagamento?' · '+esc(x.v.pagamento):''}`,num(x.p.valor),'ok')}).join(''):vazio('Nada aqui neste mês.');
   }
   openSheet(`${tit} · ${mesNome(k)}`,`<p class="small muted" style="margin-top:0">${intro}</p><div class="fin-ln" style="border:0;padding:0 0 6px"><span>Total</span><b>${brl(tot)}</b></div>${corpo}`,{noFooter:true});
 }
@@ -1826,7 +1834,7 @@ function recebItens(){const d=recebDados(),por={};
 const somaC=(l,c)=>sum((l||[]).filter(x=>!c||x.c===c),x=>num(x.p.valor));
 function recebLinha(x){const n=(x.v.parcelas||[]).length,atraso=x.c==='atr'?diffDays(x.p.venc,today()):0,cor=x.c==='rec'?'ok':x.c==='atr'?'coral':'gold';
   return`<div class="rrow" data-a="go" data-r="venda" data-id="${x.v.id}"><span class="st" style="background:var(--${cor})"></span><div class="grow" style="min-width:0">
-    <div class="rf">${esc(x.v.pagamento||'Venda')}${n>1?` · parcela ${x.i+1} de ${n}`:''} · ${x.c==='rec'?'recebido':x.c==='atr'?'atrasado':'a receber'}</div><div class="rn">${esc(x.v.clienteNome||'Venda avulsa')}</div></div>
+    <div class="rf">${esc(x.v.pagamento||'Venda')}${n>1?` · ${parcLabel(x.v,x.i)}`:''} · ${x.c==='rec'?'recebido':x.c==='atr'?'atrasado':'a receber'}</div><div class="rn">${esc(x.v.clienteNome||'Venda avulsa')}</div></div>
     <div class="rv"><div class="rd ${atraso?'late':''}">${fmtDate(x.dt)}${atraso?` · ${atraso} dia${atraso>1?'s':''}`:''}</div><div class="rval">${brl(num(x.p.valor))}</div></div>${ic('chev',18)}</div>`}
 /* bloco de um mês: nome, total, recebido / a receber / atrasado e todos os pagamentos do mês */
 function recebBloco(k,l,c){const m=curMonth(),its=(l||[]).filter(x=>!c||x.c===c),tot=somaC(its);
@@ -1878,7 +1886,7 @@ function viewCobranca(){
   ${tab==='futuras'?`<button class="btn sm block" style="margin:2px 0 8px" data-a="receb" data-v="calendario">${ic('clock',15)} Ver todos os meses no calendário</button>`:''}
   ${l.length?`<div class="list">${l.map((x,ix)=>{const c=get('clientes',x.v.clienteId);const mk=monthKey(x.p.pagoEm||x.p.venc),novoMes=tab==='futuras'&&(ix===0||monthKey(l[ix-1].p.venc)!==mk);
     const cabMes=novoMes?`<div class="mhead" style="position:static;margin-top:${ix?14:2}px"><b>${mesNome(mk)} de ${mk.slice(0,4)}</b><span class="tot">${brl(sum(l.filter(y=>monthKey(y.p.venc)===mk),y=>y.p.valor))}</span></div>`:'';const atraso=!x.p.pagoEm&&x.p.venc<t?diffDays(x.p.venc,t):0;
-    return`${cabMes}<div class="item"><div class="hd" data-a="go" data-r="venda" data-id="${x.v.id}"><div class="grow"><div class="t">${esc(x.v.clienteNome||'Venda avulsa')}</div><div class="s">Venda #${x.v.numero} · parcela ${x.i+1}/${x.v.parcelas.length}</div><div class="s" style="${atraso?'color:var(--coral);font-weight:700':''}">${x.p.pagoEm?'Recebida em '+fmtDate(x.p.pagoEm):'Vence '+fmtDate(x.p.venc)+(atraso?` · ${atraso} dia(s) de atraso`:'')}</div></div><div class="amt">${brl(x.p.valor)}</div></div>
+    return`${cabMes}<div class="item"><div class="hd" data-a="go" data-r="venda" data-id="${x.v.id}"><div class="grow"><div class="t">${esc(x.v.clienteNome||'Venda avulsa')}</div><div class="s">Venda #${x.v.numero} · ${(x.p.entrada?'entrada':'parcela '+parcCurta(x.v,x.i))}</div><div class="s" style="${atraso?'color:var(--coral);font-weight:700':''}">${x.p.pagoEm?'Recebida em '+fmtDate(x.p.pagoEm):'Vence '+fmtDate(x.p.venc)+(atraso?` · ${atraso} dia(s) de atraso`:'')}</div></div><div class="amt">${brl(x.p.valor)}</div></div>
     ${x.p.pagoEm?'':`<div class="acts"><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar como pago</button>${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgCob(c,x.p)))}" target="_blank" rel="noopener">${ic('wa',15)} Cobrar</a>`:''}</div>`}</div>`}).join('')}</div>`
    :`<div class="empty">Nada por aqui. ${tab==='vencidas'?'Sua cobrança está em dia 👏':''}</div>`}`;
 }
@@ -2518,6 +2526,7 @@ function salvarVenda(){
   // nada de quantidade, preço ou desconto negativo (nem desconto maior que a venda)
   if(d.itens.some(i=>num(i.qtd)<0||num(i.preco)<0||num(i.qtd)>9999))return toast('Confira as quantidades e os preços: não podem ser negativos.');
   {const bruto=sum(d.itens.filter(i=>num(i.qtd)>0),i=>num(i.qtd)*num(i.preco));if(num(d.desconto)<0||num(d.desconto)>bruto)return toast('O desconto precisa ficar entre zero e o valor dos itens.')}
+  if(num(d.entrada)<0||(num(d.entrada)>0&&num(d.entrada)>=total))return toast('A entrada precisa ser menor que o total da venda.');
   if(d.editId)return salvarEdicaoVenda(d,total);
   const numero=Math.max(0,...arr('vendas').map(v=>v.numero||0))+1;
   const itens=d.itens.filter(i=>num(i.qtd)>0).map(i=>{const p=get('produtos',i.produtoId);return{produtoId:i.produtoId||'',nome:i.nome,qtd:num(i.qtd),preco:num(i.preco),precoSugerido:p?p.precoSugerido||0:0,custo:p?num(p.custo):num(i.custo)}});
@@ -2540,11 +2549,11 @@ function editarVenda(id){
    <div class="note warn">${ic('alert',18)}<div>Ao salvar, os dados atuais desta venda serão <b>substituídos</b> pelos novos e as parcelas serão refeitas.${pagas?` Ela tem <b>${pagas} parcela${pagas>1?'s':''} já paga${pagas>1?'s':''}</b>: se você mantiver ${n} parcela${n>1?'s':''}, os pagamentos continuam marcados; se mudar o número de parcelas, eles se perdem.`:''}${S.draft&&!S.draft.editId&&S.draft.itens&&S.draft.itens.length?' Uma venda nova que você estava preenchendo e não salvou também será descartada.':''}</div></div>
    <p class="small muted mb0">Se desistir no meio, toque em Cancelar edição: a venda fica como está.</p>`,
    {submit:'Sim, editar a venda',onSubmit:()=>{
-     const ps=v.parcelas||[];
+     const ps=v.parcelas||[],pe=ps.filter(p=>!p.entrada);
      S.draft=newDraft({editId:v.id,clienteId:v.clienteId||'',clienteNome:v.clienteNome||'',data:v.data,
        itens:(v.itens||[]).map(i=>({produtoId:i.produtoId||'',nome:i.nome,qtd:vIn(num(i.qtd)),preco:vIn(num(i.preco)),custo:i.custo,custoFixo:i.custoFixo})),
-       desconto:num(v.desconto)?vIn(num(v.desconto)):'',pagamento:v.pagamento||'Pix',nParcelas:String(Math.max(1,ps.length)),
-       primeiroVenc:(ps[0]&&ps[0].venc)||v.data,intervalo:intervaloDe(ps),recebida:!!(ps[0]&&ps[0].pagoEm),obs:v.obs||''});
+       desconto:num(v.desconto)?vIn(num(v.desconto)):'',entrada:pe.length<ps.length?vIn(num(ps[0].valor)):'',pagamento:v.pagamento||'Pix',nParcelas:String(Math.max(1,pe.length)),
+       primeiroVenc:(pe[0]&&pe[0].venc)||v.data,intervalo:intervaloDe(pe),recebida:!!(pe[0]&&pe[0].pagoEm),obs:v.obs||''});
      closeSheet();go('novaVenda')}});
 }
 function salvarEdicaoVenda(d,total){
@@ -2563,7 +2572,7 @@ function salvarEdicaoVenda(d,total){
 }
 function baixa(vid,i){
   const v=get('vendas',vid);if(!v)return;const p=v.parcelas[i];
-  openSheet('Marcar como pago',`<p class="mt0"><b>${brl(p.valor)}</b> · parcela ${i+1}/${v.parcelas.length} de ${esc(v.clienteNome||'venda avulsa')}</p>${F('data','Data em que recebeu',today(),{type:'date'})}<p class="small muted">Já vem com a data de hoje. Se recebeu em outro dia, é só trocar.</p>`,
+  openSheet('Marcar como pago',`<p class="mt0"><b>${brl(p.valor)}</b> · ${p.entrada?'entrada':'parcela '+parcCurta(v,i)} de ${esc(v.clienteNome||'venda avulsa')}</p>${F('data','Data em que recebeu',today(),{type:'date'})}<p class="small muted">Já vem com a data de hoje. Se recebeu em outro dia, é só trocar.</p>`,
    {submit:'Confirmar pagamento',onSubmit:x=>{const ps=v.parcelas.map((q,j)=>j===i?{...q,pagoEm:x.data||today()}:{...q});Store.put('vendas',{...v,parcelas:ps});closeSheet();toast('Pagamento registrado ✓');render()}});
 }
 function delVenda(id){const v=get('vendas',id);confirmSheet(`Excluir a venda #${v.numero} (${brl(v.total)})? O estoque dos produtos será devolvido.`,()=>{(v.itens||[]).forEach(i=>{const p=get('produtos',i.produtoId);if(p&&p.controlaEstoque)Store.put('produtos',{...p,estoque:round2(num(p.estoque)+num(i.qtd))})});Store.del('vendas',id);toast('Venda excluída');back()})}
@@ -2868,7 +2877,8 @@ document.addEventListener('change',ev=>{
 function setDraft(path,val){const parts=path.split('.');let o=S.draft;for(let i=0;i<parts.length-1;i++)o=o[parts[i]];o[parts[parts.length-1]]=val;
   if(path==='nParcelas'&&parseInt(val)>1&&S.draft.primeiroVenc<=S.draft.data){S.draft.primeiroVenc=S.draft.data;S.draft.recebida=S.draft.pagamento!=='Fiado / a prazo'&&S.draft.pagamento!=='Boleto'}
   if(path==='pagamento'){if(val==='Fiado / a prazo'||val==='Boleto'){S.draft.recebida=false;if(S.draft.primeiroVenc<=S.draft.data)S.draft.primeiroVenc=addMonths(S.draft.data,1)}else if(parseInt(S.draft.nParcelas)===1){S.draft.recebida=true;S.draft.primeiroVenc=S.draft.data}}
-  if(path==='data'&&parseInt(S.draft.nParcelas)===1&&S.draft.recebida)S.draft.primeiroVenc=val;
+  if(path==='data'&&parseInt(S.draft.nParcelas)===1&&S.draft.recebida&&!(num(S.draft.entrada)>0))S.draft.primeiroVenc=val;
+  if((path==='entrada'||path==='nParcelas'||path==='data')&&num(S.draft.entrada)>0&&S.draft.primeiroVenc<=S.draft.data){S.draft.primeiroVenc=addMonths(S.draft.data,1);S.draft.recebida=false}
 }
 document.addEventListener('submit',async ev=>{
   const f=ev.target;ev.preventDefault();
