@@ -3047,7 +3047,7 @@ function lancar(dir,o){var novo=!o,ent=dir==="e",v=o?copia(o):{};v.data=o?o.em||
     campos:[{k:"titulo",r:ent?"De quem ou de onde veio":"Com o que foi",t:ent?"livre":"text",o:nomes(),full:true},{k:"valor",r:"Valor (R$)",t:"money"},{k:"sit",r:"Situação",t:"select",o:ent?[["s","Já recebi"],["n","Ainda vou receber"]]:[["s","Já paguei"],["n","Ainda vou pagar"]]},{k:"data",r:"Data (do pagamento ou do vencimento)",t:"date"},novo?{k:"vezes",r:"Em quantas vezes (opcional)",t:"text",ph:"Ex.: 3, cada uma com esse valor"}:null,{k:"categoria",r:"Tipo",t:"livre",o:CATS[dir]}].filter(Boolean),
     maisTit:"Mais (opcional)",mais:[{k:"forma",r:"Forma de pagamento",t:"livre",o:FORMAS},{k:"obs",r:"Observação",t:"area",full:true}],
     salvar:function(r){var n=Math.min(60,Math.max(1,parseInt(r.vezes,10)||1)),d=r.data||hoje(),pago=r.sit!=="n",i,p=Promise.resolve();delete r.vezes;delete r.data;delete r.sit;r.tipo="lanc";r.dir=dir;
-      if(!(r.valor>0))return Promise.reject({msg:"Coloque o valor."})
+      if(!(r.valor>0))return Promise.reject({msg:"Coloque o valor."});
       function um(i){var x=copia(r);x.venc=i?noDia(maisMes(d.slice(0,7),i),+d.slice(8,10)):(o&&pago&&o.venc)||d;if(pago&&!i)x.em=d;else delete x.em;if(n>1)x.parc=(i+1)+"/"+n;return F.gravar(x)}
       S.mes=d.slice(0,7);for(i=0;i<n;i++)(function(i){p=p.then(function(){return um(i)})})(i);
       return p.then(function(){toast(n>1?n+" parcelas lançadas.":"Lançado.")})},
@@ -3056,7 +3056,7 @@ function fixa(o,pre,depois){var novo=!o,v=o?copia(o):Object.assign({dir:"s",cada
   ficha({rot:"Conta fixa",tit:novo?["Nova ","conta fixa."]:["Editar ","conta fixa."],obrig:"titulo",falta:"Escreva o nome da conta.",valor:v,
     campos:[{k:"titulo",r:"Nome da conta",t:"text",full:true,ph:"Ex.: servidor, internet, mensalidade de cliente"},{k:"dir",r:"É uma conta que",t:"select",o:[["s","Eu pago"],["e","Eu recebo"]]},{k:"valor",r:"Valor (R$)",t:"money"},{k:"venc",r:novo?"Próximo vencimento":"Primeiro vencimento",t:"date"},{k:"cada",r:"Repete",t:"select",o:CADA},{k:"categoria",r:"Tipo",t:"livre",o:CATS[v.dir]}],
     maisTit:"Mais (opcional)",mais:[{k:"forma",r:"Forma de pagamento",t:"livre",o:FORMAS},{k:"fim",r:"Termina em (vazio = sem fim)",t:"date"},{k:"obs",r:"Observação",t:"area",full:true}],
-    salvar:function(r){r.tipo="fixo";r.venc=r.venc||hoje();if(!(r.valor>0))return Promise.reject({msg:"Coloque o valor."})return F.gravar(r).then(function(){toast("Conta fixa guardada.");if(depois)return depois()})},
+    salvar:function(r){r.tipo="fixo";r.venc=r.venc||hoje();if(!(r.valor>0))return Promise.reject({msg:"Coloque o valor."});return F.gravar(r).then(function(){toast("Conta fixa guardada.");if(depois)return depois()})},
     excluir:novo?null:function(){if(Object.keys(o.pagos||{}).length){var x=copia(o);x.parado=true;F.gravar(x).then(function(){toast("Parou de repetir. O que já foi pago continua na história.")},falhou)}else F.excluir(o.id).then(function(){toast("Conta fixa excluída.")},falhou)}})}
 function ajustes(){var c=copia(cfg()),v={saldo:c.saldo,saldoEm:hoje(),imposto:c.imposto==null?"":String(c.imposto).replace(".",","),reserva:c.reserva==null?"":String(c.reserva).replace(".",",")};
   ficha({rot:"Ajustes",tit:["Caixa e ","reservas."],obrig:"saldoEm",falta:"Escolha a data.",valor:v,
