@@ -5976,7 +5976,7 @@ var FI_HTML='<section class="panel" id="fi-filters"></section>'+
   '<div class="cols"><div class="stack"><section class="panel" id="fi-kpis"></section><section class="panel" id="fi-list"></section></div>'+
   '<div class="stack"><section class="panel" id="fi-form"></section><section class="panel" id="fi-break"></section><section class="panel" id="fi-biz"></section></div></div>';
 function finReset(){
-  finForm={id:null,desc:"",type:"out",value:"",date:todayISO(),status:"ok",biz:(lastBiz!==null&&(lastBiz===""||bizKnown(lastBiz)))?lastBiz:(state.businesses.length?state.businesses[0].id:""),cat:"",note:"",err:"",confirmDel:false};
+  finForm={id:null,desc:"",type:"out",value:"",date:todayISO(),status:"ok",biz:(lastBiz!==null&&(lastBiz===""||bizKnown(lastBiz)))?lastBiz:"",cat:"",note:"",err:"",confirmDel:false};
 }
 function finEntries(){
   var q=fin.q.trim().toLowerCase(),y=fin.month.slice(0,4);
@@ -6063,6 +6063,20 @@ function renderFiOut(){
     '<header class="ph" style="margin-top:18px"><h2>Por categoria</h2></header>'+bars(rc)+
     '<p class="note" style="margin-top:10px">Soma pagos e pendentes do período filtrado.</p>':"";
 }
+function finBizTxt(f){return f.bizTxt!=null?f.bizTxt:(bizKnown(f.biz)?bizById(f.biz).name:"");}
+function bizNome(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();}
+function novoBiz(nm){
+  var used=state.businesses.map(function(b){return String(b.color||"").toLowerCase();}),free=PALETTE.filter(function(c){return used.indexOf(c.toLowerCase())<0;});
+  var b={id:"n"+uid(),name:nm,color:free.length?free[0]:PALETTE[state.businesses.length%PALETTE.length],day:-1,next:""};
+  state.businesses.push(b); return b.id;
+}
+/* o que foi escrito vira o negócio de mesmo nome; se não existir, entra na lista sozinho */
+function finBizId(f){
+  if(f.bizTxt==null) return f.biz;
+  var nm=f.bizTxt.replace(/\s+/g," ").trim(),k=bizNome(nm); if(!nm) return "";
+  var x=state.businesses.filter(function(b){return bizNome(b.name)===k;})[0];
+  return x?x.id:novoBiz(nm);
+}
 function renderFiForm(){
   var el=$("#fi-form"); if(!el) return;
   var f=finForm,cats={};
@@ -6073,9 +6087,8 @@ function renderFiForm(){
     '<label class="field"><span>Valor (R$)</span><input class="in" type="text" inputmode="decimal" id="ff-value" data-ff="value" value="'+esc(f.value)+'" placeholder="0,00"></label>'+
     '<label class="field"><span>'+(f.status==="pend"?"Vencimento":"Data")+'</span><input class="in" type="date" id="ff-date" data-ff="date" value="'+esc(f.date)+'"></label>'+
     '<label class="field"><span>Situação</span><select class="in" id="ff-status" data-ff="status">'+opt("ok",f.type==="in"?"Recebido":"Pago",f.status)+opt("pend","Pendente",f.status)+'</select></label>'+
-    '<label class="field full"><span>Negócio ou cliente</span><select class="in" id="ff-biz" data-ff="biz">'+
-      state.businesses.map(function(b){return opt(b.id,b.name,f.biz);}).join("")+opt("","Sem negócio",f.biz)+
-      (f.biz&&!bizKnown(f.biz)?opt(f.biz,"Negócio removido",f.biz):"")+'</select></label>'+
+    '<label class="field full"><span>Negócio ou cliente</span><input class="in" type="text" id="ff-biz" data-ff="bizTxt" value="'+esc(finBizTxt(f))+'" maxlength="80" autocomplete="off" placeholder="Escreva qual é, ou toque em um abaixo"></label>'+
+    (state.businesses.length?'<div class="field full" style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:-4px">'+state.businesses.map(function(b){return '<button class="btn ghost sm" type="button" data-ffbiz="'+esc(b.id)+'">'+esc(b.name)+'</button>';}).join("")+'</div>':"")+
     '<label class="field full"><span>Categoria</span><input class="in" type="text" id="ff-cat" data-ff="cat" value="'+esc(f.cat)+'" list="ff-cats" placeholder="Ex.: Material, Serviço"></label>'+
     '<datalist id="ff-cats">'+Object.keys(cats).sort().map(function(c){return '<option value="'+esc(c)+'">';}).join("")+'</datalist>'+
     '<label class="field full"><span>Observação</span><textarea class="in" id="ff-note" data-ff="note" style="min-height:48px">'+esc(f.note)+'</textarea></label>'+
@@ -6105,12 +6118,12 @@ function finSave(){
   var f=finForm,v=parseMoney(f.value);
   if(isNaN(v)||v<=0) return invalid($("#ff-value"));
   if(!f.date) return invalid($("#ff-date"));
-  var rec={id:f.id||uid(),desc:f.desc.trim(),biz:f.biz,type:f.type,value:Math.round(v*100)/100,date:f.date,
+  var rec={id:f.id||uid(),desc:f.desc.trim(),biz:finBizId(f),type:f.type,value:Math.round(v*100)/100,date:f.date,
     status:f.status==="pend"?"pend":"ok",cat:f.cat.trim(),note:f.note.trim()};
   if(f.id) state.entries=state.entries.map(function(e){return e.id===f.id?rec:e;}); else state.entries.push(rec);
   if(fin.mode!=="tudo"&&rec.date.slice(0,fin.mode==="mes"?7:4)!==fin.month.slice(0,fin.mode==="mes"?7:4)){ fin.month=rec.date.slice(0,7); renderFiFilters(); }
   lastBiz=rec.biz;
-  touch(); finReset(); renderFiOut(); renderFiForm();
+  touch(); finReset(); renderFiFilters(); renderFiBiz(); renderFiOut(); renderFiForm();
 }
 function finEdit(id){
   var e=null; state.entries.forEach(function(x){ if(x.id===id) e=x; });
@@ -6201,13 +6214,14 @@ document.addEventListener("click",function(e){
     var did=finForm.id; state.entries=state.entries.filter(function(x){return x.id!==did;});
     touch(); finReset(); renderFiOut(); renderFiForm(); return;
   }
+  if((hit=el.closest("[data-ffbiz]"))){ finForm.bizTxt=bizById(hit.getAttribute("data-ffbiz")).name; $("#ff-biz").value=finForm.bizTxt; return; }
   if(el.closest("#nb-add")){
     var ni=$("#nb-name"),nm=ni.value.trim();
     if(!nm) return invalid(ni);
     var used=state.businesses.map(function(b){return String(b.color||"").toLowerCase();});
     var free=PALETTE.filter(function(c){return used.indexOf(c)<0;});
     state.businesses.push({id:"n"+uid(),name:nm,color:free.length?free[0]:PALETTE[state.businesses.length%PALETTE.length],day:-1,next:""});
-    touch(); renderFiBiz(); renderFiFilters(); if(!finForm.id&&!finForm.desc&&!finForm.value){ var keep=finForm.biz; finReset(); if(keep) finForm.biz=keep; } renderFiForm(); return;
+    touch(); renderFiBiz(); renderFiFilters(); if(!finForm.id&&!finForm.desc&&!finForm.value){ var keep=finForm.biz,kt=finForm.bizTxt; finReset(); if(keep) finForm.biz=keep; finForm.bizTxt=kt; } renderFiForm(); return;
   }
   if((hit=el.closest("[data-askdel]"))){ confirmBiz=hit.getAttribute("data-askdel"); renderFiBiz(); return; }
   if(el.closest("[data-canceldel]")){ confirmBiz=null; renderFiBiz(); return; }
@@ -6253,7 +6267,7 @@ document.addEventListener("keydown",function(e){
   if(e.key!=="Enter"||!e.target||e.target.tagName==="TEXTAREA") return;
   var id=e.target.id,b=null;
   if(id==="af-title"||id==="af-loc") b=$("#af-save");
-  else if(id==="ff-desc"||id==="ff-value"||id==="ff-cat") b=$("#ff-save");
+  else if(id==="ff-desc"||id==="ff-value"||id==="ff-biz"||id==="ff-cat") b=$("#ff-save");
   else if(id==="nb-name") b=$("#nb-add");
   else if(id==="cal-cid") b=$("#cal-saveid");
   else if(e.target.classList&&e.target.classList.contains("bname")){ e.target.blur(); return; }
