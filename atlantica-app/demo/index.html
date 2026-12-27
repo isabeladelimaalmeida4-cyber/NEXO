@@ -117,6 +117,8 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .fin-conta .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;cursor:pointer;color:#fff}
 .fin-conta .ck.on{background:var(--ok);border-color:var(--ok)}
 .fin-conta .t{font-weight:700;font-size:14.5px}.fin-conta .s{font-size:12px;color:var(--muted)}.fin-conta .val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fin-ln.toca{cursor:pointer}.fin-ln.toca:hover span{color:var(--ink-2)}.fin-ln.toca b{display:inline-flex;align-items:center;gap:2px}.fin-ln.toca b svg{opacity:.45}
+.fin-lapis{color:var(--muted);display:grid;place-items:center;flex:none;opacity:.7}button.fin-lapis{width:32px;height:32px}
 .fin-conta.pago .t,.fin-conta.pago .val{color:var(--muted);text-decoration:line-through}
 .fin-mic{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;background:var(--deep);color:#fff;padding:12px 14px;margin:2px 0 10px;cursor:pointer;text-align:left}
 .fin-mic .bola{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
@@ -1640,7 +1642,7 @@ function viewFinanceiro(){
   const dados=meses.map(finMes),mx=Math.max(1,...dados.map(d=>Math.max(d.entradas,d.saidas)));
   setTimeout(()=>{const w=$('#fingraf'),c=w&&w.querySelector('.col.on');if(w&&c)w.scrollLeft=c.offsetLeft-w.clientWidth/2+23},0);
   const pctE=r.entradas?Math.min(100,r.saidas/r.entradas*100):100;
-  const ln=(l,v,cl='')=>`<div class="fin-ln ${cl}"><span>${l}</span><b>${brl(v)}</b></div>`;
+  const ln=(l,v,cl='',t='')=>`<div class="fin-ln ${cl} ${t?'toca':''}" ${t?`data-a="finDet" data-v="${t}" data-mes="${k}" role="button"`:''}><span>${l}</span><b>${brl(v)}${t?ic('chev',14):''}</b></div>`;
   const contas=[...(r.imposto?[{t:cfg.impNome||'Imposto',s:cfg.impModo==='pct'?`${nf(cfg.impPct)}% sobre ${cfg.impBase==='vendas'?'as vendas':'as entradas'} · vence dia ${cfg.impDia||20}`:`Imposto · vence dia ${cfg.impDia||20}`,v:r.imposto,pago:r.pagoImp,a:'finPagaImp',id:'',ed:'formFinImposto'}]:[]),
     ...r.fixas.map(x=>({t:x.nome,s:`Conta fixa${x.categoria?' · '+x.categoria:''}${x.dia?' · vence dia '+x.dia:''}`,v:num(x.valor),pago:!!(x.pagos||{})[k],a:'finPagaFixa',id:x.id,ed:'formFinFixa'})),
     ...r.desp.map(x=>({t:x.nome,s:`Despesa${x.categoria?' · '+x.categoria:''} · ${fmtDate(x.data)}${x.foto?' · com foto':''}`,v:num(x.valor),pago:!!x.pago,a:'finPagaDesp',id:x.id,ed:'formFinDesp'}))];
@@ -1653,10 +1655,11 @@ function viewFinanceiro(){
    <div class="bar"><i style="width:${pctE}%;background:#f2a48c"></i><i style="width:${100-pctE}%;background:#8fe0b4"></i></div></div>
   <div class="fin-1">
    <div class="fin-box in"><div class="fin-top"><h4>${ic('download',15)} Entradas</h4><div class="v">${brl(r.entradas)}</div></div>
-    ${ln('Recebido',r.rec,'sub')}${r.arec?ln('A receber',r.arec,'sub'):''}${r.atr?ln('Atrasado',r.atr,'sub'):''}${r.outrasV?ln('Outras entradas',r.outrasV,'sub'):''}</div>
+    ${ln('Recebido',r.rec,'sub','rec')}${r.arec?ln('A receber',r.arec,'sub','arec'):''}${r.atr?ln('Atrasado',r.atr,'sub','atr'):''}${ln('Outras entradas',r.outrasV,'sub','outras')}</div>
    <div class="fin-box out"><div class="fin-top"><h4>${ic('upload',15)} Saídas</h4><div class="v">${brl(r.saidas)}</div></div>
-    ${ln('Custo dos produtos',r.custo,'sub')}${ln('Impostos',r.imposto,'sub')}${ln('Contas fixas',r.fixasV,'sub')}${r.despV?ln('Despesas',r.despV,'sub'):''}</div>
+    ${ln('Custo dos produtos',r.custo,'sub','custo')}${ln('Impostos',r.imposto,'sub','imposto')}${ln('Contas fixas',r.fixasV,'sub','fixas')}${ln('Despesas',r.despV,'sub','desp')}</div>
   </div>
+  <p class="tiny muted" style="margin:-4px 2px 10px">Toque numa linha de Entradas ou Saídas para ver e corrigir o que entrou nela.</p>
   <div class="fin-2">
    <div class="stat"><div class="l">Vendido no mês</div><div class="v">${brl0(r.vendido)}</div><div class="tiny muted">${r.vendas.length} venda${r.vendas.length===1?'':'s'}${r.vendido?` · lucro bruto ${brl0(r.vendido-r.custo)}`:''}</div></div>
    <div class="stat ${r.aPagar?'warn':'good'}"><div class="l">Contas a pagar</div><div class="v">${brl0(r.aPagar)}</div><div class="tiny muted">${r.aPagar?'ainda em aberto neste mês':'tudo pago ✓'}</div></div>
@@ -1666,12 +1669,51 @@ function viewFinanceiro(){
    <div class="fin-graf" id="fingraf"><div class="cols">${dados.map(d=>`<div class="col ${d.k===k?'on':''} ${d.k===m?'hoje':''}" data-a="finMes" data-v="${d.k}"><div class="bars"><i style="height:${d.entradas/mx*100}%;background:var(--ok)"></i><i style="height:${d.saidas/mx*100}%;background:var(--coral)"></i></div><span class="r" style="color:var(--${d.res<0?'coral':'ok'})">${d.entradas||d.saidas?(d.res<0?'−':'')+nfK(Math.abs(d.res)):'—'}</span><span class="m">${mesCurto(d.k)}</span></div>`).join('')}</div></div>
    <div class="fin-leg"><span><i style="background:var(--ok)"></i>Entradas</span><span><i style="background:var(--coral)"></i>Saídas</span><span>número = sobra do mês</span></div></div>
   <div class="card"><h3>${ic('receipt',17)} Contas de ${mesNome(k).toLowerCase()}<span class="sp"></span><button class="btn sm" data-a="formFinImposto">${ic('gear',15)} Impostos</button></h3>
-   ${contas.length?contas.map(c=>`<div class="fin-conta ${c.pago?'pago':''}"><button class="ck ${c.pago?'on':''}" data-a="${c.a}" data-id="${c.id}" data-mes="${k}" aria-label="${c.pago?'Desmarcar pago':'Marcar como pago'}">${c.pago?ic('check',16):''}</button><div class="grow" style="min-width:0" data-a="${c.ed}" data-id="${c.id}"><div class="t">${esc(c.t)}</div><div class="s">${esc(c.s)}${c.pago?' · pago':''}</div></div><span class="val">${brl(c.v)}</span></div>`).join('')
+   ${contas.length?contas.map(c=>`<div class="fin-conta ${c.pago?'pago':''}"><button class="ck ${c.pago?'on':''}" data-a="${c.a}" data-id="${c.id}" data-mes="${k}" aria-label="${c.pago?'Desmarcar pago':'Marcar como pago'}">${c.pago?ic('check',16):''}</button><div class="grow" style="min-width:0;cursor:pointer" data-a="${c.ed}" data-id="${c.id}"><div class="t">${esc(c.t)}</div><div class="s">${esc(c.s)}${c.pago?' · pago':''}</div></div><span class="val">${brl(c.v)}</span><button class="icon-btn fin-lapis" data-a="${c.ed}" data-id="${c.id}" aria-label="Editar">${ic('edit',16)}</button></div>`).join('')
      :`<p class="small muted" style="margin:0">Nenhuma conta neste mês. Cadastre suas contas fixas (aluguel, internet, celular…), as despesas e o imposto para ver quanto sobra de verdade.</p>`}
    ${cfg.impModo==='nenhum'?`<div class="note sea" style="margin:10px 0 0">${ic('alert',18)}<div>Imposto ainda não configurado. Toque em <b>Impostos</b> para colocar o valor do DAS (MEI) ou uma porcentagem.</div></div>`:''}</div>
-  ${r.outras.length?`<div class="card"><h3>${ic('download',17)} Outras entradas</h3>${r.outras.map(x=>`<div class="fin-conta" data-a="formFinEnt" data-id="${x.id}"><div class="grow"><div class="t">${esc(x.nome)}</div><div class="s">${fmtDate(x.data)}</div></div><span class="val" style="color:var(--ok)">${brl(num(x.valor))}</span></div>`).join('')}</div>`:''}
+  ${r.outras.length?`<div class="card"><h3>${ic('download',17)} Outras entradas</h3>${r.outras.map(x=>`<div class="fin-conta" data-a="formFinEnt" data-id="${x.id}" style="cursor:pointer"><div class="grow"><div class="t">${esc(x.nome)}</div><div class="s">${fmtDate(x.data)}</div></div><span class="val" style="color:var(--ok)">${brl(num(x.valor))}</span><span class="fin-lapis">${ic('edit',16)}</span></div>`).join('')}</div>`:''}
   <button class="btn block" style="margin-top:4px" data-a="receb" data-v="calendario">${ic('clock',15)} Ver as parcelas de cada mês</button>
   <p class="tiny muted" style="margin:10px 2px 0">Entradas: parcelas recebidas no mês (pela data do pagamento) e em aberto (pela data de vencimento), mais as outras entradas. Custo dos produtos: preço de consultora dos itens vendidos no mês (por isso não precisa lançar o pedido de produtos como despesa). Atualiza sozinho com cada venda, pagamento ou conta.</p>`;
+}
+/* toque numa linha de Entradas/Saídas: mostra tudo o que forma aquele valor e deixa corrigir cada item */
+function finDetalhe(tipo,k){
+  if(tipo==='imposto')return formFinImposto();
+  const r=finMes(k),mn=mesNome(k).toLowerCase();
+  const it=(a,id,t,s,v,cor)=>`<div class="fin-conta" data-a="${a}" data-id="${id}" data-mes="${k}" style="cursor:pointer"><div class="grow" style="min-width:0"><div class="t">${esc(t)}</div><div class="s">${s}</div></div><span class="val" ${cor?`style="color:var(--${cor})"`:''}>${brl(v)}</span><span class="fin-lapis">${ic(a==='finVenda'?'chev':'edit',16)}</span></div>`;
+  const vazio=t=>`<p class="small muted" style="margin:0">${t}</p>`;
+  const add=(a,t)=>`<button type="button" class="btn block" style="margin-top:12px" data-a="finDetNovo" data-f="${a}" data-mes="${k}">${ic('plus',16)} ${t}</button>`;
+  let tit='',intro='',corpo='',tot=0;
+  if(tipo==='custo'){
+    const L=r.vendas.flatMap(v=>(v.itens||[]).map((i,ix)=>({v,i,ix}))).filter(x=>num(x.i.qtd)>0);tot=r.custo;tit='Custo dos produtos';
+    intro=`Preço de consultora dos produtos vendidos em ${mn}. Toque num produto para corrigir quanto você pagou por ele.`;
+    corpo=L.length?L.map(({v,i,ix})=>it('finCusto',v.id+'|'+ix,i.nome||'Produto',`${esc(v.clienteNome||'Venda avulsa')} · ${fmtDate(v.data)} · ${nf(num(i.qtd))} × ${brl(custoItem(i))}${custoItem(i)?'':' · <b style="color:var(--coral)">sem custo</b>'}`,num(i.qtd)*custoItem(i))).join(''):vazio(`Nenhuma venda em ${mn}.`);
+  }else if(tipo==='fixas'){
+    tot=r.fixasV;tit='Contas fixas';intro=`Contas que se repetem todo mês e entram em ${mn}. Toque numa para mudar o valor, o dia ou excluir.`;
+    corpo=(r.fixas.length?r.fixas.map(x=>it('formFinFixa',x.id,x.nome,`${x.categoria?esc(x.categoria)+' · ':''}${x.dia?'vence dia '+x.dia:'todo mês'}${(x.pagos||{})[k]?' · pago':''}`,num(x.valor))).join(''):vazio('Nenhuma conta fixa ainda.'))+add('formFinFixa','Nova conta fixa');
+  }else if(tipo==='desp'){
+    tot=r.despV;tit='Despesas';intro=`Gastos lançados em ${mn}. Toque num para corrigir o nome, o valor, a data ou excluir.`;
+    corpo=(r.desp.length?r.desp.map(x=>it('formFinDesp',x.id,x.nome,`${fmtDate(x.data)}${x.categoria?' · '+esc(x.categoria):''}${x.pago?' · pago':' · a pagar'}`,num(x.valor))).join(''):vazio(`Nenhuma despesa em ${mn}.`))+add('formFinDesp','Nova despesa');
+  }else if(tipo==='outras'){
+    tot=r.outrasV;tit='Outras entradas';intro=`Dinheiro de ${mn} que não veio de uma venda do app (bônus, comissão…). Toque numa para corrigir ou excluir.`;
+    corpo=(r.outras.length?r.outras.map(x=>it('formFinEnt',x.id,x.nome,fmtDate(x.data),num(x.valor),'ok')).join(''):vazio(`Nenhuma outra entrada em ${mn}.`))+add('formFinEnt','Nova entrada');
+  }else{
+    const {por}=recebItens(),L=(por[k]||[]).filter(x=>x.c===tipo);tot=somaC(L);tit={rec:'Recebido',arec:'A receber',atr:'Atrasado'}[tipo]||'Entradas';
+    intro=`Parcelas de vendas ${tipo==='rec'?`pagas em ${mn}`:tipo==='atr'?`que venceram em ${mn} e não foram pagas`:`que vencem em ${mn}`}. Para corrigir, toque e abra a venda: lá dá para editar a venda, marcar ou desfazer o pagamento.`;
+    corpo=L.length?L.map(x=>{const n=(x.v.parcelas||[]).length;return it('finVenda',x.v.id,x.v.clienteNome||'Venda avulsa',`${fmtDate(x.dt)}${n>1?` · parcela ${x.i+1} de ${n}`:''}${x.v.pagamento?' · '+esc(x.v.pagamento):''}`,num(x.p.valor),'ok')}).join(''):vazio('Nada aqui neste mês.');
+  }
+  openSheet(`${tit} · ${mesNome(k)}`,`<p class="small muted" style="margin-top:0">${intro}</p><div class="fin-ln" style="border:0;padding:0 0 6px"><span>Total</span><b>${brl(tot)}</b></div>${corpo}`,{noFooter:true});
+}
+function formFinCusto(vid,ix){
+  const v=get('vendas',vid),i=v&&(v.itens||[])[ix];if(!i)return toast('Não achei esta venda.');const p=i.produtoId?get('produtos',i.produtoId):null;
+  openSheet('Custo do produto',`<p class="small muted" style="margin-top:0"><b>${esc(i.nome||'Produto')}</b> · venda de ${fmtDate(v.data)} para ${esc(v.clienteNome||'venda avulsa')} · ${nf(num(i.qtd))} × ${brl(num(i.preco))}</p>
+   ${F('custo','Quanto você pagou por unidade (R$)',num(custoItem(i)).toFixed(2).replace('.',','),{im:'decimal',req:1})}
+   ${p?F('prod','Usar esse custo também no cadastro do produto (para as próximas vendas)',false,{type:'check'}):''}
+   <p class="tiny muted">Muda só o custo desta venda${p?', a não ser que você marque a opção acima':''}. O preço que a cliente pagou não muda.</p>
+   <button type="button" class="link" data-a="finVenda" data-id="${v.id}">Abrir a venda</button>`,
+   {onSubmit:x=>{if(!String(x.custo||'').trim()||!(num(x.custo)>=0))return toast('Coloque o custo por unidade.');const c=round2(num(x.custo));
+     Store.put('vendas',{...v,itens:v.itens.map((y,j)=>j===ix?{...y,custo:c,custoFixo:true}:y),editadoEm:Date.now()});
+     if(p&&x.prod)Store.put('produtos',{...p,custo:c});closeSheet();toast('Custo salvo ✓');render()}});
 }
 const nfK=v=>v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+'k':String(Math.round(v));
 function formFinFixa(id){
@@ -2500,14 +2542,14 @@ function editarVenda(id){
    {submit:'Sim, editar a venda',onSubmit:()=>{
      const ps=v.parcelas||[];
      S.draft=newDraft({editId:v.id,clienteId:v.clienteId||'',clienteNome:v.clienteNome||'',data:v.data,
-       itens:(v.itens||[]).map(i=>({produtoId:i.produtoId||'',nome:i.nome,qtd:vIn(num(i.qtd)),preco:vIn(num(i.preco)),custo:i.custo})),
+       itens:(v.itens||[]).map(i=>({produtoId:i.produtoId||'',nome:i.nome,qtd:vIn(num(i.qtd)),preco:vIn(num(i.preco)),custo:i.custo,custoFixo:i.custoFixo})),
        desconto:num(v.desconto)?vIn(num(v.desconto)):'',pagamento:v.pagamento||'Pix',nParcelas:String(Math.max(1,ps.length)),
        primeiroVenc:(ps[0]&&ps[0].venc)||v.data,intervalo:intervaloDe(ps),recebida:!!(ps[0]&&ps[0].pagoEm),obs:v.obs||''});
      closeSheet();go('novaVenda')}});
 }
 function salvarEdicaoVenda(d,total){
   const v=get('vendas',d.editId);if(!v){S.draft=null;return toast('Essa venda não existe mais.')}
-  const itens=d.itens.filter(i=>num(i.qtd)>0).map(i=>{const p=get('produtos',i.produtoId);return{produtoId:i.produtoId||'',nome:i.nome,qtd:num(i.qtd),preco:num(i.preco),precoSugerido:p?p.precoSugerido||0:0,custo:p?num(p.custo):num(i.custo)}});
+  const itens=d.itens.filter(i=>num(i.qtd)>0).map(i=>{const p=get('produtos',i.produtoId);return{produtoId:i.produtoId||'',nome:i.nome,qtd:num(i.qtd),preco:num(i.preco),precoSugerido:p?p.precoSugerido||0:0,custo:i.custoFixo?num(i.custo):p?num(p.custo):num(i.custo),...(i.custoFixo?{custoFixo:true}:{})}});
   // estoque: devolve o que saiu na versão antiga e tira o da nova
   const mov={};(v.itens||[]).forEach(i=>{if(i.produtoId)mov[i.produtoId]=(mov[i.produtoId]||0)+num(i.qtd)});itens.forEach(i=>{if(i.produtoId)mov[i.produtoId]=(mov[i.produtoId]||0)-i.qtd});
   Object.entries(mov).forEach(([pid,dq])=>{const p=get('produtos',pid);if(p&&p.controlaEstoque&&dq)Store.put('produtos',{...p,estoque:round2(num(p.estoque)+dq)})});
@@ -2669,6 +2711,10 @@ const A={
   finPagaFixa:el=>{const c=get('financas',el.dataset.id);if(!c)return;const p={...(c.pagos||{})};if(p[el.dataset.mes])delete p[el.dataset.mes];else p[el.dataset.mes]=today();Store.put('financas',{...c,pagos:p});render()},
   finPagaDesp:el=>{const c=get('financas',el.dataset.id);if(!c)return;Store.put('financas',{...c,pago:!c.pago});render()},
   finPagaImp:el=>{const c=finCfg(),p={...(c.impPagos||{})};if(p[el.dataset.mes])delete p[el.dataset.mes];else p[el.dataset.mes]=today();Store.setConfig({fin:{...c,impPagos:p}});render()},
+  finDet:el=>finDetalhe(el.dataset.v,el.dataset.mes),
+  finCusto:el=>{const [vid,ix]=el.dataset.id.split('|');closeSheet();setTimeout(()=>formFinCusto(vid,+ix),200)},
+  finVenda:el=>{closeSheet();go('venda',{id:el.dataset.id})},
+  finDetNovo:el=>{const f=el.dataset.f,k=el.dataset.mes;closeSheet();setTimeout(()=>f==='formFinFixa'?formFinFixa(''):f==='formFinEnt'?formFinEnt('',k):formFinDesp('',k),200)},
   finExcluir:el=>{const id=el.dataset.id;closeSheet();setTimeout(()=>confirmSheet('Excluir este lançamento do controle financeiro?',()=>{Store.del('financas',id);toast('Excluído');render()}),250)},
   recebIr:el=>{const k=el.dataset.v;if(S.route==='receb'){const e=document.getElementById('mm-'+k);if(e){window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-120,behavior:'smooth'});return}}go('receb',{tipo:'calendario',ir:k})},
   recebBaixar:()=>{const {por}=recebItens(),ms=recebMeses(),rows=[];
