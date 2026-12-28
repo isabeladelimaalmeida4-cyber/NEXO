@@ -138,12 +138,13 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .cob-tabs{display:flex;align-items:center;gap:8px;margin-top:12px}.cob-tabs .scrollx{flex:1;min-width:0}
 .funil-btn{position:relative;flex:0 0 auto;width:42px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--deep);display:grid;place-items:center;cursor:pointer}
 .funil-btn i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--coral);color:#fff;font:800 11px/18px Inter,system-ui,sans-serif;font-style:normal;text-align:center}
-.funil-passos{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 8px}
-.funil-passos .fp{position:relative;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:10px 4px 8px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;text-decoration:none;color:var(--ink)}
-.funil-passos .fp b{font-size:20px;line-height:1;color:var(--c)}.funil-passos .fp span{font-size:11.5px;font-weight:800;line-height:1.15}.funil-passos .fp small{font-size:10.5px;color:var(--muted);font-weight:700}
-.funil-et{margin:12px 0 4px}.funil-et .fh{display:flex;align-items:baseline;gap:8px;padding:6px 2px;border-bottom:2px solid var(--c);margin-bottom:8px}
-.funil-et .fh b{font-family:Fraunces,Georgia,serif;font-size:18px;color:var(--c)}.funil-et .fh span{flex:1;font-size:12.5px;color:var(--muted);font-weight:700}.funil-et .fh em{font-style:normal;font-weight:800;background:var(--c);color:#fff;border-radius:10px;padding:1px 9px;font-size:13px}
-.item.fi{border-left:4px solid var(--c)}.item.fi.env{opacity:.72}.fok{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:var(--ok)}
+.funil-abas{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);margin:2px 0 12px}
+.funil-abas .fa{font:inherit;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink-2);padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;text-align:center}
+.funil-abas .fa:first-child{border-left:0}.funil-abas .fa span{font-size:12px;font-weight:700;line-height:1.15}.funil-abas .fa b{font-size:17px;color:var(--ink)}
+.funil-abas .fa.on{background:var(--deep);color:#fff}.funil-abas .fa.on b{color:#fff}
+.funil-res{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:2px 2px 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.funil-res b{display:block;font-size:17px;color:var(--ink)}.funil-res span{font-size:12.5px;color:var(--muted);font-weight:600}.funil-res .r{text-align:right}
+.item.fenv{opacity:.65}.fok{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:var(--muted)}
 .cob-p{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}.cob-p .btn{flex:none}
 .item .cob-p+.nota-cob{margin:0 0 6px}
 .pagos{background:var(--sand);border-radius:14px;padding:10px 12px;margin:0 0 12px}.pagos>label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
@@ -437,7 +438,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261228222836';
+const APP_VER='20261228223112';
 /* ============ ícones ============ */
 const P={
 funil:'<path d="M3 4.5h18l-7 8.2V19l-4 1.8v-8.1z"/>',
@@ -1977,17 +1978,20 @@ function funilMsg(f,c,ps){
   return txt}
 function viewFunil(all,t){
   const it=funilItens(all,t);
-  const passos=`<div class="funil-passos">${FUNIL.map(f=>{const g=it.filter(x=>x.f===f),pend=g.filter(x=>!x.enviado).length;return`<button type="button" class="fp" style="--c:${f.cor}" data-a="funilIr" data-v="${f.k}"><b>${pend}</b><span>${f.l}</span>${g.length?`<small>${g.length-pend}/${g.length} enviado${g.length-pend===1?'':'s'}</small>`:'<small>—</small>'}</button>`}).join('')}</div>`;
-  return`${passos}<div class="row" style="justify-content:space-between;margin:2px 2px 8px"><span class="tiny muted">Uma mensagem por cliente em cada etapa. Ao enviar, fica marcado.</span><button type="button" class="link" data-a="funilEditar">Editar mensagens</button></div>
-  ${FUNIL.map(f=>{const g=it.filter(x=>x.f===f).sort((a,b)=>(a.enviado?1:0)-(b.enviado?1:0));
-    return`<div class="funil-et" id="fn-${f.k}" style="--c:${f.cor}"><div class="fh"><b>${f.l}</b><span>${f.s}</span><em>${g.length}</em></div>
-    ${g.length?g.map(x=>{const c=x.c,ids=x.ps.map(y=>y.v.id+':'+y.i).join(',');
-      return`<div class="item fi ${x.enviado?'env':''}"><div class="hd" ${c?`data-a="funilGo" data-r="cliente" data-id="${c.id}"`:`data-a="funilGo" data-r="venda" data-id="${x.ps[0].v.id}"`}><div class="grow"><div class="t">${esc(x.ps[0].v.clienteNome||'Venda avulsa')}</div>
+  let sel=S.ui.funilEt;if(!FUNIL.some(f=>f.k===sel)){const p=FUNIL.find(f=>it.some(x=>x.f===f&&!x.enviado));sel=(p||FUNIL[0]).k}
+  const f=FUNIL.find(x=>x.k===sel),g=it.filter(x=>x.f===f).sort((a,b)=>(a.enviado?1:0)-(b.enviado?1:0)||(b.tot-a.tot));
+  const pend=g.filter(x=>!x.enviado);
+  const abas=`<div class="funil-abas">${FUNIL.map(e=>{const n=it.filter(x=>x.f===e&&!x.enviado).length;return`<button type="button" class="fa ${e.k===sel?'on':''}" data-a="funilEt" data-v="${e.k}"><span>${e.l}</span><b>${n}</b></button>`}).join('')}</div>`;
+  const resumo=`<div class="funil-res"><div><b>${f.l}</b><span>${f.s}</span></div><div class="r"><b>${brl(sum(pend,x=>x.tot))}</b><span>${pend.length} a enviar · ${g.length-pend.length} enviado${g.length-pend.length===1?'':'s'}</span></div></div>`;
+  const lista=g.length?`<div class="list">${g.map(x=>{const c=x.c,ids=x.ps.map(y=>y.v.id+':'+y.i).join(',');
+      return`<div class="item ${x.enviado?'fenv':''}"><div class="hd" ${c?`data-a="funilGo" data-r="cliente" data-id="${c.id}"`:`data-a="funilGo" data-r="venda" data-id="${x.ps[0].v.id}"`}><div class="grow"><div class="t">${esc(x.ps[0].v.clienteNome||'Venda avulsa')}</div>
         <div class="s">${x.ps.map(y=>`${brl(y.p.valor)} · ${y.p.venc<t?'venceu':'vence'} ${fmtShort(y.p.venc)}`).join(' · ')}</div></div><div class="amt">${brl(x.tot)}</div></div>
         ${x.ps.map(y=>notaLinha(y.v,y.i)).join('')}
         <div class="acts">${x.enviado?`<span class="fok">${ic('check',14)} Enviado ${fmtShort(x.enviado)}</span>`:''}
-          ${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,funilMsg(f,c,x.ps)))}" target="_blank" rel="noopener" data-a="funilEnviado" data-id="${f.k}|${ids}">${ic('wa',15)} ${x.enviado?'Enviar de novo':'Enviar mensagem'}</a>`:`<span class="tiny muted">${c?'Sem telefone no cadastro.':'Venda sem cliente.'}</span>`}
-          ${x.enviado?'':`<button type="button" class="btn sm ghost" data-a="funilEnviado" data-id="${f.k}|${ids}">Marcar enviado</button>`}</div></div>`}).join(''):`<div class="tiny muted" style="padding:6px 2px 12px">Ninguém nesta etapa hoje.</div>`}</div>`}).join('')}`;
+          ${c&&c.telefone?`<a class="btn sm ${x.enviado?'':'wa'}" href="${esc(waLink(c.telefone,funilMsg(f,c,x.ps)))}" target="_blank" rel="noopener" data-a="funilEnviado" data-id="${f.k}|${ids}">${ic('wa',15)} ${x.enviado?'Enviar de novo':'Enviar mensagem'}</a>`:`<span class="tiny muted">${c?'Sem telefone no cadastro.':'Venda sem cliente.'}</span>`}
+          ${x.enviado?'':`<button type="button" class="btn sm ghost" data-a="funilEnviado" data-id="${f.k}|${ids}">Marcar enviado</button>`}</div></div>`}).join('')}</div>`
+    :`<div class="empty">Ninguém em “${f.l}” hoje.</div>`;
+  return`${abas}${resumo}${lista}<div class="row" style="justify-content:space-between;margin:12px 2px 0"><span class="tiny muted">Uma mensagem por cliente em cada etapa.</span><button type="button" class="link" data-a="funilEditar">Editar mensagens</button></div>`;
 }
 function abrirFunil(){S._funilAberto=true;openSheet('Funil de cobrança',viewFunil(allParcelas(),today()),{noFooter:true})}
 function funilEditar(){
@@ -2852,6 +2856,7 @@ const A={
   funilGo:el=>{S._funilAberto=false;closeSheet();go(el.dataset.r,{id:el.dataset.id})},
   funilEditar:()=>funilEditar(),
   funilPadrao:()=>{Store.setConfig({funilMsgs:{}});toast('Mensagens padrão de volta');render();abrirFunil()},
+  funilEt:el=>{S.ui.funilEt=el.dataset.v;const b=$('#sheet .sheet-b');if(b){b.innerHTML=viewFunil(allParcelas(),today());b.scrollTop=0}},
   funilIr:el=>{const e=document.getElementById('fn-'+el.dataset.v);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
   notaCob:el=>formNotaCob(el.dataset.id,+el.dataset.i),
   notaDel:el=>{const v=get('vendas',el.dataset.id);if(!v)return;Store.put('vendas',{...v,notasCob:(v.notasCob||[]).filter(n=>n.id!==el.dataset.n)});const row=el.closest('.nh');if(row)row.remove();toast('Nota apagada');render()},
