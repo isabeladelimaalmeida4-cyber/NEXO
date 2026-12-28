@@ -126,6 +126,9 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .fin-mic.on{background:#b2412a}.fin-mic.on .bola{animation:pulsoMic 1.2s ease-in-out infinite}
 @keyframes pulsoMic{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}50%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){.fin-mic.on .bola{animation:none}}
+.pagos{background:var(--sand);border-radius:14px;padding:10px 12px;margin:0 0 12px}.pagos>label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.pagos .pg{display:grid;grid-template-columns:1.3fr 1fr 36px;gap:8px;align-items:center;margin-bottom:8px}.pagos .pg .inp{margin:0;background:var(--card)}
+.pagos .x{border:0;background:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted);cursor:pointer}
 .parc-datas{display:grid;gap:8px;margin:0 0 10px}.parc-datas .pd{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:center;background:var(--sand);border-radius:12px;padding:8px 10px}
 .parc-datas .pd span{display:flex;flex-direction:column}.parc-datas .pd small{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}.parc-datas .pd .inp{margin:0;background:var(--card)}
 .fin-colar textarea{min-height:56px;resize:vertical}.fin-colar-b{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;margin-top:8px}.fin-colar-b .btn{justify-content:center}
@@ -414,7 +417,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261227210644';
+const APP_VER='20261228121044';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1254,7 +1257,7 @@ function viewVenda(){
   <div class="card mt0" style="margin-top:4px">
     <div class="row" style="justify-content:space-between"><span class="eyebrow">Venda #${v.numero} · ${fmtDate(v.data)}</span><span class="pill ${ST_V[st][1]}">${ST_V[st][0]}</span></div>
     <h2 style="font-size:28px;margin:6px 0 2px" class="mono">${brl(v.total)}</h2>
-    <div class="small muted">${esc(v.pagamento||'')}${(v.parcelas||[]).length>1?((v.parcelas[0]||{}).entrada?` · entrada ${brl(num(v.parcelas[0].valor))} + ${v.parcelas.length-1}x`:` · ${(v.parcelas||[]).length}x`):''}${v.editadoEm?` · alterada em ${fmtDate(new Date(v.editadoEm).toISOString().slice(0,10))}`:''}</div>
+    <div class="small muted">${esc(v.pagamento||'')}${(v.parcelas||[]).length>1?(v.parcelas.some(ehPre)?` · ${v.parcelas.filter(ehPre).length>1?'pago picado':'entrada'} ${brl(sum(v.parcelas.filter(ehPre),p=>num(p.valor)))}${v.parcelas.some(p=>!ehPre(p))?` + ${v.parcelas.filter(p=>!ehPre(p)).length}x`:''}`:` · ${(v.parcelas||[]).length}x`):''}${v.editadoEm?` · alterada em ${fmtDate(new Date(v.editadoEm).toISOString().slice(0,10))}`:''}</div>
     <button class="btn pri block" style="margin-top:12px" data-a="editVenda" data-id="${v.id}">${ic('edit',17)} Alterar dados da venda</button>
     ${cl?`<button class="item" style="margin-top:12px;width:100%;text-align:left" data-a="go" data-r="cliente" data-id="${cl.id}"><div class="hd">${avCli(cl)}<div class="grow"><div class="t">${esc(cl.nome)}</div><div class="s">${esc(cl.categoria||'Cliente')} · ver histórico</div></div></div></button>`:`<p class="small muted">${esc(v.clienteNome||'Venda sem cliente')}</p>`}
   </div>
@@ -1288,12 +1291,20 @@ function comprovante(v){
 function newDraft(extra={}){return{clienteId:'',clienteNome:'',data:today(),itens:[],desconto:'',entrada:'',pagamento:'Pix',nParcelas:'1',primeiroVenc:today(),intervalo:'mensal',recebida:true,obs:'',...extra}}
 function draftTotals(d){const sub=sum(d.itens,i=>num(i.qtd)*num(i.preco));const total=Math.max(0,round2(sub-num(d.desconto)));return{sub,total}}
 /* entrada: valor pago no dia da venda; é abatido do total e o restante é dividido nas parcelas */
-const entradaDe=(d,total)=>{const e=round2(num(d.entrada));return e>0&&e<total?e:0};
-const parcCurta=(v,i)=>{const ps=v.parcelas||[];if(ps[i]&&ps[i].entrada)return'Entrada';const temE=ps[0]&&ps[0].entrada;return`${temE?i:i+1}/${temE?ps.length-1:ps.length}`};
-const parcLabel=(v,i)=>{const ps=v.parcelas||[];if(ps[i]&&ps[i].entrada)return'entrada';const temE=ps[0]&&ps[0].entrada,n=temE?ps.length-1:ps.length;return n>1?`parcela ${temE?i:i+1} de ${n}`:temE?'restante':''};
+/* pagos antes das parcelas: uma entrada só (campo Entrada) ou vários pagamentos picados com data e valor (lista d.pagos) */
+const pagosAtivos=d=>Array.isArray(d.pagos)&&d.pagos.length>0;
+function pagosDe(d,total){
+  if(pagosAtivos(d)){const l=d.pagos.filter(x=>num(x.valor)>0&&x.data).map(x=>({data:x.data,valor:round2(num(x.valor))}));return sum(l,x=>x.valor)<=total+0.004?l:[]}
+  const e=round2(num(d.entrada));return e>0&&e<total?[{data:d.data||today(),valor:e}]:[]}
+const entradaDe=(d,total)=>round2(sum(pagosDe(d,total),x=>x.valor));
+const ehPre=p=>p&&(p.entrada||p.picado);
+const parcNum=(ps,i)=>{const reg=ps.map((p,j)=>ehPre(p)?-1:j).filter(j=>j>=0);return{k:reg.indexOf(i)+1,n:reg.length}};
+const parcCurta=(v,i)=>{const ps=v.parcelas||[],p=ps[i];if(p&&p.picado)return'Parte paga';if(p&&p.entrada)return ps.filter(q=>q.entrada).length>1?'Pago '+fmtShort(p.pagoEm||p.venc):'Entrada';const{k,n}=parcNum(ps,i);return n===1&&ps.some(ehPre)?'Restante':`${k}/${n}`};
+const parcLabel=(v,i)=>{const ps=v.parcelas||[],p=ps[i];if(p&&(p.entrada||p.picado))return parcCurta(v,i).toLowerCase();const{k,n}=parcNum(ps,i),temPre=ps.some(ehPre);return n>1?`parcela ${k} de ${n}`:temPre?'restante':''};
 function geraParcelas(d,total){
-  const ent=entradaDe(d,total),out=[];
-  if(ent){const dt=d.data||today();out.push({valor:ent,venc:dt,pagoEm:dt<=today()?dt:today(),entrada:true});total=round2(total-ent)}
+  const pre=pagosDe(d,total),out=[];
+  pre.forEach(x=>out.push({valor:x.valor,venc:x.data,pagoEm:x.data<=today()?x.data:today(),entrada:true}));
+  total=round2(total-sum(pre,x=>x.valor));if(pre.length&&total<=0.004)return out;
   const n=Math.max(1,Math.min(48,parseInt(d.nParcelas)||1));const base=Math.floor(total/n*100)/100;
   for(let i=0;i<n;i++){const valor=i===n-1?round2(total-base*(n-1)):base;const venc=d.intervalo==='livre'?((d.datas||[])[i]||addMonths((d.datas||[])[0]||d.primeiroVenc||d.data,i)):d.intervalo==='mensal'?addMonths(d.primeiroVenc||d.data,i):addDays(d.primeiroVenc||d.data,i*(parseInt(d.intervalo)||30));out.push({valor,venc,pagoEm:(i===0&&d.recebida)?(d.primeiroVenc<=today()?d.primeiroVenc:today()):null})}
   return out;
@@ -1324,18 +1335,23 @@ function viewNovaVenda(){
   <div class="card"><h3>Pagamento</h3>
     <div class="grid2"><div class="field"><label for="dDesc">Desconto (R$)</label><input class="inp" id="dDesc" inputmode="decimal" data-d="desconto" value="${esc(vIn(d.desconto))}" placeholder="0,00"></div>
     ${num(d.desconto)>0?`<div class="tiny" style="grid-column:1/-1;color:var(--gold);font-weight:700;margin:-6px 0 10px">⚠ Desconto deixa a venda abaixo do catálogo (cláusula 26 do contrato).</div>`:''}
-    <div class="field"><label for="dEnt">Entrada (R$)</label><input class="inp" id="dEnt" inputmode="decimal" data-d="entrada" value="${esc(vIn(d.entrada))}" placeholder="0,00 — sem entrada"></div>
+    ${pagosAtivos(d)?(()=>{const pg=round2(sum(d.pagos,x=>num(x.valor))),falta=round2(total-pg);return`<div class="pagos" style="grid-column:1/-1"><label>Pagamentos já recebidos (picados)</label>
+      ${d.pagos.map((x,i)=>`<div class="pg"><input class="inp" type="date" aria-label="Data do ${i+1}º pagamento" data-d="pagos.${i}.data" value="${esc(x.data||'')}"><input class="inp" inputmode="decimal" aria-label="Valor do ${i+1}º pagamento" data-d="pagos.${i}.valor" value="${esc(vIn(x.valor))}" placeholder="R$ 0,00"><button type="button" class="x" data-a="pagoDel" data-i="${i}" aria-label="Tirar este pagamento">${ic('x',16)}</button></div>`).join('')}
+      <button type="button" class="btn sm" data-a="pagoAdd">${ic('plus',15)} Adicionar pagamento</button>
+      <div class="tiny" style="margin-top:6px;font-weight:700;color:${falta<-0.004?'var(--coral)':'var(--ok)'}">${falta<-0.004?`Os pagamentos passam do total da venda em ${brl(-falta)}.`:falta<=0.004?`Pago tudo: ${brl(pg)} em ${d.pagos.length} vez${d.pagos.length>1?'es':''}.`:`Pago ${brl(pg)} · faltam ${brl(falta)} para parcelar`}</div></div>`})()
+    :`<div class="field"><label for="dEnt">Entrada (R$)</label><input class="inp" id="dEnt" inputmode="decimal" data-d="entrada" value="${esc(vIn(d.entrada))}" placeholder="0,00 — sem entrada"></div>
     ${num(d.entrada)>0?`<div class="tiny" style="grid-column:1/-1;margin:-6px 0 10px;font-weight:700;color:${num(d.entrada)>=total?'var(--coral)':'var(--ok)'}">${num(d.entrada)>=total?'A entrada precisa ser menor que o total da venda. Se pagou tudo, deixe a entrada vazia e marque "Pagamento já recebido".':`Entrada de ${brl(num(d.entrada))} recebida no dia da venda · faltam ${brl(total-num(d.entrada))} para parcelar`}</div>`:''}
+    <button type="button" class="link" style="grid-column:1/-1;justify-self:start;margin:-4px 0 10px" data-a="pagoAdd">+ Pagou picado? Lançar cada pagamento com data e valor</button>`}
     <div class="field"><label for="dPag">Forma</label><select class="inp" id="dPag" data-d="pagamento">${PAGTOS.map(x=>`<option ${d.pagamento===x?'selected':''}>${x}</option>`).join('')}</select></div>
-    <div class="field"><label for="dN">${entradaDe(d,total)?'Parcelas do restante':'Parcelas'}</label><select class="inp" id="dN" data-d="nParcelas">${Array.from({length:24},(_,i)=>`<option value="${i+1}" ${String(i+1)===String(d.nParcelas)?'selected':''}>${i+1}x${total>0?' de '+brl((total-entradaDe(d,total))/(i+1)):''}</option>`).join('')}</select></div>
-    ${d.intervalo==='livre'&&parseInt(d.nParcelas)>1?'':`<div class="field"><label for="dV">1º vencimento</label><input class="inp" type="date" id="dV" data-d="primeiroVenc" value="${esc(d.primeiroVenc)}"></div>`}</div>
-    ${parseInt(d.nParcelas)>1?`<div class="field"><label for="dI">Datas das parcelas</label><select class="inp" id="dI" data-d="intervalo"><option value="mensal">Todo mês no mesmo dia</option>${['7','15','30'].map(x=>`<option value="${x}" ${d.intervalo===x?'selected':''}>A cada ${x} dias</option>`).join('')}<option value="livre" ${d.intervalo==='livre'?'selected':''}>Escolher a data de cada parcela</option></select></div>`:''}
+    ${pagosAtivos(d)&&total-entradaDe(d,total)<=0.004?'</div>':`<div class="field"><label for="dN">${entradaDe(d,total)?'Parcelas do restante':'Parcelas'}</label><select class="inp" id="dN" data-d="nParcelas">${Array.from({length:24},(_,i)=>`<option value="${i+1}" ${String(i+1)===String(d.nParcelas)?'selected':''}>${i+1}x${total>0?' de '+brl((total-entradaDe(d,total))/(i+1)):''}</option>`).join('')}</select></div>
+    ${d.intervalo==='livre'&&parseInt(d.nParcelas)>1?'':`<div class="field"><label for="dV">1º vencimento</label><input class="inp" type="date" id="dV" data-d="primeiroVenc" value="${esc(d.primeiroVenc)}"></div>`}</div>`}
+    ${pagosAtivos(d)&&total-entradaDe(d,total)<=0.004?'':`${parseInt(d.nParcelas)>1?`<div class="field"><label for="dI">Datas das parcelas</label><select class="inp" id="dI" data-d="intervalo"><option value="mensal">Todo mês no mesmo dia</option>${['7','15','30'].map(x=>`<option value="${x}" ${d.intervalo===x?'selected':''}>A cada ${x} dias</option>`).join('')}<option value="livre" ${d.intervalo==='livre'?'selected':''}>Escolher a data de cada parcela</option></select></div>`:''}
     ${parseInt(d.nParcelas)>1&&d.intervalo==='livre'?`<div class="parc-datas">${parc.filter(p=>!p.entrada).map((p,i)=>`<div class="pd"><span><b>${i+1}ª parcela</b><small>${brl(p.valor)}</small></span><input class="inp" type="date" aria-label="Data da ${i+1}ª parcela" data-d="datas.${i}" value="${esc((d.datas||[])[i]||p.venc)}"></div>`).join('')}</div>`:''}
-    <label class="check"><input type="checkbox" data-d="recebida" ${d.recebida?'checked':''}> ${entradaDe(d,total)?(parseInt(d.nParcelas)>1?'1ª parcela (depois da entrada) já recebida':'Restante já recebido'):parseInt(d.nParcelas)>1?'1ª parcela já recebida':'Pagamento já recebido'}</label>
-    ${parc.length>1?`<div class="small muted" style="margin-top:6px">${parc.map((p,i)=>`${p.entrada?'Entrada':`${parc[0].entrada?i:i+1}ª`} ${fmtShort(p.venc)} · ${brl(p.valor)}`).join(' &nbsp;|&nbsp; ')}</div>`:''}
+    <label class="check"><input type="checkbox" data-d="recebida" ${d.recebida?'checked':''}> ${entradaDe(d,total)?(parseInt(d.nParcelas)>1?'1ª parcela (depois da entrada) já recebida':'Restante já recebido'):parseInt(d.nParcelas)>1?'1ª parcela já recebida':'Pagamento já recebido'}</label>`}
+    ${parc.length>1?`<div class="small muted" style="margin-top:6px">${parc.map((p,i)=>`${p.entrada?(parc.filter(q=>q.entrada).length>1?'Pago':'Entrada'):`${parcNum(parc,i).k}ª`} ${fmtShort(p.venc)} · ${brl(p.valor)}`).join(' &nbsp;|&nbsp; ')}</div>`:''}
     <div class="field" style="margin-top:12px"><label for="dObs">Observações</label><textarea class="inp" id="dObs" data-d="obs" placeholder="Opcional">${esc(d.obs)}</textarea></div>
   </div>
-  <div class="stickybar"><div style="flex:1"><div class="small muted">${entradaDe(d,total)?`entrada ${brl(entradaDe(d,total))} · falta ${brl(total-entradaDe(d,total))} · `:''}${d.itens.length} ite${d.itens.length===1?'m':'ns'} · lucro est. ${brl(sum(d.itens,i=>num(i.qtd)*(num(i.preco)-custoItem(i)))-num(d.desconto))}</div><div class="big">${brl(total)}</div></div><button class="btn pri" data-a="salvarVenda" ${!d.itens.length||total<=0?'disabled':''}>${ic('check',17)} ${d.editId?'Salvar alterações':'Salvar venda'}</button></div>`;
+  <div class="stickybar"><div style="flex:1"><div class="small muted">${entradaDe(d,total)?`${pagosAtivos(d)?'pago':'entrada'} ${brl(entradaDe(d,total))} · falta ${brl(total-entradaDe(d,total))} · `:''}${d.itens.length} ite${d.itens.length===1?'m':'ns'} · lucro est. ${brl(sum(d.itens,i=>num(i.qtd)*(num(i.preco)-custoItem(i)))-num(d.desconto))}</div><div class="big">${brl(total)}</div></div><button class="btn pri" data-a="salvarVenda" ${!d.itens.length||total<=0?'disabled':''}>${ic('check',17)} ${d.editId?'Salvar alterações':'Salvar venda'}</button></div>`;
 }
 
 /* ---- Clientes ---- */
@@ -2529,7 +2545,8 @@ function salvarVenda(){
   // nada de quantidade, preço ou desconto negativo (nem desconto maior que a venda)
   if(d.itens.some(i=>num(i.qtd)<0||num(i.preco)<0||num(i.qtd)>9999))return toast('Confira as quantidades e os preços: não podem ser negativos.');
   {const bruto=sum(d.itens.filter(i=>num(i.qtd)>0),i=>num(i.qtd)*num(i.preco));if(num(d.desconto)<0||num(d.desconto)>bruto)return toast('O desconto precisa ficar entre zero e o valor dos itens.')}
-  if(num(d.entrada)<0||(num(d.entrada)>0&&num(d.entrada)>=total))return toast('A entrada precisa ser menor que o total da venda.');
+  if(pagosAtivos(d)){if(d.pagos.some(x=>(num(x.valor)>0)!==!!x.data||num(x.valor)<0))return toast('Cada pagamento precisa de data e valor.');if(sum(d.pagos,x=>num(x.valor))>total+0.004)return toast('Os pagamentos passam do total da venda.')}
+  else if(num(d.entrada)<0||(num(d.entrada)>0&&num(d.entrada)>=total))return toast('A entrada precisa ser menor que o total da venda.');
   if(d.editId)return salvarEdicaoVenda(d,total);
   const numero=Math.max(0,...arr('vendas').map(v=>v.numero||0))+1;
   const itens=d.itens.filter(i=>num(i.qtd)>0).map(i=>{const p=get('produtos',i.produtoId);return{produtoId:i.produtoId||'',nome:i.nome,qtd:num(i.qtd),preco:num(i.preco),precoSugerido:p?p.precoSugerido||0:0,custo:p?num(p.custo):num(i.custo)}});
@@ -2553,10 +2570,11 @@ function editarVenda(id){
    <div class="note warn">${ic('alert',18)}<div>Ao salvar, os dados atuais desta venda serão <b>substituídos</b> pelos novos e as parcelas serão refeitas.${pagas?` Ela tem <b>${pagas} parcela${pagas>1?'s':''} já paga${pagas>1?'s':''}</b>: se você mantiver ${n} parcela${n>1?'s':''}, os pagamentos continuam marcados; se mudar o número de parcelas, eles se perdem.`:''}${S.draft&&!S.draft.editId&&S.draft.itens&&S.draft.itens.length?' Uma venda nova que você estava preenchendo e não salvou também será descartada.':''}</div></div>
    <p class="small muted mb0">Se desistir no meio, toque em Cancelar edição: a venda fica como está.</p>`,
    {submit:'Sim, editar a venda',onSubmit:()=>{
-     const ps=v.parcelas||[],pe=ps.filter(p=>!p.entrada);
+     const ps=v.parcelas||[],pe=ps.filter(p=>!ehPre(p)),pre=ps.filter(ehPre);
+     const umaEntrada=pre.length===1&&pre[0].entrada&&(pre[0].pagoEm||pre[0].venc)===v.data;
      S.draft=newDraft({editId:v.id,clienteId:v.clienteId||'',clienteNome:v.clienteNome||'',data:v.data,
        itens:(v.itens||[]).map(i=>({produtoId:i.produtoId||'',nome:i.nome,qtd:vIn(num(i.qtd)),preco:vIn(num(i.preco)),custo:i.custo,custoFixo:i.custoFixo})),
-       desconto:num(v.desconto)?vIn(num(v.desconto)):'',entrada:pe.length<ps.length?vIn(num(ps[0].valor)):'',pagamento:v.pagamento||'Pix',nParcelas:String(Math.max(1,pe.length)),
+       desconto:num(v.desconto)?vIn(num(v.desconto)):'',entrada:umaEntrada?vIn(num(pre[0].valor)):'',pagos:umaEntrada?[]:pre.map(p=>({data:p.pagoEm||p.venc,valor:vIn(num(p.valor))})),pagamento:v.pagamento||'Pix',nParcelas:String(Math.max(1,pe.length)),
        primeiroVenc:(pe[0]&&pe[0].venc)||v.data,intervalo:intervaloDe(pe),datas:pe.map(p=>p.venc),recebida:!!(pe[0]&&pe[0].pagoEm),obs:v.obs||''});
      closeSheet();go('novaVenda')}});
 }
@@ -2576,8 +2594,14 @@ function salvarEdicaoVenda(d,total){
 }
 function baixa(vid,i){
   const v=get('vendas',vid);if(!v)return;const p=v.parcelas[i];
-  openSheet('Marcar como pago',`<p class="mt0"><b>${brl(p.valor)}</b> · ${p.entrada?'entrada':'parcela '+parcCurta(v,i)} de ${esc(v.clienteNome||'venda avulsa')}</p>${F('data','Data em que recebeu',today(),{type:'date'})}<p class="small muted">Já vem com a data de hoje. Se recebeu em outro dia, é só trocar.</p>`,
-   {submit:'Confirmar pagamento',onSubmit:x=>{const ps=v.parcelas.map((q,j)=>j===i?{...q,pagoEm:x.data||today()}:{...q});Store.put('vendas',{...v,parcelas:ps});closeSheet();toast('Pagamento registrado ✓');render()}});
+  openSheet('Marcar como pago',`<p class="mt0"><b>${brl(p.valor)}</b> · ${parcLabel(v,i)||'pagamento'} de ${esc(v.clienteNome||'venda avulsa')}</p>
+   <div class="grid2">${F('data','Data em que recebeu',today(),{type:'date'})}${F('valor','Quanto recebeu (R$)',vIn(p.valor),{im:'decimal'})}</div>
+   <p class="small muted">Já vem com a data de hoje e o valor da parcela. Se pagou só uma parte (picado), coloque o valor que entrou: o que falta continua em aberto na mesma data.</p>`,
+   {submit:'Confirmar pagamento',onSubmit:x=>{const val=round2(num(x.valor)),dt=x.data||today();
+     if(!(val>0))return toast('Coloque quanto recebeu.');if(val>num(p.valor)+0.004)return toast(`O valor passa da parcela (${brl(p.valor)}). Lance o que sobrar na próxima parcela.`);
+     let ps;if(val>=num(p.valor)-0.004)ps=v.parcelas.map((q,j)=>j===i?{...q,pagoEm:dt}:{...q});
+     else ps=[...v.parcelas.slice(0,i),{valor:val,venc:dt,pagoEm:dt,picado:true},{...p,valor:round2(num(p.valor)-val)},...v.parcelas.slice(i+1)];
+     Store.put('vendas',{...v,parcelas:ps});closeSheet();toast(val>=num(p.valor)-0.004?'Pagamento registrado ✓':`Recebido ${brl(val)} ✓ · faltam ${brl(num(p.valor)-val)} nesta parcela`);render()}});
 }
 function delVenda(id){const v=get('vendas',id);confirmSheet(`Excluir a venda #${v.numero} (${brl(v.total)})? O estoque dos produtos será devolvido.`,()=>{(v.itens||[]).forEach(i=>{const p=get('produtos',i.produtoId);if(p&&p.controlaEstoque)Store.put('produtos',{...p,estoque:round2(num(p.estoque)+num(i.qtd))})});Store.del('vendas',id);toast('Venda excluída');back()})}
 
@@ -2702,6 +2726,8 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 const A={
   receb:el=>{const tipo=el.dataset.v;if(el.dataset.troca&&S.route==='receb'){S.params={tipo};render();window.scrollTo(0,0);return}go('receb',{tipo})},
   recebMes:el=>{S.params={...S.params,mes:el.dataset.v,rolar:1};render()},
+  pagoAdd:()=>{const d=S.draft;if(!pagosAtivos(d)){d.pagos=num(d.entrada)>0?[{data:d.data||today(),valor:d.entrada}]:[];d.entrada=''}d.pagos.push({data:today(),valor:''});if(d.primeiroVenc<=d.data){d.primeiroVenc=addMonths(d.data,1);d.recebida=false}render()},
+  pagoDel:el=>{const d=S.draft;d.pagos.splice(+el.dataset.i,1);render()},
   finModo:el=>{const v=el.dataset.v;if(v==='mes'){if(S.ui.finModo==='mes'){finEscolherMes();return}S.ui.finModo='mes';render();window.scrollTo(0,0);setTimeout(finEscolherMes,120);return}S.ui.finModo='ano';render();window.scrollTo(0,0)},
   finEscolher:()=>finEscolherMes(),
   finEscolheMes:el=>{if(typeof closeSheet==='function')closeSheet();S.ui.finModo='mes';S.params={...S.params,mes:el.dataset.v};render();window.scrollTo(0,0)},
@@ -2885,7 +2911,7 @@ function setDraft(path,val){const parts=path.split('.');if(parts[0]==='datas'&&!
   // datas escolhidas parcela por parcela
   if(path==='intervalo'&&val==='livre'){const dd=S.draft,{total}=draftTotals(dd);dd.datas=geraParcelas({...dd,intervalo:'mensal'},total).filter(p=>!p.entrada).map(p=>p.venc)}
   if(S.draft.intervalo==='livre'){const dd=S.draft,n=Math.max(1,parseInt(dd.nParcelas)||1);dd.datas=(dd.datas||[]).slice(0,n);while(dd.datas.length<n)dd.datas.push(addMonths(dd.datas[dd.datas.length-1]||dd.primeiroVenc||dd.data,1));if(path==='datas.0')dd.primeiroVenc=val;else dd.datas[0]=dd.datas[0]||dd.primeiroVenc}
-  if((path==='entrada'||path==='nParcelas'||path==='data')&&num(S.draft.entrada)>0&&S.draft.primeiroVenc<=S.draft.data){S.draft.primeiroVenc=addMonths(S.draft.data,1);S.draft.recebida=false}
+  if((path==='entrada'||path==='nParcelas'||path==='data'||path.startsWith('pagos'))&&(num(S.draft.entrada)>0||pagosAtivos(S.draft))&&S.draft.primeiroVenc<=S.draft.data){S.draft.primeiroVenc=addMonths(S.draft.data,1);S.draft.recebida=false}
 }
 document.addEventListener('submit',async ev=>{
   const f=ev.target;ev.preventDefault();
