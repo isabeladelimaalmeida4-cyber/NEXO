@@ -126,6 +126,13 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .fin-mic.on{background:#b2412a}.fin-mic.on .bola{animation:pulsoMic 1.2s ease-in-out infinite}
 @keyframes pulsoMic{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}50%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){.fin-mic.on .bola{animation:none}}
+.nota-cob{display:flex;align-items:flex-start;gap:6px;margin:8px 0 2px;padding:7px 10px;border-radius:10px;background:#fbf3dc;color:#6b5210;font-size:12.5px;line-height:1.35;cursor:pointer}.nota-cob svg{flex:none;margin-top:2px}.nota-cob span{flex:1;min-width:0}.nota-cob em{font-style:normal;font-weight:800;opacity:.7}
+.nota-cob i{font-style:normal;font-weight:800;white-space:nowrap;font-size:11.5px;background:#fff;border-radius:8px;padding:1px 7px}.nota-cob i.venc{color:var(--coral)}
+.item .nota-cob{margin:0 0 8px}
+.nota-tipos{display:grid;gap:6px;margin:6px 0 12px}.nota-tipos label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:700;font-size:14px;background:var(--card)}
+.nota-tipos input{width:18px;height:18px;accent-color:var(--deep)}.nota-tipos label:has(input:checked){border-color:var(--deep);background:var(--sea-bg)}
+.nota-hist{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.nota-hist .nh{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.nota-hist .x{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px}
 .pagos{background:var(--sand);border-radius:14px;padding:10px 12px;margin:0 0 12px}.pagos>label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .pagos .pg{display:grid;grid-template-columns:1.3fr 1fr 36px;gap:8px;align-items:center;margin-bottom:8px}.pagos .pg .inp{margin:0;background:var(--card)}
 .pagos .x{border:0;background:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted);cursor:pointer}
@@ -417,7 +424,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261228134713';
+const APP_VER='20261228135209';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1272,7 +1279,7 @@ function viewVenda(){
   </div>
   <div class="card"><h3>Parcelas<span class="sp"></span>${st!=='paga'?`<button class="link" data-a="baixaTudo" data-id="${v.id}">Marcar todas como pagas</button>`:''}</h3>
    ${(v.parcelas||[]).map((p,i)=>`<div class="notif"><div class="ico ${p.pagoEm?'ok':p.venc<t?'warn':'gold'}">${ic(p.pagoEm?'check':'clock',18)}</div><div class="tx"><b class="mono">${parcCurta(v,i)} · ${brl(p.valor)}</b><span>${p.pagoEm?`Recebida em ${fmtDate(p.pagoEm)}`:`Vence ${fmtDate(p.venc)}${p.venc<t?` · ${diffDays(p.venc,t)} dia(s) de atraso`:''}`}</span></div>
-     ${p.pagoEm?`<button class="btn sm ghost" data-a="estornar" data-id="${v.id}" data-i="${i}">Estornar</button>`:`<button class="btn sm sea" data-a="baixa" data-id="${v.id}" data-i="${i}">${ic('check',15)} Marcar como pago</button>`}</div>`).join('')}
+     ${p.pagoEm?`<button class="btn sm ghost" data-a="estornar" data-id="${v.id}" data-i="${i}">Estornar</button>`:`<div class="row nowrap" style="gap:6px"><button class="btn sm" data-a="notaCob" data-id="${v.id}" data-i="${i}" aria-label="Nota de cobrança">${ic('edit',15)}</button><button class="btn sm sea" data-a="baixa" data-id="${v.id}" data-i="${i}">${ic('check',15)} Marcar como pago</button></div>`}</div>${notaLinha(v,i)}`).join('')}
   </div>
   <div class="card"><h3>${ic('receipt',18)} Comprovante</h3><div class="preview" style="background:var(--sand);color:var(--ink)">${esc(comprovante(v))}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-a="copyComp" data-id="${v.id}">${ic('copy',16)} Copiar</button><a class="btn wa" href="${esc(waLink(cl?cl.telefone:'',comprovante(v)))}" target="_blank" rel="noopener">${ic('wa',16)} Enviar no WhatsApp</a></div></div>
@@ -1388,8 +1395,9 @@ function viewCliente(){
   <div class="card mt0" style="margin-top:4px"><div class="row nowrap"><label class="avfoto" title="${c.foto?'Trocar foto':'Adicionar foto'}">${avCli(c,'width:60px;height:60px;font-size:20px;border-radius:16px')}<span class="cam">${ic('camera',13)}</span><input type="file" accept="image/*" class="hide" data-fotocli="${c.id}"></label><div style="flex:1;min-width:0"><h2 style="font-size:22px">${esc(c.nome)}</h2><div class="row" style="margin-top:4px">${c.categoria?`<span class="pill sea">${esc(c.categoria)}</span>`:''}${emp?`<span class="pill">via prospecção</span>`:''}</div></div></div>
    <div class="row" style="margin-top:12px">${c.telefone?`<a class="btn wa" href="${esc(waLink(c.telefone,''))}" target="_blank" rel="noopener">${ic('wa',16)} WhatsApp</a><a class="btn" href="tel:+55${normPhone(c.telefone)}" data-a="noop">${ic('phone',16)} ${esc(fmtPhone(c.telefone))}</a>`:''}<button class="btn pri" data-a="novaVenda" data-cliente="${c.id}">${ic('plus',16)} Nova venda</button></div></div>
   <div class="grid4"><div class="stat"><div class="l">Total comprado</div><div class="v">${brl0(total)}</div></div><div class="stat"><div class="l">Compras</div><div class="v">${vs.length}</div></div><div class="stat"><div class="l">Ticket médio</div><div class="v">${brl0(vs.length?total/vs.length:0)}</div></div><div class="stat ${aberto>0?'warn':''}"><div class="l">${vencido>0?'Vencido':'Em aberto'}</div><div class="v">${brl0(vencido>0?vencido:aberto)}</div>${vencido>0&&aberto-vencido>0.004?`<div class="tiny muted">+ ${brl0(aberto-vencido)} a vencer</div>`:''}</div></div>
-  ${parcAb.length?`<div class="card"><h3>Parcelas em aberto</h3>${parcAb.map(x=>`<div class="notif"><div class="ico ${x.p.venc<t?'warn':'gold'}">${ic('clock',18)}</div><div class="tx"><b>${brl(x.p.valor)} · venda #${x.v.numero}</b><span>Vence ${fmtDate(x.p.venc)}${x.p.venc<t?' · atrasada':''}</span></div><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar pago</button></div>`).join('')}
+  ${parcAb.length?`<div class="card"><h3>Parcelas em aberto</h3>${parcAb.map(x=>`<div class="notif"><div class="ico ${x.p.venc<t?'warn':'gold'}">${ic('clock',18)}</div><div class="tx"><b>${brl(x.p.valor)} · venda #${x.v.numero}</b><span>Vence ${fmtDate(x.p.venc)}${x.p.venc<t?' · atrasada':''}</span></div><div class="row nowrap" style="gap:6px"><button class="btn sm" data-a="notaCob" data-id="${x.v.id}" data-i="${x.i}" aria-label="Nota de cobrança">${ic('edit',15)}</button><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar pago</button></div></div>${notaLinha(x.v,x.i)}`).join('')}
    ${c.telefone?`<a class="btn wa sm" style="margin-top:8px" href="${esc(waLink(c.telefone,msgCob(c,parcAb[0].p)))}" target="_blank" rel="noopener">${ic('wa',15)} Lembrar pagamento</a>`:''}</div>`:''}
+  ${(()=>{const ns=notasCliente(c);return ns.length?`<div class="card"><h3>${ic('edit',18)} Notas de cobrança</h3>${ns.map(({v,n,i})=>{const p=(v.parcelas||[])[i];return`<div class="notif" data-a="notaCob" data-id="${v.id}" data-i="${i}" style="cursor:pointer"><div class="ico ${n.tipo==='numero'||n.tipo==='sem_resposta'?'warn':n.tipo==='promessa'?'gold':''}">${ic(n.tipo==='promessa'?'clock':n.tipo==='numero'?'phone':'edit',18)}</div><div class="tx"><b>${esc(notaTxt(n))}</b><span>${fmtDate(n.em.slice(0,10))} · venda #${v.numero}${p?` · ${parcLabel(v,i)||'pagamento'} de ${brl(p.valor)}${p.pagoEm?' · já paga':''}`:''}</span></div></div>`}).join('')}</div>`:''})()}
   ${(()=>{const rc=recompras().filter(x=>x.c.id===c.id);return rc.length?`<div class="card"><h3>${ic('clock',18)} Recompra prevista</h3>${rc.map(x=>`<div class="notif"><div class="ico ok">${ic('box',18)}</div><div class="tx"><b>${esc(x.p.nome)}</b><span>Comprou em ${fmtDate(x.data)} · deve acabar por volta de ${fmtShort(x.due)}</span></div>${c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgRecompra(c,x.p,x.dias)))}" target="_blank" rel="noopener">${ic('wa',15)}</a>`:''}</div>`).join('')}</div>`:''})()}
   <div class="card"><h3>Histórico de compras</h3>${vs.length?vs.map(v=>`<div class="notif" data-a="go" data-r="venda" data-id="${v.id}" style="cursor:pointer"><div class="ico">${ic('bag',18)}</div><div class="tx"><b>${brl(v.total)} · #${v.numero}</b><span>${fmtDate(v.data)} · ${esc((v.itens||[]).map(i=>i.nome).join(', ').slice(0,70))}</span></div><span class="pill ${ST_V[vendaStatus(v)][1]}">${ST_V[vendaStatus(v)][0]}</span></div>`).join(''):'<p class="small muted">Sem compras registradas.</p>'}
    ${fav.length?`<div class="divider"></div><div class="lbl" style="margin-bottom:6px">Produtos preferidos</div><div class="row">${fav.map(([n,q])=>`<span class="pill">${esc(n)} · ${nf(q)}</span>`).join('')}</div>`:''}</div>
@@ -1910,9 +1918,31 @@ function viewCobranca(){
   ${l.length?`<div class="list">${l.map((x,ix)=>{const c=get('clientes',x.v.clienteId);const mk=monthKey(x.p.pagoEm||x.p.venc),novoMes=tab==='futuras'&&(ix===0||monthKey(l[ix-1].p.venc)!==mk);
     const cabMes=novoMes?`<div class="mhead" style="position:static;margin-top:${ix?14:2}px"><b>${mesNome(mk)} de ${mk.slice(0,4)}</b><span class="tot">${brl(sum(l.filter(y=>monthKey(y.p.venc)===mk),y=>y.p.valor))}</span></div>`:'';const atraso=!x.p.pagoEm&&x.p.venc<t?diffDays(x.p.venc,t):0;
     return`${cabMes}<div class="item"><div class="hd" data-a="go" data-r="venda" data-id="${x.v.id}"><div class="grow"><div class="t">${esc(x.v.clienteNome||'Venda avulsa')}</div><div class="s">Venda #${x.v.numero} · ${(x.p.entrada?'entrada':'parcela '+parcCurta(x.v,x.i))}</div><div class="s" style="${atraso?'color:var(--coral);font-weight:700':''}">${x.p.pagoEm?'Recebida em '+fmtDate(x.p.pagoEm):'Vence '+fmtDate(x.p.venc)+(atraso?` · ${atraso} dia(s) de atraso`:'')}</div></div><div class="amt">${brl(x.p.valor)}</div></div>
-    ${x.p.pagoEm?'':`<div class="acts"><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar como pago</button>${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgCob(c,x.p)))}" target="_blank" rel="noopener">${ic('wa',15)} Cobrar</a>`:''}</div>`}</div>`}).join('')}</div>`
+    ${notaLinha(x.v,x.i)}
+    ${x.p.pagoEm?'':`<div class="acts"><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar como pago</button><button class="btn sm" data-a="notaCob" data-id="${x.v.id}" data-i="${x.i}">${ic('edit',15)} Nota</button>${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgCob(c,x.p)))}" target="_blank" rel="noopener">${ic('wa',15)} Cobrar</a>`:''}</div>`}</div>`}).join('')}</div>`
    :`<div class="empty">Nada por aqui. ${tab==='vencidas'?'Sua cobrança está em dia 👏':''}</div>`}`;
 }
+/* ===== notas de cobrança: anotações rápidas por parcela (ficam na venda, aparecem na cobrança, na venda e no cliente) ===== */
+const NOTA_TIPOS=[['promessa','Vai pagar dia…'],['sem_resposta','Não está respondendo'],['numero','Número não funciona / mensagem não chega'],['outro','Outra anotação']];
+const notaTit=n=>n.tipo==='promessa'?`Vai pagar${n.promessa?' dia '+fmtDate(n.promessa):''}`:(NOTA_TIPOS.find(x=>x[0]===n.tipo)||[0,''])[1].replace(/^Outra anotação$/,'');
+const notaTxt=n=>[notaTit(n),n.texto].filter(Boolean).join(' — ');
+const notasParc=(v,i)=>{const p=(v.parcelas||[])[i];return(v.notasCob||[]).filter(n=>p&&(n.venc?n.venc===p.venc:n.parc===i)).reverse().sort((a,b)=>b.em.localeCompare(a.em))};
+function notaLinha(v,i){const ns=notasParc(v,i);if(!ns.length)return'';const n=ns[0],t=today(),prom=n.tipo==='promessa'&&n.promessa;
+  return`<div class="nota-cob" data-a="notaCob" data-id="${v.id}" data-i="${i}">${ic('edit',13)}<span><b>${fmtShort(n.em.slice(0,10))}</b> ${esc(notaTxt(n))}${ns.length>1?` <em>+${ns.length-1}</em>`:''}</span>${prom?`<i class="${prom<t?'venc':''}">${prom<t?'promessa vencida':'prometeu '+fmtShort(prom)}</i>`:''}</div>`}
+function formNotaCob(vid,i){
+  const v=get('vendas',vid);if(!v)return;const p=v.parcelas[i];if(!p)return;const ns=notasParc(v,i);
+  openSheet('Nota de cobrança',`<p class="small muted mt0">${esc(v.clienteNome||'Venda avulsa')} · venda #${v.numero} · ${parcLabel(v,i)||'pagamento'} · <b>${brl(p.valor)}</b> · vence ${fmtDate(p.venc)}</p>
+   <div class="nota-tipos">${NOTA_TIPOS.map(([k,l],j)=>`<label><input type="radio" name="tipo" value="${k}" ${j===0?'checked':''}><span>${l}</span></label>`).join('')}</div>
+   ${F('promessa','Vai pagar no dia (se combinou)','',{type:'date'})}
+   ${F('texto','Detalhes','',{type:'textarea',ph:'Ex.: vai pagar quando receber o salário; pediu para chamar à tarde'})}
+   ${ns.length?`<div class="nota-hist"><b class="small">Notas anteriores</b>${ns.map(n=>`<div class="nh"><div><span class="tiny muted">${fmtDate(n.em.slice(0,10))} ${n.em.slice(11,16)}</span><div>${esc(notaTxt(n))}</div></div><button type="button" class="x" data-a="notaDel" data-id="${v.id}" data-n="${n.id}" aria-label="Apagar nota">${ic('trash',15)}</button></div>`).join('')}</div>`:''}`,
+   {submit:'Salvar nota',onSubmit:x=>{const tipo=x.tipo||'outro',texto=String(x.texto||'').trim().slice(0,400);
+     if(tipo==='outro'&&!texto)return toast('Escreva a anotação.');if(tipo==='promessa'&&!x.promessa&&!texto)return toast('Coloque o dia que vai pagar ou escreva os detalhes.');
+     const agora=new Date(),em=`${today()}T${String(agora.getHours()).padStart(2,'0')}:${String(agora.getMinutes()).padStart(2,'0')}`;
+     const n={id:newId('n'),em,tipo,texto,promessa:tipo==='promessa'?(x.promessa||''):'',parc:i,venc:p.venc};
+     const vv=get('vendas',vid);Store.put('vendas',{...vv,notasCob:[...(vv.notasCob||[]),n]});closeSheet();toast('Nota salva ✓');render()}});
+  setTimeout(()=>{const set=()=>{const t=(document.querySelector('input[name="tipo"]:checked')||{}).value;const f=$('#f_promessa');if(f)f.closest('.field').style.display=t==='promessa'?'':'none'};document.querySelectorAll('input[name="tipo"]').forEach(r=>r.addEventListener('change',set));set()},30)}
+function notasCliente(c){const out=[];arr('vendas').filter(v=>v.clienteId===c.id).forEach(v=>(v.notasCob||[]).forEach(n=>{const i=(v.parcelas||[]).findIndex(p=>n.venc?p.venc===n.venc:false);out.push({v,n,i:i>=0?i:n.parc})}));return out.reverse().sort((a,b)=>b.n.em.localeCompare(a.n.em))}
 /* Sacola: produtos separados para comprar no site oficial. Fica salva na conta (config.sacola). */
 const sacolaRaw=()=>Array.isArray(S.config.sacola)?S.config.sacola:[];
 const sacola=()=>sacolaRaw().map(x=>({...x,p:get('produtos',x.id)})).filter(x=>x.p&&x.qtd>0);
@@ -2072,7 +2102,7 @@ function lerMetasForm(v){const mk=curMonth();return(S._metasEdit||[]).map((m,i)=
   const am={...(m.alvosMes||{})};if(String(v[`m${i}_alvoMes`]??'').trim()==='')delete am[mk];else am[mk]=num(v[`m${i}_alvoMes`]);o.alvosMes=am;
   const aj={...(m.ajustes||{})};if(String(v[`m${i}_ajuste`]??'').trim()==='')delete aj[mk];else aj[mk]=num(v[`m${i}_ajuste`]);o.ajustes=aj;
   return o})}
-function coletarSheet(){const f=$('#sheetForm');const v={};if(f)f.querySelectorAll('[name]').forEach(el=>{v[el.name]=el.type==='checkbox'?el.checked:el.value});return v}
+function coletarSheet(){const f=$('#sheetForm');const v={};if(f)f.querySelectorAll('[name]').forEach(el=>{if(el.type==='radio'){if(el.checked)v[el.name]=el.value;return}v[el.name]=el.type==='checkbox'?el.checked:el.value});return v}
 function salvarMetas(L){const fat=L.find(m=>m.tipo==='vendido'),cli=L.find(m=>m.tipo==='clientesAtendidos'||m.tipo==='novosClientes'),ct=L.find(m=>m.tipo==='contatos');
   return Store.setConfig({metas:L,metaMensal:fat?metaAlvo(fat):0,metaClientes:cli?num(cli.alvo):0,metaContatos:ct?num(ct.alvo):0})}
 function viewMetas(){
@@ -2731,6 +2761,8 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 const A={
   receb:el=>{const tipo=el.dataset.v;if(el.dataset.troca&&S.route==='receb'){S.params={tipo};render();window.scrollTo(0,0);return}go('receb',{tipo})},
   recebMes:el=>{S.params={...S.params,mes:el.dataset.v,rolar:1};render()},
+  notaCob:el=>formNotaCob(el.dataset.id,+el.dataset.i),
+  notaDel:el=>{const v=get('vendas',el.dataset.id);if(!v)return;Store.put('vendas',{...v,notasCob:(v.notasCob||[]).filter(n=>n.id!==el.dataset.n)});const row=el.closest('.nh');if(row)row.remove();toast('Nota apagada');render()},
   pagoAdd:()=>{const d=S.draft;if(!pagosAtivos(d)){d.pagos=num(d.entrada)>0?[{data:d.data||today(),valor:d.entrada}]:[];d.entrada=''}d.pagos.push({data:today(),valor:''});if(d.primeiroVenc<=d.data){d.primeiroVenc=addMonths(d.data,1);d.recebida=false}render()},
   pagoDel:el=>{const d=S.draft;d.pagos.splice(+el.dataset.i,1);render()},
   finModo:el=>{const v=el.dataset.v;if(v==='mes'){if(S.ui.finModo==='mes'){finEscolherMes();return}S.ui.finModo='mes';render();window.scrollTo(0,0);setTimeout(finEscolherMes,120);return}S.ui.finModo='ano';render();window.scrollTo(0,0)},
@@ -2920,7 +2952,7 @@ function setDraft(path,val){const parts=path.split('.');if(parts[0]==='datas'&&!
 }
 document.addEventListener('submit',async ev=>{
   const f=ev.target;ev.preventDefault();
-  if(f.id==='sheetForm'&&sheetSubmit){const v={};f.querySelectorAll('[name]').forEach(el=>{v[el.name]=el.type==='checkbox'?el.checked:el.value});sheetSubmit(v,f);return}
+  if(f.id==='sheetForm'&&sheetSubmit){const v={};f.querySelectorAll('[name]').forEach(el=>{if(el.type==='radio'){if(el.checked)v[el.name]=el.value;return}v[el.name]=el.type==='checkbox'?el.checked:el.value});sheetSubmit(v,f);return}
   if(f.id==='lockForm'){const u=$('#lockUser').value,pw=($('#lockPin')||{}).value||'';if(!u.trim()||(!S.semSenha&&!pw)){$('#lockErr').textContent=S.semSenha?'Digite seu usuário.':'Preencha usuário e senha.';return}
     const btn=$('#lockBtn');btn.disabled=true;btn.textContent='Entrando…';
     S.loginAviso='';{const av=$('#lockAviso');if(av)av.remove()}
