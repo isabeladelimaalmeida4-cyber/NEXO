@@ -135,8 +135,11 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .nota-hist .x{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px}
 .desfazer-bar{position:sticky;top:64px;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--deep);color:#fff;border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
 .desfazer-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.desfazer-bar .btn{background:#fff;color:var(--deep);border-color:#fff;flex:none}
+.cob-tabs{display:flex;align-items:center;gap:8px;margin-top:12px}.cob-tabs .scrollx{flex:1;min-width:0}
+.funil-btn{position:relative;flex:0 0 auto;width:42px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--deep);display:grid;place-items:center;cursor:pointer}
+.funil-btn i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--coral);color:#fff;font:800 11px/18px Inter,system-ui,sans-serif;font-style:normal;text-align:center}
 .funil-passos{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 8px}
-.funil-passos .fp{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:10px 4px 8px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;text-decoration:none;color:var(--ink)}
+.funil-passos .fp{position:relative;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:10px 4px 8px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;text-decoration:none;color:var(--ink)}
 .funil-passos .fp b{font-size:20px;line-height:1;color:var(--c)}.funil-passos .fp span{font-size:11.5px;font-weight:800;line-height:1.15}.funil-passos .fp small{font-size:10.5px;color:var(--muted);font-weight:700}
 .funil-et{margin:12px 0 4px}.funil-et .fh{display:flex;align-items:baseline;gap:8px;padding:6px 2px;border-bottom:2px solid var(--c);margin-bottom:8px}
 .funil-et .fh b{font-family:Fraunces,Georgia,serif;font-size:18px;color:var(--c)}.funil-et .fh span{flex:1;font-size:12.5px;color:var(--muted);font-weight:700}.funil-et .fh em{font-style:normal;font-weight:800;background:var(--c);color:#fff;border-radius:10px;padding:1px 9px;font-size:13px}
@@ -434,9 +437,10 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261228222340';
+const APP_VER='20261228222836';
 /* ============ ícones ============ */
 const P={
+funil:'<path d="M3 4.5h18l-7 8.2V19l-4 1.8v-8.1z"/>',
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
 target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
 bag:'<path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
@@ -699,7 +703,7 @@ const S={route:'inicio',params:{},stack:[],data:Object.fromEntries(KINDS.map(k=>
   ready:false,offline:false,unlocked:false,cnpj:null,draft:null,cart:{},
   ui:{baseQ:'',baseUf:'',baseStatus:'',baseContato:'',baseSort:'recentes',baseLimit:60,
       vendQ:'',vendPer:'mes',vendStatus:'',vendMin:'',vendMax:'',vendSort:'data',
-      cliQ:'',cliCat:'',cliSort:'nome',prodQ:'',prodCat:'',prodAlert:'',cobTab:'funil',catCat:'',catQ:'',catLimit:40,catOrdem:'vendidos',prodLimit:80,cnpjQ:''}};
+      cliQ:'',cliCat:'',cliSort:'nome',prodQ:'',prodCat:'',prodAlert:'',cobTab:'vencidas',catCat:'',catQ:'',catLimit:40,catOrdem:'vendidos',prodLimit:80,cnpjQ:''}};
 /* catálogo Atlântica embutido: aparece sempre; o que você editar é salvo por cima, e o que excluir fica oculto */
 let _builtin=null;
 function builtin(k){if(!_builtin){const ps={};montarCatalogo().forEach(p=>{ps[p.id]=p});_builtin={produtos:ps,fabricas:{f_atlantica:{id:'f_atlantica',nome:'Atlântica Natural',contato:'contato@atlanticanatural.com.br',prazo:'Entrega pela empresa',notas:'Loja: loja.atlanticanatural.com.br · Escritório Virtual: ev.atlanticanatural.com.br'}}}}return _builtin[k]}
@@ -1931,15 +1935,15 @@ function viewReceb(){
 function viewCobranca(){
   const t=today(),tab=S.ui.cobTab,all=allParcelas();
   const groups={vencidas:all.filter(x=>!x.p.pagoEm&&x.p.venc<t),proximas:all.filter(x=>!x.p.pagoEm&&x.p.venc>=t&&x.p.venc<=addDays(t,7)),futuras:all.filter(x=>!x.p.pagoEm&&x.p.venc>addDays(t,7)),recebidas:all.filter(x=>x.p.pagoEm&&monthKey(x.p.pagoEm)===curMonth())};
-  const l=tab==='funil'?[]:groups[tab].sort((a,b)=>tab==='recebidas'?b.p.pagoEm.localeCompare(a.p.pagoEm):a.p.venc.localeCompare(b.p.venc));
-  const lab={funil:'Funil',vencidas:'Vencidas',proximas:'Próx. 7 dias',futuras:'Futuras',recebidas:'Recebidas no mês'};
-  groups.funil=funilItens(all,t).filter(g=>!g.enviado);
+  const l=groups[tab].sort((a,b)=>tab==='recebidas'?b.p.pagoEm.localeCompare(a.p.pagoEm):a.p.venc.localeCompare(b.p.venc));
+  const lab={vencidas:'Vencidas',proximas:'Próx. 7 dias',futuras:'Futuras',recebidas:'Recebidas no mês'};
+  const funPend=funilItens(all,t).filter(g=>!g.enviado).length;
   return`
   <div class="grid2" style="margin-top:4px"><div class="stat warn"><div class="l">Vencido</div><div class="v">${brl0(sum(groups.vencidas,x=>x.p.valor))}</div></div><div class="stat good"><div class="l">Recebido no mês</div><div class="v">${brl0(sum(groups.recebidas,x=>x.p.valor))}</div></div></div>
-  <div class="scrollx" style="margin-top:12px">${Object.keys(lab).map(k=>`<button class="chip ${tab===k?'on':''}" data-a="ui" data-k="cobTab" data-v="${k}">${lab[k]}<span class="n">${groups[k].length}</span></button>`).join('')}</div>
-  ${tab==='funil'?'':`<div class="small muted" style="margin:6px 2px">Total: <b>${brl(sum(l,x=>x.p.valor))}</b></div>`}
+  <div class="cob-tabs"><div class="scrollx">${Object.keys(lab).map(k=>`<button class="chip ${tab===k?'on':''}" data-a="ui" data-k="cobTab" data-v="${k}">${lab[k]}<span class="n">${groups[k].length}</span></button>`).join('')}</div><button class="funil-btn" data-a="funilAbrir" aria-label="Funil de cobrança" title="Funil de cobrança">${ic('funil',20)}${funPend?`<i>${funPend}</i>`:''}</button></div>
+  <div class="small muted" style="margin:6px 2px">Total: <b>${brl(sum(l,x=>x.p.valor))}</b></div>
   ${tab==='futuras'?`<button class="btn sm block" style="margin:2px 0 8px" data-a="receb" data-v="calendario">${ic('clock',15)} Ver todos os meses no calendário</button>`:''}
-  ${tab==='funil'?viewFunil(all,t):tab==='vencidas'&&l.length?cobAgrupada(l,t):l.length?`<div class="list">${l.map((x,ix)=>{const c=get('clientes',x.v.clienteId);const mk=monthKey(x.p.pagoEm||x.p.venc),novoMes=tab==='futuras'&&(ix===0||monthKey(l[ix-1].p.venc)!==mk);
+  ${tab==='vencidas'&&l.length?cobAgrupada(l,t):l.length?`<div class="list">${l.map((x,ix)=>{const c=get('clientes',x.v.clienteId);const mk=monthKey(x.p.pagoEm||x.p.venc),novoMes=tab==='futuras'&&(ix===0||monthKey(l[ix-1].p.venc)!==mk);
     const cabMes=novoMes?`<div class="mhead" style="position:static;margin-top:${ix?14:2}px"><b>${mesNome(mk)} de ${mk.slice(0,4)}</b><span class="tot">${brl(sum(l.filter(y=>monthKey(y.p.venc)===mk),y=>y.p.valor))}</span></div>`:'';const atraso=!x.p.pagoEm&&x.p.venc<t?diffDays(x.p.venc,t):0;
     return`${cabMes}<div class="item"><div class="hd" data-a="go" data-r="venda" data-id="${x.v.id}"><div class="grow"><div class="t">${esc(x.v.clienteNome||'Venda avulsa')}</div><div class="s">Venda #${x.v.numero} · ${(x.p.entrada?'entrada':'parcela '+parcCurta(x.v,x.i))}</div><div class="s" style="${atraso?'color:var(--coral);font-weight:700':''}">${x.p.pagoEm?'Recebida em '+fmtDate(x.p.pagoEm):'Vence '+fmtDate(x.p.venc)+(atraso?` · ${atraso} dia(s) de atraso`:'')}</div></div><div class="amt">${brl(x.p.valor)}</div></div>
     ${notaLinha(x.v,x.i)}
@@ -1973,23 +1977,24 @@ function funilMsg(f,c,ps){
   return txt}
 function viewFunil(all,t){
   const it=funilItens(all,t);
-  const passos=`<div class="funil-passos">${FUNIL.map(f=>{const g=it.filter(x=>x.f===f),pend=g.filter(x=>!x.enviado).length;return`<a href="#fn-${f.k}" class="fp" style="--c:${f.cor}" data-a="funilIr" data-v="${f.k}"><b>${pend}</b><span>${f.l}</span>${g.length?`<small>${g.length-pend}/${g.length} enviado${g.length-pend===1?'':'s'}</small>`:'<small>—</small>'}</a>`}).join('')}</div>`;
-  return`${passos}<div class="row" style="justify-content:space-between;margin:2px 2px 8px"><span class="tiny muted">Uma mensagem por cliente em cada etapa. Ao enviar, fica marcado.</span><button class="link" data-a="funilEditar">Editar mensagens</button></div>
+  const passos=`<div class="funil-passos">${FUNIL.map(f=>{const g=it.filter(x=>x.f===f),pend=g.filter(x=>!x.enviado).length;return`<button type="button" class="fp" style="--c:${f.cor}" data-a="funilIr" data-v="${f.k}"><b>${pend}</b><span>${f.l}</span>${g.length?`<small>${g.length-pend}/${g.length} enviado${g.length-pend===1?'':'s'}</small>`:'<small>—</small>'}</button>`}).join('')}</div>`;
+  return`${passos}<div class="row" style="justify-content:space-between;margin:2px 2px 8px"><span class="tiny muted">Uma mensagem por cliente em cada etapa. Ao enviar, fica marcado.</span><button type="button" class="link" data-a="funilEditar">Editar mensagens</button></div>
   ${FUNIL.map(f=>{const g=it.filter(x=>x.f===f).sort((a,b)=>(a.enviado?1:0)-(b.enviado?1:0));
     return`<div class="funil-et" id="fn-${f.k}" style="--c:${f.cor}"><div class="fh"><b>${f.l}</b><span>${f.s}</span><em>${g.length}</em></div>
     ${g.length?g.map(x=>{const c=x.c,ids=x.ps.map(y=>y.v.id+':'+y.i).join(',');
-      return`<div class="item fi ${x.enviado?'env':''}"><div class="hd" ${c?`data-a="go" data-r="cliente" data-id="${c.id}"`:`data-a="go" data-r="venda" data-id="${x.ps[0].v.id}"`}><div class="grow"><div class="t">${esc(x.ps[0].v.clienteNome||'Venda avulsa')}</div>
+      return`<div class="item fi ${x.enviado?'env':''}"><div class="hd" ${c?`data-a="funilGo" data-r="cliente" data-id="${c.id}"`:`data-a="funilGo" data-r="venda" data-id="${x.ps[0].v.id}"`}><div class="grow"><div class="t">${esc(x.ps[0].v.clienteNome||'Venda avulsa')}</div>
         <div class="s">${x.ps.map(y=>`${brl(y.p.valor)} · ${y.p.venc<t?'venceu':'vence'} ${fmtShort(y.p.venc)}`).join(' · ')}</div></div><div class="amt">${brl(x.tot)}</div></div>
         ${x.ps.map(y=>notaLinha(y.v,y.i)).join('')}
         <div class="acts">${x.enviado?`<span class="fok">${ic('check',14)} Enviado ${fmtShort(x.enviado)}</span>`:''}
           ${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,funilMsg(f,c,x.ps)))}" target="_blank" rel="noopener" data-a="funilEnviado" data-id="${f.k}|${ids}">${ic('wa',15)} ${x.enviado?'Enviar de novo':'Enviar mensagem'}</a>`:`<span class="tiny muted">${c?'Sem telefone no cadastro.':'Venda sem cliente.'}</span>`}
-          ${x.enviado?'':`<button class="btn sm ghost" data-a="funilEnviado" data-id="${f.k}|${ids}">Marcar enviado</button>`}</div></div>`}).join(''):`<div class="tiny muted" style="padding:6px 2px 12px">Ninguém nesta etapa hoje.</div>`}</div>`}).join('')}`;
+          ${x.enviado?'':`<button type="button" class="btn sm ghost" data-a="funilEnviado" data-id="${f.k}|${ids}">Marcar enviado</button>`}</div></div>`}).join(''):`<div class="tiny muted" style="padding:6px 2px 12px">Ninguém nesta etapa hoje.</div>`}</div>`}).join('')}`;
 }
+function abrirFunil(){S._funilAberto=true;openSheet('Funil de cobrança',viewFunil(allParcelas(),today()),{noFooter:true})}
 function funilEditar(){
   openSheet('Mensagens do funil',`<p class="small muted mt0">Use {cliente}, {valor} e {vencimento}. Quando o cliente tem mais de uma parcela na etapa, o app junta todas numa mensagem só.</p>
    ${FUNIL.map(f=>F('fm_'+f.k.replace(/[^a-z0-9]/g,'_'),f.l,funilMsgTpl(f.k),{type:'textarea'})).join('')}
    <button type="button" class="link" data-a="funilPadrao">Voltar às mensagens padrão</button>`,
-   {submit:'Salvar mensagens',onSubmit:v=>{const m={};FUNIL.forEach(f=>{const x=String(v['fm_'+f.k.replace(/[^a-z0-9]/g,'_')]||'').trim();if(x&&x!==f.m)m[f.k]=x});Store.setConfig({funilMsgs:m});closeSheet();toast('Mensagens salvas ✓');render()}})}
+   {submit:'Salvar mensagens',onSubmit:v=>{const m={};FUNIL.forEach(f=>{const x=String(v['fm_'+f.k.replace(/[^a-z0-9]/g,'_')]||'').trim();if(x&&x!==f.m)m[f.k]=x});Store.setConfig({funilMsgs:m});toast('Mensagens salvas ✓');render();abrirFunil()}})}
 /* Vencidas: um cartão por cliente, com todas as parcelas atrasadas e um único Cobrar */
 function cobAgrupada(l,t){
   const g=new Map();l.forEach(x=>{const k=x.v.clienteId||('v:'+x.v.id);if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
@@ -2842,10 +2847,12 @@ const A={
   funilEnviado:el=>{const [k,lst]=String(el.dataset.id||'').split('|');if(!k||!lst)return'link';const hoje=today(),porV={};
     lst.split(',').forEach(x=>{const [vid,i]=x.split(':');(porV[vid]=porV[vid]||[]).push(+i)});
     Object.entries(porV).forEach(([vid,is])=>{const v=get('vendas',vid);if(!v)return;Store.put('vendas',{...v,parcelas:v.parcelas.map((p,j)=>is.includes(j)?{...p,funil:{...(p.funil||{}),[k]:hoje}}:p)})});
-    if(el.tagName!=='A'){toast('Marcado como enviado ✓');render()}else setTimeout(render,300);return'link'},
+    if(el.tagName==='BUTTON'){toast('Marcado como enviado ✓');render();abrirFunil()}else setTimeout(()=>{render();abrirFunil()},200);return'link'},
+  funilAbrir:()=>abrirFunil(),
+  funilGo:el=>{S._funilAberto=false;closeSheet();go(el.dataset.r,{id:el.dataset.id})},
   funilEditar:()=>funilEditar(),
-  funilPadrao:()=>{Store.setConfig({funilMsgs:{}});closeSheet();toast('Mensagens padrão de volta');render()},
-  funilIr:el=>{const e=document.getElementById('fn-'+el.dataset.v);if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-70,behavior:'smooth'});return},
+  funilPadrao:()=>{Store.setConfig({funilMsgs:{}});toast('Mensagens padrão de volta');render();abrirFunil()},
+  funilIr:el=>{const e=document.getElementById('fn-'+el.dataset.v);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
   notaCob:el=>formNotaCob(el.dataset.id,+el.dataset.i),
   notaDel:el=>{const v=get('vendas',el.dataset.id);if(!v)return;Store.put('vendas',{...v,notasCob:(v.notasCob||[]).filter(n=>n.id!==el.dataset.n)});const row=el.closest('.nh');if(row)row.remove();toast('Nota apagada');render()},
   pagoAdd:()=>{const d=S.draft;if(!pagosAtivos(d)){d.pagos=num(d.entrada)>0?[{data:d.data||today(),valor:d.entrada}]:[];d.entrada=''}d.pagos.push({data:today(),valor:''});if(d.primeiroVenc<=d.data){d.primeiroVenc=addMonths(d.data,1);d.recebida=false}render()},
