@@ -559,7 +559,7 @@ function modalCliente(c){
   <label class="lbl">Observação</label><input class="inp" id="cObs" value="${esc(c.obs||'')}">
   </details>
   ${hist}
-  <div class="foot">${!novo?'<button class="btn warn" data-del style="margin-right:auto">Excluir</button>':''}${c.telefone?`<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}<button class="btn ghost" data-x>Fechar</button><button class="btn" data-ok>Salvar</button></div>`);
+  <div class="foot">${!novo?'<button class="btn warn" data-del style="margin-right:auto">Excluir</button>':''}${c.telefone?`<a class="btn sec" target="_blank" rel="noopener" href="https://web.whatsapp.com/send?phone=${esc(String(c.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}<button class="btn ghost" data-x>Fechar</button><button class="btn" data-ok>Salvar</button></div>`);
   $('#sheet [data-x]').onclick=fecharModal;
   const del=$('#sheet [data-del]');
   if(del)del.onclick=()=>confirmar('Excluir '+c.nome+'?',c.app_user_id?'Sai da lista do painel e deixa de ser cobrado. O login no app não é apagado. Dá para trazer de volta em “Excluídos”, no fim da lista de Clientes.':'Sai da lista e deixa de ser cobrado. Dá para trazer de volta em “Excluídos”, no fim da lista de Clientes.','Excluir',async()=>{const r=await sb.from('ctrl_clientes').update({oculto:true,oculto_em:new Date().toISOString(),oculto_por:SOCIOS[S.eu],cobrar:false,atualizado_por:SOCIOS[S.eu]}).eq('id',c.id);if(r.error)throw r.error;await carregar(false);render();toast(c.nome+' excluído da lista')},true);
