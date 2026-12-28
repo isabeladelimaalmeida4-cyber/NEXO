@@ -417,7 +417,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261228134441';
+const APP_VER='20261228134713';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -488,6 +488,8 @@ const procurarLinks=(nome,cidade)=>{const q=`"${nome}" ${cidade||''}`.trim();
   return`<a class="btn sm" href="https://www.google.com/search?q=${encodeURIComponent('site:instagram.com '+q)}" target="_blank" rel="noopener">${ic('search',15)} Instagram</a><a class="btn sm" href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">${ic('search',15)} Google</a>`};
 /* todo envio pelo WhatsApp abre direto no WhatsApp Web (pedido da dona em 28/12/2026) */
 const waWeb=(num,text)=>{const q=[];if(num)q.push('phone='+num);if(text)q.push('text='+encodeURIComponent(text));return'https://web.whatsapp.com/send'+(q.length?'?'+q.join('&'):'')};
+/* app do WhatsApp instalado no aparelho (celular, tablet ou computador com o WhatsApp) */
+const waApp=(num,text)=>{const q=[];if(num)q.push('phone='+num);if(text)q.push('text='+encodeURIComponent(text));return'whatsapp://send'+(q.length?'?'+q.join('&'):'')};
 const waLink=(phone,text)=>{const d=window.ATL_DEMO?'':normPhone(phone);return waWeb(d?'55'+d:'',text)};
 function fmtCnpj(s){const d=digits(s);if(d.length===14)return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');if(d.length===11)return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4');return s||''}
 const fill=(t,v)=>String(t||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?String(v[k]):'').replace(/[ \t]{2,}/g,' ');
@@ -2430,7 +2432,8 @@ function previewWa(link){
   const para=num?`Para: <b>${esc(fmtPhone(loc)||loc)}</b>${ruim?`<br><span style="color:var(--coral,#c8553d)">Esse número tem ${loc.length} dígitos com o DDD (o certo são 11 para celular). Confira o telefone no cadastro, senão o WhatsApp não encontra a pessoa.</span>`:''}`:'Você escolhe o contato quando o WhatsApp abrir.';
   openSheet('Conferir mensagem',`<p class="small muted" style="margin:0 0 10px">${para}</p>
    <div class="field"><label for="f_waMsg">Mensagem (pode editar antes de enviar)</label><textarea class="inp" id="f_waMsg" style="min-height:220px;line-height:1.45">${esc(txt)}</textarea></div>
-   <div class="row" style="margin-top:12px;flex-wrap:wrap"><a class="btn wa" id="waPrevGo" href="${esc(waWeb(num,txt))}" target="_blank" rel="noopener" data-direto data-a="waPrevEnviar">${ic('wa',17)} Abrir no WhatsApp Web</a><button type="button" class="btn" data-a="waPrevCopiar">${ic('copy',16)} Copiar</button><button type="button" class="btn ghost" data-a="closeSheet">Cancelar</button></div>`,{noFooter:true});
+   <div class="row" style="margin-top:12px;flex-wrap:wrap"><a class="btn wa" id="waPrevApp" href="${esc(waApp(num,txt))}" data-direto data-a="waPrevEnviar">${ic('wa',17)} WhatsApp</a><a class="btn wa" id="waPrevGo" href="${esc(waWeb(num,txt))}" target="_blank" rel="noopener" data-direto data-a="waPrevEnviar" style="background:#128c7e">${ic('wa',17)} WhatsApp Web</a><button type="button" class="btn" data-a="waPrevCopiar">${ic('copy',16)} Copiar</button><button type="button" class="btn ghost" data-a="closeSheet">Cancelar</button></div>
+   <p class="tiny muted" style="margin:8px 0 0"><b>WhatsApp</b> abre o aplicativo instalado no aparelho. <b>WhatsApp Web</b> abre no navegador (bom para tablet e computador).</p>`,{noFooter:true});
 }
 function closeSheet(){$('#sheet').innerHTML='';sheetSubmit=null;document.body.style.overflow=''}
 const F=(name,label,val='',o={})=>{const id='f_'+name;
@@ -2875,7 +2878,7 @@ function virarCliente(e){
 }
 document.addEventListener('click',ev=>{
   if(DEMO){const a=ev.target.closest('a[href^="tel:"]');if(a){ev.preventDefault();ev.stopPropagation();toast('Na demonstração as ligações ficam desativadas.');return}}
-  {const w=ev.target.closest('a[href^="https://web.whatsapp.com/"],a[href^="https://wa.me/"]');if(w&&w.dataset.direto===undefined&&/[?&]text=/.test(w.getAttribute('href'))){ev.preventDefault();ev.stopPropagation();previewWa(w);return}}
+  {const w=ev.target.closest('a[href^="https://web.whatsapp.com/"],a[href^="https://wa.me/"]');if(w&&w.dataset.direto===undefined){ev.preventDefault();ev.stopPropagation();previewWa(w);return}}
   const el=ev.target.closest('[data-a]');if(!el)return;
   const a=el.dataset.a;
   if(el.tagName==='A'){if(A[a])A[a](el,ev);ev.stopPropagation();return}
@@ -2887,7 +2890,7 @@ document.addEventListener('input',ev=>{
   const el=ev.target;
   if(el.dataset.ui!==undefined&&el.tagName!=='SELECT'){S.ui[el.dataset.ui]=el.value;if(el.dataset.ui.startsWith('base'))S.ui.baseLimit=60;render();return}
   if(el.dataset.d!==undefined&&el.type!=='checkbox'&&el.tagName!=='SELECT'){setDraft(el.dataset.d,el.value);render();return}
-  if(el.id==='f_waMsg'&&S._waPrev){const a=$('#waPrevGo');if(a)a.href=waWeb(S._waPrev.num,el.value.trim()?el.value:'');return}
+  if(el.id==='f_waMsg'&&S._waPrev){const t=el.value.trim()?el.value:'',a=$('#waPrevGo'),b=$('#waPrevApp');if(a)a.href=waWeb(S._waPrev.num,t);if(b)b.href=waApp(S._waPrev.num,t);return}
   if(el.id==='f_tel'&&S._cartTxt){const a=$('#cartWaA');if(a)a.href=waLink(el.value,S._cartTxt);return}
   if(el.dataset.prev){const pv=document.getElementById(el.dataset.prev);const c=S.config;const ex={empresa:'Padaria Sol',cidade:'Campo Grande',uf:'MS',atividade:'padaria e confeitaria',seunome:($('#cVend')||{}).value||'Você',negocio:($('#cNeg')||{}).value||c.negocio,cliente:'Ana',valor:brl(120),vencimento:fmtDate(today())};if(pv)pv.textContent=fill(el.value,ex)}
 });
