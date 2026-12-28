@@ -135,6 +135,8 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.01e
 .nota-hist .x{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px}
 .desfazer-bar{position:sticky;top:64px;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--deep);color:#fff;border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
 .desfazer-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.desfazer-bar .btn{background:#fff;color:var(--deep);border-color:#fff;flex:none}
+.cob-p{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}.cob-p .btn{flex:none}
+.item .cob-p+.nota-cob{margin:0 0 6px}
 .pagos{background:var(--sand);border-radius:14px;padding:10px 12px;margin:0 0 12px}.pagos>label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .pagos .pg{display:grid;grid-template-columns:1.3fr 1fr 36px;gap:8px;align-items:center;margin-bottom:8px}.pagos .pg .inp{margin:0;background:var(--card)}
 .pagos .x{border:0;background:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted);cursor:pointer}
@@ -426,7 +428,7 @@ label.avfoto{position:relative;cursor:pointer;flex:none}label.avfoto .cam{positi
 <script>
 'use strict';
 /* versão do app: muda a cada publicação; se a página aberta ficar velha, o app avisa e se atualiza */
-const APP_VER='20261228140131';
+const APP_VER='20261228142546';
 /* ============ ícones ============ */
 const P={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
@@ -1403,7 +1405,7 @@ function viewCliente(){
    <div class="row" style="margin-top:12px">${c.telefone?`<a class="btn wa" href="${esc(waLink(c.telefone,''))}" target="_blank" rel="noopener">${ic('wa',16)} WhatsApp</a><a class="btn" href="tel:+55${normPhone(c.telefone)}" data-a="noop">${ic('phone',16)} ${esc(fmtPhone(c.telefone))}</a>`:''}<button class="btn pri" data-a="novaVenda" data-cliente="${c.id}">${ic('plus',16)} Nova venda</button></div></div>
   <div class="grid4"><div class="stat"><div class="l">Total comprado</div><div class="v">${brl0(total)}</div></div><div class="stat"><div class="l">Compras</div><div class="v">${vs.length}</div></div><div class="stat"><div class="l">Ticket médio</div><div class="v">${brl0(vs.length?total/vs.length:0)}</div></div><div class="stat ${aberto>0?'warn':''}"><div class="l">${vencido>0?'Vencido':'Em aberto'}</div><div class="v">${brl0(vencido>0?vencido:aberto)}</div>${vencido>0&&aberto-vencido>0.004?`<div class="tiny muted">+ ${brl0(aberto-vencido)} a vencer</div>`:''}</div></div>
   ${parcAb.length?`<div class="card"><h3>Parcelas em aberto</h3>${parcAb.map(x=>`<div class="notif"><div class="ico ${x.p.venc<t?'warn':'gold'}">${ic('clock',18)}</div><div class="tx"><b>${brl(x.p.valor)} · venda #${x.v.numero}</b><span>Vence ${fmtDate(x.p.venc)}${x.p.venc<t?' · atrasada':''}</span></div><div class="row nowrap" style="gap:6px"><button class="btn sm" data-a="notaCob" data-id="${x.v.id}" data-i="${x.i}" aria-label="Nota de cobrança">${ic('edit',15)}</button><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar pago</button></div></div>${notaLinha(x.v,x.i)}`).join('')}
-   ${c.telefone?`<a class="btn wa sm" style="margin-top:8px" href="${esc(waLink(c.telefone,msgCob(c,parcAb[0].p)))}" target="_blank" rel="noopener">${ic('wa',15)} Lembrar pagamento</a>`:''}</div>`:''}
+   ${c.telefone?(()=>{const venc=parcAb.filter(x=>x.p.venc<t).sort((a,b)=>a.p.venc.localeCompare(b.p.venc));const ps=venc.length?venc:[parcAb[0]];return`<a class="btn wa sm" style="margin-top:8px" href="${esc(waLink(c.telefone,msgCobVarias(c,ps)))}" target="_blank" rel="noopener">${ic('wa',15)} ${ps.length>1?`Cobrar as ${ps.length} atrasadas numa mensagem`:'Lembrar pagamento'}</a>`})():''}</div>`:''}
   ${(()=>{const ns=notasCliente(c);return ns.length?`<div class="card"><h3>${ic('edit',18)} Notas de cobrança</h3>${ns.map(({v,n,i})=>{const p=(v.parcelas||[])[i];return`<div class="notif" data-a="notaCob" data-id="${v.id}" data-i="${i}" style="cursor:pointer"><div class="ico ${n.tipo==='numero'||n.tipo==='sem_resposta'?'warn':n.tipo==='promessa'?'gold':''}">${ic(n.tipo==='promessa'?'clock':n.tipo==='numero'?'phone':'edit',18)}</div><div class="tx"><b>${esc(notaTxt(n))}</b><span>${fmtDate(n.em.slice(0,10))} · venda #${v.numero}${p?` · ${parcLabel(v,i)||'pagamento'} de ${brl(p.valor)}${p.pagoEm?' · já paga':''}`:''}</span></div></div>`}).join('')}</div>`:''})()}
   ${(()=>{const rc=recompras().filter(x=>x.c.id===c.id);return rc.length?`<div class="card"><h3>${ic('clock',18)} Recompra prevista</h3>${rc.map(x=>`<div class="notif"><div class="ico ok">${ic('box',18)}</div><div class="tx"><b>${esc(x.p.nome)}</b><span>Comprou em ${fmtDate(x.data)} · deve acabar por volta de ${fmtShort(x.due)}</span></div>${c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgRecompra(c,x.p,x.dias)))}" target="_blank" rel="noopener">${ic('wa',15)}</a>`:''}</div>`).join('')}</div>`:''})()}
   <div class="card"><h3>Histórico de compras</h3>${vs.length?vs.map(v=>`<div class="notif" data-a="go" data-r="venda" data-id="${v.id}" style="cursor:pointer"><div class="ico">${ic('bag',18)}</div><div class="tx"><b>${brl(v.total)} · #${v.numero}</b><span>${fmtDate(v.data)} · ${esc((v.itens||[]).map(i=>i.nome).join(', ').slice(0,70))}</span></div><span class="pill ${ST_V[vendaStatus(v)][1]}">${ST_V[vendaStatus(v)][0]}</span></div>`).join(''):'<p class="small muted">Sem compras registradas.</p>'}
@@ -1419,6 +1421,14 @@ function viewCliente(){
 const COB_ANTIGA='Olá, {cliente}! Tudo bem? Passando para lembrar da parcela de {valor} com vencimento em {vencimento}. Se já pagou, pode desconsiderar. Obrigada!';
 const cobTpl=()=>{const m=S.config.msgCobranca;return!m||m===COB_ANTIGA?DEF_CONFIG.msgCobranca:m};
 /* parcela já vencida: "com vencimento em" vira "que venceu em" */
+/* várias parcelas atrasadas do mesmo cliente: uma mensagem só, com todas e o total */
+function msgCobVarias(c,ps){
+  if(ps.length===1)return msgCob(c,ps[0].p);
+  const t=today(),tot=round2(sum(ps,x=>num(x.p.valor)));
+  const linhas=ps.map(x=>`• ${brl(x.p.valor)} — ${x.p.venc<t?'venceu em':'vence em'} ${fmtDate(x.p.venc)}`).join('\n');
+  let tpl=cobTpl();const re=/da parcela de \{valor\} (com vencimento|que venceu) em \{vencimento\}\.?\s*/;
+  tpl=re.test(tpl)?tpl.replace(re,`das ${ps.length} parcelas em aberto:\n${linhas}\nTotal: {valor}.\n\n`):tpl+`\n\nParcelas em aberto:\n${linhas}\nTotal: {valor}`;
+  return fill(tpl,{cliente:(c.nome||'').split(' ')[0],valor:brl(tot),vencimento:fmtDate(ps[0].p.venc),negocio:S.config.negocio,seunome:S.config.vendedor})}
 const msgCob=(c,p)=>fill(p.venc<today()?cobTpl().replace('com vencimento em','que venceu em'):cobTpl(),{cliente:(c.nome||'').split(' ')[0],valor:brl(p.valor),vencimento:fmtDate(p.venc),negocio:S.config.negocio,seunome:S.config.vendedor});
 
 /* ---- Mais ---- */
@@ -1922,13 +1932,22 @@ function viewCobranca(){
   <div class="scrollx" style="margin-top:12px">${Object.keys(lab).map(k=>`<button class="chip ${tab===k?'on':''}" data-a="ui" data-k="cobTab" data-v="${k}">${lab[k]}<span class="n">${groups[k].length}</span></button>`).join('')}</div>
   <div class="small muted" style="margin:6px 2px">Total: <b>${brl(sum(l,x=>x.p.valor))}</b></div>
   ${tab==='futuras'?`<button class="btn sm block" style="margin:2px 0 8px" data-a="receb" data-v="calendario">${ic('clock',15)} Ver todos os meses no calendário</button>`:''}
-  ${l.length?`<div class="list">${l.map((x,ix)=>{const c=get('clientes',x.v.clienteId);const mk=monthKey(x.p.pagoEm||x.p.venc),novoMes=tab==='futuras'&&(ix===0||monthKey(l[ix-1].p.venc)!==mk);
+  ${tab==='vencidas'&&l.length?cobAgrupada(l,t):l.length?`<div class="list">${l.map((x,ix)=>{const c=get('clientes',x.v.clienteId);const mk=monthKey(x.p.pagoEm||x.p.venc),novoMes=tab==='futuras'&&(ix===0||monthKey(l[ix-1].p.venc)!==mk);
     const cabMes=novoMes?`<div class="mhead" style="position:static;margin-top:${ix?14:2}px"><b>${mesNome(mk)} de ${mk.slice(0,4)}</b><span class="tot">${brl(sum(l.filter(y=>monthKey(y.p.venc)===mk),y=>y.p.valor))}</span></div>`:'';const atraso=!x.p.pagoEm&&x.p.venc<t?diffDays(x.p.venc,t):0;
     return`${cabMes}<div class="item"><div class="hd" data-a="go" data-r="venda" data-id="${x.v.id}"><div class="grow"><div class="t">${esc(x.v.clienteNome||'Venda avulsa')}</div><div class="s">Venda #${x.v.numero} · ${(x.p.entrada?'entrada':'parcela '+parcCurta(x.v,x.i))}</div><div class="s" style="${atraso?'color:var(--coral);font-weight:700':''}">${x.p.pagoEm?'Recebida em '+fmtDate(x.p.pagoEm):'Vence '+fmtDate(x.p.venc)+(atraso?` · ${atraso} dia(s) de atraso`:'')}</div></div><div class="amt">${brl(x.p.valor)}</div></div>
     ${notaLinha(x.v,x.i)}
     ${x.p.pagoEm?'':`<div class="acts"><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}">${ic('check',15)} Marcar como pago</button><button class="btn sm" data-a="notaCob" data-id="${x.v.id}" data-i="${x.i}">${ic('edit',15)} Nota</button>${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgCob(c,x.p)))}" target="_blank" rel="noopener">${ic('wa',15)} Cobrar</a>`:''}</div>`}</div>`}).join('')}</div>`
    :`<div class="empty">Nada por aqui. ${tab==='vencidas'?'Sua cobrança está em dia 👏':''}</div>`}`;
 }
+/* Vencidas: um cartão por cliente, com todas as parcelas atrasadas e um único Cobrar */
+function cobAgrupada(l,t){
+  const g=new Map();l.forEach(x=>{const k=x.v.clienteId||('v:'+x.v.id);if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
+  return`<div class="list">${[...g.values()].map(ps=>{const x0=ps[0],c=get('clientes',x0.v.clienteId),tot=sum(ps,x=>num(x.p.valor)),maior=diffDays(ps[0].p.venc,t);
+    return`<div class="item"><div class="hd" ${c?`data-a="go" data-r="cliente" data-id="${c.id}"`:`data-a="go" data-r="venda" data-id="${x0.v.id}"`}><div class="grow"><div class="t">${esc(x0.v.clienteNome||'Venda avulsa')}</div>
+      <div class="s" style="color:var(--coral);font-weight:700">${ps.length>1?`${ps.length} parcelas atrasadas · a mais antiga há ${maior} dia(s)`:`Vence ${fmtDate(x0.p.venc)} · ${maior} dia(s) de atraso`}</div></div><div class="amt">${brl(tot)}</div></div>
+      ${ps.map(x=>`<div class="cob-p"><div class="grow" data-a="go" data-r="venda" data-id="${x.v.id}" style="cursor:pointer;min-width:0"><b>${brl(x.p.valor)}</b> <span class="muted">· venda #${x.v.numero} · ${x.p.entrada?'entrada':'parcela '+parcCurta(x.v,x.i)}</span><div class="tiny" style="color:var(--coral);font-weight:700">Venceu ${fmtDate(x.p.venc)} · ${diffDays(x.p.venc,t)} dia(s)</div></div>
+        <button class="btn sm" data-a="notaCob" data-id="${x.v.id}" data-i="${x.i}" aria-label="Nota">${ic('edit',15)}</button><button class="btn sm sea" data-a="baixa" data-id="${x.v.id}" data-i="${x.i}" aria-label="Marcar como pago">${ic('check',15)} Pago</button></div>${notaLinha(x.v,x.i)}`).join('')}
+      <div class="acts">${c&&c.telefone?`<a class="btn sm wa" href="${esc(waLink(c.telefone,msgCobVarias(c,ps)))}" target="_blank" rel="noopener">${ic('wa',15)} ${ps.length>1?`Cobrar tudo numa mensagem (${brl(tot)})`:'Cobrar'}</a>`:`<span class="tiny muted">${c?'Cliente sem telefone no cadastro.':'Venda sem cliente cadastrado.'}</span>`}</div></div>`}).join('')}</div>`}
 /* ===== notas de cobrança: anotações rápidas por parcela (ficam na venda, aparecem na cobrança, na venda e no cliente) ===== */
 const NOTA_TIPOS=[['promessa','Vai pagar dia…'],['sem_resposta','Não está respondendo'],['numero','Número não funciona / mensagem não chega'],['outro','Outra anotação']];
 const notaTit=n=>n.tipo==='promessa'?`Vai pagar${n.promessa?' dia '+fmtDate(n.promessa):''}`:(NOTA_TIPOS.find(x=>x[0]===n.tipo)||[0,''])[1].replace(/^Outra anotação$/,'');
